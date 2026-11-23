@@ -1,0 +1,1 @@
+EVENT TURN (enforce): reply in 1 line while any agent or session this chat started is still running. The reply that handles the last return composes one answer -- verdict, changes, failures, asks -- never a log of steps, retries or agent reports.

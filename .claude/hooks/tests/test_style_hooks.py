@@ -44,6 +44,22 @@ class StyleHookTests(unittest.TestCase):
             self.assertNotIn('# Response Style', text)
             self.assertNotIn('BROKEN', text)
 
+    def test_event_turn_line_on_task_notification(self):
+        text = self.prompt('<task-notification>\n<status>completed</status>\n</task-notification>')
+        self.assertIn('EVENT TURN', text)
+        self.assertIn('LENGTH (enforce)', text)
+        self.assertNotIn('BROKEN', text)
+
+    def test_event_turn_line_on_subagent_hand_back(self):
+        text = self.prompt('[Subagent hand-back]\ndone: 4 files changed')
+        self.assertIn('EVENT TURN', text)
+        self.assertNotIn('BROKEN', text)
+
+    def test_plain_prompt_has_no_event_turn_line(self):
+        text = self.prompt('continue with the hook port')
+        self.assertNotIn('EVENT TURN', text)
+        self.assertIn('LENGTH (enforce)', text)
+
     def test_dash_markers_fire_known_only(self):
         self.assertIn('`-how` — mechanism', self.prompt('Explain -how'))
         self.assertNotIn(BANNER, self.prompt('run ls -la, then re-check -- done'))

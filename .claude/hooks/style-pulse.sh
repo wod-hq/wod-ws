@@ -4,7 +4,7 @@
 # compaction; this per-turn pulse keeps the core rules recent.
 #
 # HARD RULE -- NO QUOTED PROSE IN THIS FILE.
-# Injected text lives in the shared format pulse and local style-pulse.md.
+# Injected text lives in the shared format pulse, local style-pulse.md and style-pulse-event.md.
 # Reason: an apostrophe inside an inline `echo '...'` ends the quote -> bash parse error
 # -> exit 2, and UserPromptSubmit treats exit 2 as "block the prompt AND erase it".
 # Edit the .md, never inline the text back into this script.
@@ -26,6 +26,35 @@ if [ -f "$format" ] && [ -f "$pulse" ]; then
   cat "$pulse"
 else
   printf 'STYLE HOOK BROKEN: missing shared format or local pulse -- style enforcement OFF this turn.\n'
+fi
+
+# EVENT TURN: one line appended after the pulse, only when the prompt was opened by an
+# agent return, a session note or another automated message. Detection: any of the
+# markers below inside the first 600 characters of the prompt. The prompt is read the
+# way expand-markers.sh reads it: the `prompt` field of the hook JSON, or the whole raw
+# payload when that field is absent. The injected line lives in style-pulse-event.md and
+# is NOT part of style-pulse.md, which loads on every turn. Other turns are unchanged.
+# A missing event file or a dead python3 prints a loud line and never fails the hook.
+event=.claude/hooks/style-pulse-event.md
+event_markers=('<task-notification' '[SYSTEM NOTIFICATION' '<side-sessions-event' '[Subagent hand-back]' 'Another Claude session sent a message' '<cross-session-message' '<ci-monitor-event')
+if hit=$(printf '%s' "$input" | python3 -c 'import json, sys
+raw = sys.stdin.read()
+try:
+    data = json.loads(raw)
+except ValueError:
+    data = None
+prompt = data.get("prompt") if isinstance(data, dict) else None
+head = (prompt if isinstance(prompt, str) else raw)[:600]
+print("event" if any(m in head for m in sys.argv[1:]) else "plain")' "${event_markers[@]}" 2>/dev/null); then
+  if [ "$hit" = event ]; then
+    if [ -f "$event" ]; then
+      cat "$event"
+    else
+      printf 'STYLE HOOK BROKEN: missing "%s" -- event-turn line OFF this turn.\n' "$event"
+    fi
+  fi
+else
+  printf 'STYLE HOOK BROKEN: event-turn detection failed -- event-turn line OFF this turn.\n'
 fi
 
 # Chat markers land LAST, so their rule text outranks the pulse they override.
