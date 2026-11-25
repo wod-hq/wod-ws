@@ -3,15 +3,41 @@
 
 Two modes, dispatched on the payload's hook_event_name:
 
-  Stop              -- measure the reply, write a verdict file, print nothing.
+  Stop              -- measure the reply, write a verdict file; then the compose
+                       backstop below. Prints nothing unless that fires.
   UserPromptSubmit  -- read the verdict file, delete it, print it (stdout on this
                        event is appended to the model's context).
 
-Why advisory and not blocking: a Stop hook can only reach the model by BLOCKING
-(decision=block / exit 2), which makes Claude emit a second reply the user also
-has to read -- the opposite of what the ruleset is for -- and risks a correction
-loop. The verdict instead lands before the next reply is written, which is the
-only place a style rule can still change anything.
+Why advisory and not blocking: a Stop hook can only reach the model by continuing
+the turn (decision=block / additionalContext / exit 2), which makes Claude emit a
+second reply the user also has to read -- the opposite of what the ruleset is
+for -- and risks a correction loop. The verdict instead lands before the next
+reply is written, which is the only place a style rule can still change anything.
+
+The one exception is the compose backstop (`Consolidated answer` in the ruleset).
+When text written before a tool call this turn was reply-shaped (a `### Queue` /
+`### Plan` block, or more than MIDTURN_LINES lines), the user saw -- or, in the
+desktop app, never saw -- superseded replies, and only the final block is read.
+There the extra message IS the fix: the hook continues the turn once with
+hookSpecificOutput.additionalContext (Claude Code >= 2.1.163; labelled hook
+feedback, not a hook error) so Claude writes one composed final answer. At most
+once per turn: skipped while stop_hook_active, and latched on the turn's first
+row uuid in case that flag ever fails. The measurement still runs on the
+continued reply, so the composed answer is the one the verdict judges.
+
+Open asks ("Nothing dies silently" in the ruleset, made mechanical). The developer
+reads only the last block, so an ask left in an earlier reply is lost the moment a
+later turn -- above all one opened by an agent return -- replaces it. open_asks()
+reads the transcript backwards to the nearest HUMAN prompt and returns the asks of
+the newest reply that held any. Two uses:
+  `check-style.py asks`  -- CLI mode, called by style-pulse.sh on an event turn;
+                            prints the config's `asks` section plus one `- <ask>` line
+                            per open ask, each followed by its indented `  - <child>`
+                            lines (the values the ask needs), and nothing when none.
+  Stop safety net        -- on a turn that did not start from a human prompt, an ask
+                            the final reply does not carry (carried()) is one more
+                            compose finding, so the same once-per-turn continuation
+                            makes Claude re-ask it. The ask line alone is matched.
 
 HARD RULE -- NO USER-FACING PROSE IN THIS FILE.
 The injected wording and the per-workspace exemption patterns live in
@@ -36,6 +62,22 @@ PLAN_MIN, PLAN_MAX = 4, 6
 STATUSES = ("✅", "\U0001f504", "⬜", "✗")
 VERBATIM_RUN = 24             # backtick/quote span this long reads as verbatim
 MAX_SHOWN = 3                 # never list more than this many over-cap bullets
+MIDTURN_LINES = 2             # mid-turn text past this many lines is reply-shaped
+TAIL_CAP = 64 * 1024 * 1024   # bytes of transcript searched back for the turn start
+TAIL_CHUNK = 1024 * 1024
+ASK_MAX = 3                   # open asks carried forward per scan
+ASK_CHARS = 300               # one ask, trimmed
+ASK_CHILD_MAX = 6             # indented lines kept under an ask
+ASK_CHILD_CHARS = 160         # one child line, trimmed
+ASK_TOTAL_CHARS = 500         # an ask plus its children, in total
+ASK_WORD_MIN = 4              # only words this long count toward "carried"
+ASK_CARRIED_SHARE = 0.6       # share of an ask's distinct words the final reply must hold
+HUMAN_HEAD = 400              # characters of a prompt searched for event markers
+# A prompt opened by one of these is an event turn, not the developer typing. Used only
+# for rows that carry no `origin` tag (older transcripts).
+EVENT_MARKERS = ("<task-notification", "[SYSTEM NOTIFICATION", "<side-sessions-event",
+                 "[Subagent hand-back]", "Another Claude session sent a message",
+                 "<cross-session-message", "<ci-monitor-event", "<scheduled-task")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CONFIG = os.path.join(HERE, "check-style.md")
@@ -46,6 +88,10 @@ HEADING = re.compile(r"^\s*#{1,6}\s")
 PLAN_HDR = re.compile(r"^\s*#{2,4}\s*Plan\s*$", re.I)
 QUEUE_HDR = re.compile(r"^\s*#{2,4}\s*Queue\s*$", re.I)
 COUNTER = re.compile(r"^(\d+) / (\d+)(?: \(\+\d+\))? from \S")
+ROW_KIND = re.compile(rb'"type"\s*:\s*"(?:user|assistant)"')
+ASK_BULLET = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+(.*)$")
+ASK_WORD = re.compile(r"[^\W_]{%d,}" % ASK_WORD_MIN)
+STANDS_LINE = re.compile(r"^\W*composed:\s*the answer above stands\W*$", re.I)
 LONG_RUN = re.compile(
     r"`[^`]{%d,}`|\"[^\"]{%d,}\"|'[^']{%d,}'|“[^”]{%d,}”"
     % (VERBATIM_RUN, VERBATIM_RUN, VERBATIM_RUN, VERBATIM_RUN)
@@ -293,21 +339,285 @@ def reply_from_transcript(path):
     return ""
 
 
+def is_turn_start(row):
+    """A user row that starts a model turn: a prompt, a task notification, a resume.
+
+    Tool results, injected meta rows (image notes, skill bodies) and subagent rows
+    are mid-turn. Current transcripts tag a turn-starting row with `origin`; rows
+    from older versions fall back to "not meta and not only tool results".
+    """
+    if row.get("type") != "user" or row.get("isSidechain"):
+        return False
+    if row.get("origin"):
+        return True
+    if row.get("isMeta"):
+        return False
+    message = row.get("message")
+    content = message.get("content") if isinstance(message, dict) else None
+    if isinstance(content, str):
+        return bool(content.strip())
+    if isinstance(content, list):
+        return any(isinstance(b, dict) and b.get("type") != "tool_result" for b in content)
+    return False
+
+
+def parse_row(raw):
+    raw = raw.strip()
+    if not raw or not ROW_KIND.search(raw):
+        return None
+    try:
+        row = json.loads(raw.decode("utf-8", errors="replace"))
+    except ValueError:
+        return None
+    return row if isinstance(row, dict) else None
+
+
+def reverse_rows(path):
+    """Yield the transcript's user/assistant rows newest first.
+
+    Reads backwards in chunks and stops after TAIL_CAP bytes, so a long session costs
+    only the bytes the caller walks. An unreadable file just ends the iteration.
+    """
+    try:
+        with open(path, "rb") as fh:
+            fh.seek(0, os.SEEK_END)
+            pos = fh.tell()
+            carry = b""
+            spent = 0
+            while pos > 0 and spent < TAIL_CAP:
+                step = min(TAIL_CHUNK, pos)
+                pos -= step
+                spent += step
+                fh.seek(pos)
+                lines = (fh.read(step) + carry).split(b"\n")
+                # The first piece may be a partial line until the file start is reached.
+                carry = lines.pop(0) if pos > 0 else b""
+                for raw in reversed(lines):
+                    row = parse_row(raw)
+                    if row is not None:
+                        yield row
+    except OSError:
+        return
+
+
+def current_turn(path):
+    """(turn-start row, the turn's later user/assistant rows oldest first).
+
+    Walks the transcript backwards and stops at the turn start, so a long session
+    costs one turn's bytes. Returns (None, []) when the file is unreadable or no
+    turn start lies within TAIL_CAP bytes -- the caller then stays silent rather
+    than guess where the turn began.
+    """
+    rows = []
+    for row in reverse_rows(path):
+        if is_turn_start(row):
+            rows.reverse()
+            return row, rows
+        rows.append(row)
+    return None, []
+
+
+def row_text(row):
+    """The text of a user row: a plain string or its text blocks joined."""
+    message = row.get("message")
+    content = message.get("content") if isinstance(message, dict) else None
+    if isinstance(content, str):
+        return content
+    if isinstance(content, list):
+        return "\n".join(b.get("text") or "" for b in content
+                         if isinstance(b, dict) and b.get("type") == "text")
+    return ""
+
+
+def is_human_prompt(row):
+    """True when the developer typed this turn-start row; False for an event turn.
+
+    Current transcripts tag it: origin {"kind": "human"}, versus "peer",
+    "task-notification" and the like. A row without a tag falls back to the event
+    markers in the first HUMAN_HEAD characters of its text.
+    """
+    origin = row.get("origin")
+    kind = origin.get("kind") if isinstance(origin, dict) else origin
+    if kind:
+        return kind == "human"
+    head = row_text(row)[:HUMAN_HEAD]
+    return not any(marker in head for marker in EVENT_MARKERS)
+
+
+class Ask(str):
+    """One ask line. `children` holds the lines indented under it: shown, never matched."""
+    children = ()
+
+
+def indent_of(line):
+    expanded = line.expandtabs(4)
+    return len(expanded) - len(expanded.lstrip())
+
+
+def child_text(line):
+    """A child line without its own bullet marker; a plain text line stays as it is."""
+    m = ASK_BULLET.match(line)
+    return (m.group(1) if m else line).strip()
+
+
+def ask_lines(text):
+    """The ask bullets of one reply: up to ASK_MAX, each trimmed to ASK_CHARS.
+
+    An ask is a bullet (`-`, `*`, `+` or numbered) outside a code fence whose text
+    ends in `?` once trailing spaces and backticks are dropped. The lines under it
+    that are indented deeper -- up to a blank line, a fence or a line at the ask's
+    own indent or less -- are its children: they carry the values the ask needs, so
+    they travel with it (ASK_CHILD_MAX lines of ASK_CHILD_CHARS, ASK_TOTAL_CHARS with
+    the ask) and are not asks of their own.
+    """
+    lines = text.split("\n")
+    flags = classify(lines)
+    asks, i = [], 0
+    while i < len(lines):
+        m = ASK_BULLET.match(lines[i])
+        if flags[i][0] or not m or not m.group(1).rstrip(" \t`").endswith("?"):
+            i += 1
+            continue
+        ask = Ask(m.group(1).strip()[:ASK_CHARS])
+        indent = indent_of(lines[i])
+        children, budget = [], ASK_TOTAL_CHARS - len(ask)
+        i += 1
+        while (i < len(lines) and lines[i].strip() and not flags[i][0]
+               and indent_of(lines[i]) > indent):
+            child = child_text(lines[i])[:ASK_CHILD_CHARS][:max(budget, 0)]
+            if child and len(children) < ASK_CHILD_MAX:
+                children.append(child)
+                budget -= len(child)
+            i += 1
+        ask.children = children
+        asks.append(ask)
+    return asks[:ASK_MAX]
+
+
+def open_asks(transcript_path, before_uuid=None):
+    """The unanswered asks: those of the newest reply that held any, since the last human prompt.
+
+    Walks backwards from the end of the transcript -- or from the rows older than the
+    row whose uuid is `before_uuid` -- and stops at the nearest human prompt: whatever
+    the developer typed answered every ask above it. Event turns (agent returns, session
+    notes) are walked through, since nobody answered anything there. Sidechain rows
+    are ignored. Returns [] when there is no open ask or the transcript is unreadable.
+    """
+    skipping = before_uuid is not None
+    for row in reverse_rows(transcript_path):
+        if row.get("isSidechain"):
+            continue
+        if skipping:
+            skipping = row.get("uuid") != before_uuid
+            continue
+        if row.get("type") == "user":
+            if is_turn_start(row) and is_human_prompt(row):
+                return []
+            continue
+        if row.get("type") != "assistant":
+            continue
+        message = row.get("message")
+        blocks = message.get("content") if isinstance(message, dict) else None
+        if not isinstance(blocks, list):
+            continue
+        for block in reversed(blocks):
+            if isinstance(block, dict) and block.get("type") == "text":
+                asks = ask_lines(block.get("text") or "")
+                if asks:
+                    return asks
+    return []
+
+
+def words_of(text):
+    """Distinct lowercase words of ASK_WORD_MIN+ characters; punctuation and backticks drop out."""
+    return set(ASK_WORD.findall(text.lower()))
+
+
+def carried(ask, reply):
+    """True when the final reply re-asks `ask`: enough of its distinct words occur in the reply.
+
+    The one-line "the answer above stands" reply never carries anything, whatever
+    words it shares with an ask. An ask with no countable word cannot be measured and
+    counts as carried -- the hook stays silent rather than guess.
+    """
+    if STANDS_LINE.match(reply.strip()):
+        return False
+    wanted = words_of(ask)
+    if not wanted:
+        return True
+    return len(wanted & words_of(reply)) >= ASK_CARRIED_SHARE * len(wanted)
+
+
+def midturn_texts(rows):
+    """Assistant text closed by a later tool call this turn -- never the final block.
+
+    Text after the last tool call is the final answer (and may not be flushed to
+    the transcript yet); it is never returned here.
+    """
+    closed, pending = [], []
+    for row in rows:
+        if row.get("type") != "assistant" or row.get("isSidechain"):
+            continue
+        message = row.get("message")
+        blocks = message.get("content") if isinstance(message, dict) else None
+        if not isinstance(blocks, list):
+            continue
+        for block in blocks:
+            if not isinstance(block, dict):
+                continue
+            kind = block.get("type") or ""
+            if kind == "text":
+                pending.append(block.get("text") or "")
+            elif kind.endswith("tool_use"):
+                text = "\n".join(pending)
+                if text.strip():
+                    closed.append(text)
+                pending = []
+    return closed
+
+
+def reply_shape(text):
+    """(has a Queue/Plan block, readable line count) for one mid-turn text."""
+    lines = text.split("\n")
+    flags = classify(lines)
+    blocks = any(not fence and (QUEUE_HDR.match(l) or PLAN_HDR.match(l))
+                 for l, (fence, _t, _q) in zip(lines, flags))
+    readable = [l for l, (fence, _t, _q) in zip(lines, flags)
+                if l.strip() and not fence and not l.strip().startswith("---")]
+    return blocks, len(readable)
+
+
+def compose_findings(rows):
+    """Findings for reply-shaped mid-turn text, or [] when the turn is clean."""
+    texts = midturn_texts(rows)
+    shapes = [reply_shape(t) for t in texts]
+    shaped = [(b, n) for b, n in shapes if b or n > MIDTURN_LINES]
+    if not shaped:
+        return []
+    return ["mid-turn text: %d of %d message(s) before the last tool call were reply-shaped "
+            "(`### Queue` / `### Plan` in %d, longest %d lines; rule: <=1 line, no block)"
+            % (len(shaped), len(texts), sum(1 for b, _n in shaped if b),
+               max(n for _b, n in shaped))]
+
+
 def verdict_path(session_id):
     return os.path.join(tempfile.gettempdir(), "claude-style-verdict-%s" % session_id)
 
 
+def latch_path(session_id):
+    return os.path.join(tempfile.gettempdir(), "claude-compose-latch-%s" % session_id)
+
+
 # ---------------------------------------------------------------- modes
 
-def do_stop(payload, cfg):
-    if payload.get("stop_hook_active"):
-        return   # another Stop hook is already driving a correction; do not pile on
+def write_verdict(payload, cfg):
+    """Measure the final reply into the verdict file. Returns a failure line or ""."""
     reply = payload.get("last_assistant_message")
     reply = reply if isinstance(reply, str) else ""
     if not reply.strip():
         reply = reply_from_transcript(payload.get("transcript_path") or "")
     if not reply.strip():
-        return
+        return ""
     findings = measure(reply, cfg)
     path = verdict_path(payload.get("session_id") or "global")
     if not findings:
@@ -315,12 +625,93 @@ def do_stop(payload, cfg):
             os.remove(path)
         except OSError:
             pass
-        return
+        return ""
     try:
         with open(path, "w", encoding="utf-8") as fh:
             fh.write("\n".join(findings))
     except OSError:
-        print("STYLE CHECK BROKEN: cannot write %s -- shape check OFF this turn." % path)
+        return "STYLE CHECK BROKEN: cannot write %s -- shape check OFF this turn." % path
+    return ""
+
+
+def final_reply(payload):
+    """The turn's final reply: the payload's last_assistant_message, else the transcript's."""
+    reply = payload.get("last_assistant_message")
+    reply = reply if isinstance(reply, str) else ""
+    if not reply.strip():
+        reply = reply_from_transcript(payload.get("transcript_path") or "")
+    return reply
+
+
+def carry_findings(payload, turn_id):
+    """Finding for open asks the final reply of an event turn does not carry, else [].
+
+    Asks are those standing before the turn began (`before_uuid`). The developer reads
+    only the final block, so an ask missing there is lost.
+    """
+    asks = open_asks(payload.get("transcript_path") or "", before_uuid=turn_id)
+    if not asks:
+        return []
+    reply = final_reply(payload)
+    missing = [a for a in asks if not carried(a, reply)]
+    if not missing:
+        return []
+    return ["carry-forward: unanswered ask(s) missing from the final block: %s"
+            % " | ".join(missing)]
+
+
+def compose_context(payload, cfg):
+    """The compose backstop's additionalContext, or "" when the turn needs none.
+
+    Fires at most once per turn: never while stop_hook_active (this turn already
+    continued from a Stop hook), and never twice for the same turn-start row.
+    A turn that did not start from a human prompt also fires when an open ask
+    from earlier replies is missing from its final reply.
+    """
+    if payload.get("stop_hook_active"):
+        return ""
+    start, rows = current_turn(payload.get("transcript_path") or "")
+    turn_id = start.get("uuid") if start else None
+    if not turn_id:
+        return ""
+    findings = compose_findings(rows)
+    if not is_human_prompt(start):
+        findings = findings + carry_findings(payload, turn_id)
+    if not findings:
+        return ""
+    latch = latch_path(payload.get("session_id") or "global")
+    try:
+        with open(latch, encoding="utf-8") as fh:
+            if fh.read().strip() == turn_id:
+                return ""
+    except OSError:
+        pass
+    message = cfg.get("compose", [])
+    if not message:
+        print("STYLE CHECK BROKEN: no compose section in %s -- compose backstop OFF this turn."
+              % CONFIG)
+        return ""
+    try:
+        with open(latch, "w", encoding="utf-8") as fh:
+            fh.write(turn_id)
+    except OSError:
+        pass   # stop_hook_active still guards the loop; the latch is the second lock
+    return "\n".join(message + findings)
+
+
+def do_stop(payload, cfg):
+    # The verdict runs even while stop_hook_active: a continued reply -- the
+    # composed answer above all -- is the one the user reads next.
+    broken = write_verdict(payload, cfg)
+    context = compose_context(payload, cfg)
+    if context:
+        if broken:
+            context += "\n" + broken
+        # Stop stdout is parsed as JSON; this object must be the only stdout line.
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "Stop",
+                                                 "additionalContext": context}}))
+    elif broken:
+        print(broken)
 
 
 def do_prompt(payload, cfg):
@@ -347,12 +738,44 @@ def do_prompt(payload, cfg):
         print(line)
 
 
+def do_asks(raw, cfg):
+    """CLI mode `asks`: print the open asks of the transcript named in the payload.
+
+    Prints the config's `asks` section, then one `- <ask>` line per ask -- and
+    nothing at all when no ask is open. Never raises.
+    """
+    try:
+        payload = json.loads(raw)
+        if not isinstance(payload, dict):
+            raise ValueError("payload is not an object")
+        path = payload.get("transcript_path")
+        asks = open_asks(path if isinstance(path, str) else "")
+        if not asks:
+            return
+        heading = cfg.get("asks", [])
+        if not heading:
+            print("STYLE CHECK BROKEN: no asks section in %s -- open-asks list OFF this turn."
+                  % CONFIG)
+            return
+        body = []
+        for ask in asks:
+            body.append("- " + ask)
+            body.extend("  - " + child for child in ask.children)
+        print("\n".join(heading + body))
+    except Exception as exc:   # noqa: BLE001 -- a bug here must never wedge a prompt
+        print("STYLE CHECK BROKEN: open-asks scan: %s: %s -- open-asks list OFF this turn."
+              % (type(exc).__name__, exc))
+
+
 def main():
     try:
         raw = sys.stdin.read()
     except Exception:
         raw = ""
     if not raw.strip():
+        return
+    if sys.argv[1:2] == ["asks"]:
+        do_asks(raw, load_config())
         return
     try:
         payload = json.loads(raw)

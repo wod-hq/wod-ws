@@ -35,7 +35,9 @@ fi
 # payload when that field is absent. The injected line lives in style-pulse-event.md and
 # is NOT part of style-pulse.md, which loads on every turn. Other turns are unchanged.
 # A missing event file or a dead python3 prints a loud line and never fails the hook.
+# On an event turn the open asks follow (`check-style.py asks`), re-asked by the final block.
 event=.claude/hooks/style-pulse-event.md
+checker=.claude/hooks/check-style.py
 event_markers=('<task-notification' '[SYSTEM NOTIFICATION' '<side-sessions-event' '[Subagent hand-back]' 'Another Claude session sent a message' '<cross-session-message' '<ci-monitor-event')
 if hit=$(printf '%s' "$input" | python3 -c 'import json, sys
 raw = sys.stdin.read()
@@ -51,6 +53,14 @@ print("event" if any(m in head for m in sys.argv[1:]) else "plain")' "${event_ma
       cat "$event"
     else
       printf 'STYLE HOOK BROKEN: missing "%s" -- event-turn line OFF this turn.\n' "$event"
+    fi
+    # Open asks: every ask the developer has not answered, listed after the event line.
+    # The wording lives in the `asks` section of check-style.md, never in this script.
+    # The python side prints nothing when no ask is open and never exits non-zero.
+    if [ -f "$checker" ]; then
+      printf '%s' "$input" | python3 "$checker" asks || printf 'STYLE HOOK BROKEN: open-asks scan failed -- open asks not listed this turn.\n'
+    else
+      printf 'STYLE HOOK BROKEN: missing "%s" -- open asks not listed this turn.\n' "$checker"
     fi
   fi
 else
