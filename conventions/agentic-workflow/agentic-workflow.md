@@ -1,6 +1,6 @@
 # Agentic workflow
 
-*Last updated: 2026-11-12*
+*Last updated: 2026-11-25*
 
 > Adds to the main workflow, the shared `~/.claude/conventions/agentic-workflow.md` (agents, forks, lanes, models), loaded in every chat; on a conflict the shared file wins.
 > How parallel Claude chats / agents share one repo without clobbering each other — lane discipline, no-revert, scope containment.
@@ -130,3 +130,21 @@ Distinguish it from the version-track's **transient iteration plan** (`v{X.Y}/{i
   `git -C <repo> commit -m "…"` was blocked by the git guard while the repository's commit flag read `ON`, and a
   `builder` agent's identical command passed, as did the chat's own (2026-11-25, fe SDK, 15 commits); the shared
   routing in `~/.claude/conventions/agentic-workflow.md` § *Delegation tables* says the same.
+
+---
+
+## Release gate (fe SDK)
+
+- must not make a builder wait on a long run — the full suite, a CI watch or a push-and-watch loop; a builder runs
+  targeted tests only, reports, and ends
+- must run one full suite at a time on the host — `pnpm gate` takes the lock `${TMPDIR:-/tmp}/fe-gate.lock` and a
+  second run refuses with the holder's pid
+- must have a `checker` run `pnpm gate` in `engineering/codebase/wow-two-sdk-beta-fe/` once, at medium effort, before
+  a push touching the package; the chat pushes only on `GATE PASS step=all`, never on a `partial=yes` line
+- must hand a red run's whole log to ONE agent, from the path in the summary line, and never start a new agent per
+  run — each new agent re-reads the same context and the same log
+- why: four consecutive red `release-fe` runs (45574221347, 45581132548, 45592858155, 45603146898) cost $11.77 over
+  8 agents and about 4.5 hours; each failed on a Linux-only cause the Mac could not show (forced-colors Chromium,
+  touch emulation leaving `hover: none`, WebKit timing, the playground smoke at 430x900), and the gate runs those
+  locally in Docker (2026-11-25); the command and its options are `wow-two-sdk-beta.fe`
+  `engineering/development/rules.md` § *Pre-push gate*
