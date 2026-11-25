@@ -1,6 +1,6 @@
 # Transitions
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-11-23*
 
 > Every transition and animation utility, the motion tokens they must consume, and the motion nothing can stop.
 > Purpose — motion is a token scale like any other, and the reduced-motion contract only holds if it stays one.
@@ -34,9 +34,31 @@
 - must take duration and easing from the motion tokens ([custom properties](../css/custom-properties.md)).
 - must transition a specific property — colour, opacity, transform — never the whole set.
 - must gate a decorative animation on `motion-safe:`, and reach for `motion-reduce:animate-none` on the rest.
-- must host an exit animation on `Presence` or `Overlay`, which defer the unmount until it ends
+- must defer unmounting until the exit ends. Use `Presence` or `Overlay` when the element leaves the DOM
   ([visual kinds](../../../mla/constructs/visual/visual.md)).
 - must drive an enter/exit pair from `data-[state=open|closed]` ([variants](variants.md)).
+- must never paint an entering element at `data-state="closed"` — `closed` is also the exit state, so its exit animation
+  plays first and the element flashes.
+- must enter through `Presence`: it flushes the closed styles and opens in the same task, before any paint.
+- must give a transition-driven enter its from-state in `data-[state=closed]:` values — computed, never painted.
+- never hand-roll a `data-state` flip on rAF, `setTimeout` or `nextTick` — it shows the exit state for 2+ frames.
+- must measure an overlay's box after its enter animation finishes — `pop-in` starts at `scale(0.96)`.
+- Why: 2026-11-25, menus faded in, vanished, then faded in again; `Presence` mounted children at `closed` for two frames.
+
+---
+
+## Expanding and collapsing layouts
+
+- Animate one layout dimension. Let adjacent content size itself from the space that dimension actually leaves. Keep icon
+  slots and padding fixed throughout. In `AppFrame`, `--frame-sidebar-size` drives the sidebar and header edge
+  together and is available to content that needs the current width.
+- Keep visible elements mounted until their exit finishes. Fade labels and clip them inside the changing bounds.
+  Give toolbars flexible space and let rows wrap when their measured width calls for it. Use the toggle state for
+  accessibility and interaction immediately. Avoid switching width caps, icon alignment or grid layouts from that state.
+- Use `CollapsibleGroupContent` for in-flow disclosures. It animates the panel in both directions and makes closed
+  content inert immediately. Use the same duration and easing tokens for its chevron and panel.
+- Check both directions in a browser. Inspect an intermediate frame for fixed anchors and synchronized dimensions,
+  then verify the final layout and the reduced-motion path.
 
 ---
 

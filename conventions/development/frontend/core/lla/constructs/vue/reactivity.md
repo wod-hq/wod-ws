@@ -35,6 +35,10 @@
 - must reach for `shallowRef` when the box holds a DOM node, a class instance, or a value replaced, not edited.
 - must reach for `computed` before `watch` — a `watch` whose body only assigns another ref is a `computed` twice.
 - must name the sources on a `watch`; leave `watchEffect` for a body whose reads cannot be enumerated.
+- must not pass a shallow ref inside a multi-source `watch` array — Vue then runs the callback on every trigger of any
+  source; pass a getter (`() => client.value`).
+- Why: 2026-11-25, SCFD refreshed every 5 s and each refresh re-ran a watcher that re-applied a remembered scroll
+  offset and aborted the load in flight.
 - must use `watchPostEffect` (or `flush: 'post'`) for anything that measures or focuses the DOM.
 - must take a composable's argument as `MaybeRefOrGetter<T>` and read it through `toValue`, so a caller may pass either.
 - must register `onScopeDispose` for every listener, timer or observer a composable starts.

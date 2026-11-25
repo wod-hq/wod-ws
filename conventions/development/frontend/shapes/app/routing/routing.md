@@ -33,6 +33,12 @@
 
 - must set the document title from the deepest matched route metadata with an app fallback.
 - must apply deliberate focus and scroll behavior after navigation; restore history scroll without stealing ongoing interaction.
+- must keep every scroll offset on a navigation that changes only the query or hash — filters, tabs and scroll offsets
+  written to the address are state, not a new page; `createAppRouter` resets scroll regions only on a path change.
+- must not reset, restore or re-apply a scroll offset from a background refresh or poll — only page entry,
+  back/forward or an explicit user action moves the reader.
+- Why: 2026-11-25, the SCFD Sources page jumped to the top 180 ms after scrolling stopped, because the page wrote
+  `?scroll=N` with `router.replace` and the router reset the regions on that query-only navigation.
 - must focus the new page heading or main region on user navigation when the current focus no longer describes the page.
 - must announce route changes through one accessible mechanism, avoiding duplicate title/live-region announcements.
 - must preserve modified-click, new-tab and native link semantics.
