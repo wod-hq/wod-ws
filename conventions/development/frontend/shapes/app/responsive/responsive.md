@@ -1,6 +1,6 @@
 # Responsive
 
-*Last updated: 2026-10-16*
+*Last updated: 2026-11-25*
 
 > Which screens an app supports, and how its layouts and interactions adapt between them — phones included.
 > Purpose — responsive work is spent only where a product is really used, and done the same way everywhere.
@@ -12,20 +12,39 @@
 - must build responsive layouts only across the declared targets; one declared class means one layout.
 - must keep an undeclared class out of scope — no layouts, fixes or verification for it.
 - must declare every class a user really reaches: a phone target is declared when people open the app on phones.
+- must wire device detection in every frontend service, per [device class](device-class.md).
 
 ---
 
 ## Screen classes
 
-| Class | Width | Tailwind / SDK `Breakpoint` | Verify at |
-|---|---|---|---|
-| phone | < 768px | base styles | 390 × 844 |
-| tablet | 768–1023px | `md` | 820 × 1180 |
-| desktop | ≥ 1024px | `lg` (`2xl` ≥ 1536 widens it) | 1440 × 900 |
+| Class | Width | Tailwind / SDK `Breakpoint` |
+|---|---|---|
+| phone | < 768px | base styles |
+| tablet | 768–1023px | `md` |
+| desktop | ≥ 1024px | `lg` (`2xl` ≥ 1536 widens it) |
+
+- must class a landscape phone by device, not width alone: height under 500px with a coarse pointer is a phone
+  ([device class](device-class.md)).
+- must verify at the sets in [widths by hand](widths-manual.md) and [widths by tests](widths-automated.md), not at one width per class.
 
 - must treat wide screens (`2xl`) as a desktop enhancement — a width cap or extra columns, never a separate design.
 - must use the SDK `Breakpoint` steps and Tailwind's screen variants; no custom pixel breakpoints.
 - must read breakpoints in script only through the SDK `useBreakpoint` / `useMediaQuery`, never `window.innerWidth`.
+
+---
+
+## Supported widths
+
+- must support every viewport width from 320px up in the SDK; a product's floor is its narrowest declared class
+  ([device targets](#device-targets)) — no horizontal page scroll at any width.
+- must serve an undeclared class with the largest declared class not wider than the device (the smallest declared
+  if none): no verification, still no horizontal scroll.
+- must switch layouts only at the Tailwind breakpoints (phone/tablet is `md` 768px, tablet/laptop is `lg` 1024px).
+- must size a component by its container, not the viewport, when its width depends on the container (split panes,
+  side panels) — container queries, not viewport media queries.
+- widths checked by hand → [widths-manual](widths-manual.md).
+- widths checked by tests → [widths-automated](widths-automated.md).
 
 ---
 
@@ -103,7 +122,7 @@
 
 ## Verification
 
-- must check every declared class at its verify size before a version closes.
+- must check every declared class at the DevTools presets of [widths by hand](widths-manual.md) before a version closes.
 - must test representative flows per class with the app's browser suite ([delivery](../delivery/delivery.md)).
 - must check at the phone size that tables stack, dialogs take their phone layout, list and detail swap with focus
   restored, and the bottom bar covers no content.

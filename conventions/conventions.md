@@ -224,6 +224,9 @@ Product UI standards, by need:
 | Context behind a panel's info button — legends, gestures, a control's reach | [guidance](development/frontend/core/mla/domains/guidance/guidance.md) |
 | Colour mode, brand tokens, the stylesheet entry | [styling](development/frontend/shapes/app/platform/styling.md) |
 | Screens — device targets, screen classes, bottom bar, stacked tables, phone dialogs, list and detail, motion | [responsive](development/frontend/shapes/app/responsive/responsive.md) |
+| Widths — the DevTools presets checked by hand (portrait), breakpoints as media queries, steps added later | [widths-manual](development/frontend/shapes/app/responsive/widths-manual.md) |
+| Widths — the sizes browser tests check on every pull request, phone and tablet in portrait and landscape | [widths-automated](development/frontend/shapes/app/responsive/widths-automated.md) |
+| Device class — how every frontend service detects phone, tablet or desktop and serves its declared class | [device-class](development/frontend/shapes/app/responsive/device-class.md) |
 | Dialogs — a fixed or fitting height, by what the content does while open | [modal](development/frontend/core/mla/components/overlays/modal.md#height) |
 
 ---
