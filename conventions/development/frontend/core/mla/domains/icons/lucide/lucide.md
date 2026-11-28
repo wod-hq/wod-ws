@@ -1,6 +1,6 @@
 # Lucide
 
-*Last updated: 2026-10-01*
+*Last updated: 2026-11-28*
 
 > The one icon set a product frontend uses, bound to the [icon contract](../icons.md).
 > Purpose — the SDK already ships this set, so a second one doubles the glyph bundle and splits the visual language.
@@ -42,6 +42,16 @@
 - must keep the set's default stroke width.
 - must let a glyph inherit `currentColor`; a tone comes from a text token class, never a hex value.
 - must take a severity glyph from the SDK's `SeverityIcons`, so each severity keeps one shape everywhere.
+- must use `FolderDown` for a first pull (the harvested date on a post or event card, its sort option, a source's
+  last-harvest action) and `FolderSync` for an update of the stored copy: one folder outline, so the two read as a
+  pair (developer, 2026-11-28: "confirmed b")
+- must use `FilePlus` for the publisher's post date and `FileX` for a post deleted or removed at its source, its date
+  included: the post reads as a file, our storage as a folder, so the four dates read as two pairs (developer,
+  2026-11-28: "confirmed file-plus and file-x")
+- must use `Calendar` for the date or range of an event
+- must pick a glyph whose own meaning is the value it labels: a date or a state takes a glyph of that thing, never
+  an action glyph that only names a nearby verb, such as `Send` for a post date (developer, 2026-11-28: "tg icon
+  isn't close… it means send which is action")
 
 ---
 
