@@ -1,6 +1,6 @@
 # Development cycle
 
-*Last updated: 2026-11-21*
+*Last updated: 2026-11-29*
 
 > Two cycles per active app — implement a version in-app, then extract its stable blocks to the SDK + conventions and adopt across the active apps.
 > Purpose — mature the apps and the shared SDK in parallel: ship fast in one product, harden once, propagate everywhere — never in isolation.
@@ -18,8 +18,12 @@
 
 - build the version's scope inside the app; iterate in sub-cycles until it ships.
 - a product holds **business logic only**; everything cross-cutting belongs to the SDK.
-- must adopt the SDK capability where one exists, and fix a missing or wrong API there (§ *SDK change loop*).
-- may build a capability the SDK lacks inline to ship the version; its extraction is the next version's scope.
+- must adopt the SDK capability where one exists, and fix a wrong API, or a missing non-visual one, there (§ *SDK change loop*).
+- must build new UI the SDK lacks (a component, or a visible behaviour of an SDK component) in the product first,
+  generic from the start with no product terms inside, and extract it to the SDK once the developer approves how it
+  looks (developer, 2026-11-29: "let's build this here first, then we'll extract to sdk once it looks nice - this
+  must be standard behavior").
+- may build any other capability the SDK lacks inline to ship the version; its extraction is the next version's scope.
 - which piece is generic → [extract / keep / remove](sdk-extraction.md).
 - track the version in the app's planning per [version-track.md](../planning/version-track/version-track.md).
 

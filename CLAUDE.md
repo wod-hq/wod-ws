@@ -11,7 +11,7 @@ Full-stack .NET + Vue developer ecosystem. `wow-two-ws` is a meta-repo (workspac
 ## SDK doctrine — build the whole vector
 
 - A product's need is the **trigger** to build a vector, **not** its scope: ship the product's slice, then complete the whole vector in a dedicated pass so the next product finds it there; a known domain (forms, validation, auth, tables) is built proactively -> `conventions/development/dev-cycle.md` § *Vector completeness* (be and fe SDKs)
-- **The SDK is ours, and breaking it is cheap.** A product blocked on a missing or wrong SDK API fixes the SDK, never works around it: commit the SDK change, push when its push flag is ON (main CI bumps and publishes), re-pin the product -> § *SDK change loop*; domain repos (Identity first) follow it -> [domain structure](conventions/development/repo/structure/domain-structure.md)
+- **The SDK is ours, and breaking it is cheap.** A product blocked on a wrong SDK API, or a missing non-visual one, fixes the SDK, never works around it (new UI is built in the product first and extracted once its look is approved -> § *Cycle 1*): commit the SDK change, push when its push flag is ON (main CI bumps and publishes), re-pin the product -> § *SDK change loop*; domain repos (Identity first) follow it -> [domain structure](conventions/development/repo/structure/domain-structure.md)
 - After every core SDK push, wait for CI's release commit and `git pull --ff-only` before the next commit there -> § *SDK release sync*
 - Breaking changes in the SDKs and products, their data included, are allowed whenever they improve something while products have no external users -> [breaking changes](conventions/development/breaking-changes.md)
 

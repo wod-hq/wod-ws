@@ -83,3 +83,16 @@ The page's head stays in view while its tab scrolls (developer, 2026-11-27).
 - must give the phone's sticky rows the page background, so rows never show through
 - must keep every ancestor of the sticky block free of `overflow-hidden` →
   [position](../../../lla/constructs/tailwind/position.md)
+
+#### Sticky stack spacing
+
+The rows that pin together (banner, tabs, filters) form one sticky stack; a band of space pins with the row that owns
+it (developer, 2026-11-29: "if we have component a with borders, it is sticky - there mustn't be any space underneath
+it, if there is a component underneath it, it must have same padding above and below it").
+
+- must end a bordered sticky row at its own border: no padding, margin or spacer under it, because that band pins
+  with the row and covers the content scrolling beneath it
+- must give a sticky row that sits under another one equal space above and below its content (12 px in the SCFD
+  console's tab filters), inside its own pinned fill, so the gap is the same at rest and while pinned
+- must put the gap between the stack and the content into the content when nothing sticky follows the last row; that
+  gap scrolls away with the content and never pins
