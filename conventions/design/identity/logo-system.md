@@ -1,6 +1,6 @@
 # Logo system
 
-*Last updated: 2026-09-29*
+*Last updated: 2026-11-26*
 
 > Logo composition and assets for WoW2 platform apps, SDK families and foundational tools; excludes consumer ventures.
 
@@ -26,6 +26,8 @@
 | Endorsed composition | Introductions needing parent attribution | Optional |
 
 - must build compositions from the same approved symbol and lettering
+- must draw the symbol of a primary horizontal in a collapsible sidebar at the standalone symbol's size and position,
+  so collapsing leaves only the symbol, unmoved ([shell bar](../../development/frontend/shapes/app/shell/shell.md#bar))
 - may integrate the symbol into the initial letter without repeating that initial
 - must treat tile backgrounds as carriers for the approved symbol
 - must keep color, resolution and file-format variants outside the composition count
@@ -68,12 +70,25 @@
 
 ---
 
+## Corner radii
+
+- must measure `D` as the greater visible width or height, excluding export padding
+- must use a radius of `D / 16` for rounded angular joins, including the ends of cuts
+- may reduce a radius where adjacent fillets would overlap
+- must preserve the curves that define the symbol's profile
+- must record the radius and any exceptions in the owning brand guide
+
+---
+
 ## Internal separators
 
 - must apply this baseline only to intentional gaps in segmented or faceted symbols
-- must start gap width near `1/24` of the greater visible width or height, excluding export padding
-- may adjust by `±10%` for optical balance; this is a starting tolerance, not automatic approval
+- must start a regular gap at `D / 24`
+- may adjust a regular gap by `±10%` for optical balance
 - must measure perpendicular to straight gap midbodies, excluding rounded ends and junctions
+- must check that the gap stays open at `1×` in the smallest supported slot
+- must start at a `1.5` CSS px gap for a `16` CSS px favicon when the regular gap closes
+- may reuse the wider gap across placements after checking their sizes
 - must compare equal maximum visible extents, actual navigation slots and placement beside lettering
 - must preserve outer contours, rounded ends, intended taper, product metaphor and intentional facet colors
 - must keep separators transparent across surface variants
@@ -123,6 +138,10 @@
 - must keep counters transparent across surface variants
 - must document intentional opaque backgrounds, including app-tile carriers
 - must avoid claiming additional detail from raster upscaling
+- must keep every logo master as an SVG of editable paths (symbol, lettering, each composition) and export every
+  raster from it
+- must redraw a raster-only master as constructed geometry that reads as the same mark, not trace it pixel by pixel
+  (developer, 2026-11-27: "it doesn't have to match pixel by pixel, given png itself may not be perfect")
 
 ---
 
@@ -137,3 +156,7 @@
 - must save a review sheet showing the delivered compositions and tested sizes
 - must keep rejected explorations separate from the approved asset inventory
 - must update the guide and compositor inputs when an approved master changes
+- must ship logos, favicons and UI icons as SVG only, one file serving light and dark through `currentColor` or a
+  `prefers-color-scheme` block; a raster copy, exported from the SVG, only where a platform reads no SVG (the iOS
+  touch icon) ([embedded](../../development/frontend/core/lla/constructs/html/embedded.md#the-elements); developer,
+  2026-11-27: "we use only svg for icons, logos and other illustrations that must be svg")

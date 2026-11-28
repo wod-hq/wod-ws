@@ -1,6 +1,6 @@
 # Embedded
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-11-27*
 
 > Every element that pulls content in from outside the document, and the ones we never embed.
 > Purpose — embedded content is the only markup that fails at runtime, shifts the layout, or runs foreign code.
@@ -29,7 +29,13 @@
 | `<map>` · `<area>` | click regions positioned over an image | `banned` |
 | `autoplay` on `<video>` / `<audio>` | media that starts without being asked | `banned` |
 | a background image standing in for content | an image no reader can announce | `banned` |
+| a raster (`png` · `jpg` · `webp`) icon, logo or illustration | vector artwork shipped as pixels | `banned` |
 
+- must ship every icon, logo and vector illustration as SVG, inline `<svg>` or an `.svg` file; a raster is for a
+  photograph or a screenshot only (developer, 2026-11-27: "we use only svg for icons, logos and other illustrations
+  that must be svg").
+- may export a raster copy from the SVG master only where a platform reads no SVG (the iOS touch icon), and never
+  edit that copy by hand ([logo system](../../../../../../design/identity/logo-system.md#exports)).
 - must give every `<img>` an `alt` — descriptive when it carries meaning, empty when it does not.
 - must set `width` and `height`, so the box is reserved before the bytes arrive.
 - must mark a decorative `<svg>` `aria-hidden="true"`, and name a meaningful one with `role="img"` and a `<title>`.
@@ -46,6 +52,8 @@
   entirely a screen reader falls back to announcing the file name, one URL segment at a time.
 - **`<iframe>` with no `title`** — reach for a `title` naming the embedded document; the frame appears in the landmark
   list as "frame", so a user cannot tell which of several to enter.
+- **a raster icon, logo or illustration** — reach for SVG; a raster blurs away from its native size and pixel density,
+  needs a second file per theme, and weighs ten times more or worse (SCFD's symbol: 21 KB of PNGs, 0.7 KB as SVG).
 - **`<object>` · `<embed>`** — reach for `<img>`, inline `<svg>` or `<video>`; both are plugin-era elements with
   inconsistent fallback handling and no reliable accessible name.
 - **`<map>` · `<area>`** — reach for positioned `<button>`s over the image; the coordinates are in image pixels, so

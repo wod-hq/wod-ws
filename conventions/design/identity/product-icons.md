@@ -35,11 +35,11 @@
 
 ## Format
 
-- must ship each variant as `svg` or `png`.
-- should prefer `svg`; when both exist, `svg` wins.
-- must not ship another format.
+- must ship each variant as `svg` ([embedded](../../development/frontend/core/lla/constructs/html/embedded.md#the-elements);
+  developer, 2026-11-27: "we use only svg for icons, logos and other illustrations that must be svg").
+- must not ship another format; an older product's `png` is still read, and `svg` wins when both exist, until the
+  product redraws it.
 - must make an `svg` self-contained: a `viewBox`, outlined text, no script, no external reference.
-- must export a `png` at the master's native resolution, at least 128 px on its shorter side.
 - must keep each file at or under 256 KiB; a larger file is not read.
 
 ---
