@@ -7,7 +7,7 @@
 
 # Repo Registry
 
-*Last updated: 2026-11-14*
+*Last updated: 2026-11-21*
 
 All repos use the naming convention: `{org}.{domain}[.{subdomain}]`, lowercase, dot-separated. Repo prefix matches org name exactly.
 
@@ -197,4 +197,4 @@ See the [Ocharo repository map](../workbench/mfts-projects/ventures/ocharo-hq/oc
 | `ocharo-platform` · `workbench/mfts-projects/ventures/ocharo-hq/ocharo-ws/workbench/ocharo-platform` | Ocharo: Desk (platform), Studio, Marketing and the motion lab (assets) under one brand and one domain | One product of four repositories since 2026-10-21 (Wheelhouse decision 70); Desk, Brand, Catalogue, Studio, Marketing and Blog run on dev |
 | `ocharo-hq` · `workbench/mfts-projects/ventures/ocharo-hq/ocharo-ws/workbench/ocharo-hq` | Main brand overview and public portfolio README | Published, private; public visibility recommended |
 | `.github` · `workbench/mfts-projects/ventures/ocharo-hq/ocharo-ws/workbench/.github` | GitHub organization profile at profile/README.md | Public; organization profile published |
-| `ocharo-trends` · `workbench/mfts-projects/ventures/ocharo-hq/ocharo-ws/workbench/ocharo-trends` | Short-form video trend references, filming instructions and use cases | Local-only |
+| `ocharo-trends` · `workbench/mfts-projects/ventures/ocharo-hq/ocharo-ws/workbench/ocharo-trends` | Short-form video trend collection and classification for Ocharo | Local-only |

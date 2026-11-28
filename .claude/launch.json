@@ -211,6 +211,19 @@
       "port": 5190
     },
     {
+      "name": "games-play-build",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "-C",
+        "workbench/wow-two-games/wow-two-games.play/engineering/codebase/play.frontend-services/apps/web",
+        "preview",
+        "--port",
+        "5184",
+        "--strictPort"
+      ],
+      "port": 5184
+    },
+    {
       "name": "games-designer-fresh",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": [
@@ -578,6 +591,17 @@
       "url": "https://localhost:8282"
     },
     {
+      "name": "ocharo-events-replay",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "-C",
+        "workbench/mfts-projects/ventures/ocharo-hq/ocharo-ws/workbench/ocharo-platform/engineering/codebase/ocharo-events.frontend-services",
+        "dev:replay"
+      ],
+      "port": 8292,
+      "url": "https://localhost:8292"
+    },
+    {
       "name": "ocharo-desk-web",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": [
@@ -792,6 +816,58 @@
         "dev:demo"
       ],
       "port": 8398
+    },
+    {
+      "name": "scfd-console-demo-nocheck",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "-C",
+        "workbench/wow-two-sdk-beta/wow-two-sdk-beta.harvest/engineering/codebase/harvest.frontend-services",
+        "--filter",
+        "@harvest/web",
+        "dev:demo",
+        "--port",
+        "8399",
+        "--strictPort"
+      ],
+      "port": 8399
+    },
+    {
+      "name": "scfd-console-haven-olx",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "-C",
+        "workbench/wow-two-sdk-beta/wow-two-sdk-beta.harvest/engineering/codebase/harvest.frontend-services",
+        "--filter",
+        "@harvest/web",
+        "dev:http",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8401",
+        "--strictPort"
+      ],
+      "env": {
+        "VITE_API_TARGET": "http://127.0.0.1:18411"
+      },
+      "port": 8401
+    },
+    {
+      "name": "scfd-console-demo-8402",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "-C",
+        "workbench/wow-two-sdk-beta/wow-two-sdk-beta.harvest/engineering/codebase/harvest.frontend-services",
+        "--filter",
+        "@harvest/web",
+        "dev:demo",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8402",
+        "--strictPort"
+      ],
+      "port": 8402
     },
     {
       "name": "games-room-server-level",
