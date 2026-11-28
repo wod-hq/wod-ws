@@ -1,6 +1,6 @@
 # Pagination
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-11-27*
 
 > The numbered pager under a set the server splits into pages.
 > What a nav component is → [nav](../../constructs/visual/nav.md).
@@ -19,6 +19,7 @@
 |---|---|
 | [TableOfContents](tableOfContents.md) | the content is one long document rather than a split set |
 | [Breadcrumb](breadcrumb.md) | the reader needs position in a hierarchy, not in a sequence |
+| `Show more`, then loading on scroll | the set is a browsing grid, list or feed → [long collections](../../domains/data/state-and-data.md#long-collections) |
 
 ---
 

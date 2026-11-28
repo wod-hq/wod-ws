@@ -67,3 +67,6 @@ Offline tokens stay valid until they expire, so a signal closes that gap.
 - a service's private worker, reached only by that service, may keep its own key (`ImageWorker:Key`).
 - browsers reach a service through their backend or a signed URL.
 - SignalR (be sdk `Realtime`) pushes to browsers, never between services: it needs a live connection and retries nothing.
+- must push every browser-visible change the viewer did not cause (a run's start, progress and end, new items) over
+  SignalR from a feature's first version; never ship an endpoint the browser polls (developer, 2026-11-27) →
+  [live data](../../../../frontend/core/mla/domains/data/state-and-data.md#live-data).

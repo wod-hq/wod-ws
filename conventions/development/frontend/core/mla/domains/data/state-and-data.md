@@ -1,6 +1,6 @@
 # State and data
 
-*Last updated: 2026-10-26*
+*Last updated: 2026-11-27*
 
 > Request outcomes, server caches and local state across frontend frameworks.
 
@@ -55,7 +55,7 @@ background refetch. The user must always be able to tell that an asked-for refre
 - must keep labels, headings and actions visible during a refresh; only values turn into placeholders
   (`SkeletonStateSlot`).
 - must keep identities (names, ids, paths) through a refresh; they turn into placeholders on a first load only.
-- must keep content on screen during background refetches and polling; show freshness with a timestamp or `fetching`.
+- must keep content on screen during background refetches; show freshness with a timestamp or `fetching`.
 - must settle a failed first load into neutral plain copy; request failure text belongs to the toast host.
 - must keep last good values when a refresh fails.
 - must keep refresh in the page or region toolbar across loading, content, empty and unavailable outcomes.
@@ -82,6 +82,34 @@ const { refresh, refreshing } = useRefresh(vitals.refetch);
 ```
 
 - which surface answers which wait → [feedback](../../components/feedback/feedback.md#loading).
+
+---
+
+## Live data
+
+State the viewer did not change — a run starting, progressing or finishing, new items arriving — reaches the page
+over a push channel, built in from a feature's first version (developer, 2026-11-27: "we don't use polling and build
+real time communication from the start").
+
+- must push such state over SignalR (be sdk `Realtime`) and refetch the affected read projection on its event.
+- must not poll — no interval refetch, no timer that reloads a page's data.
+- must refetch a page's reads when it opens and when its tab regains focus, so a dropped event heals.
+- must give a page whose data only the viewer's own actions change no live channel — it loads on open and refetches
+  after its mutations ([Mutations](#mutations)).
+- must show a lost live connection as staleness — the freshness timestamp — and catch up on reconnect.
+
+---
+
+## Long collections
+
+One design for every long grid, list or feed (developer, 2026-11-27: "we'll stick to one design").
+
+- must show the first page, then a `Show more` button at its end.
+- must load every later page by itself once the reader has pressed it — as the end nears, sooner the faster the
+  reader scrolls — without asking again.
+- must build it with the fe SDK's load-more mechanism, never a page's own scroll listener or page counter; the SDK
+  mechanism is being built (SCFD's cursor loader and scroll-velocity prefetch, extracted).
+- must not put a numbered [Pagination](../../components/nav/pagination.md) under a browsing grid or list.
 
 ---
 
