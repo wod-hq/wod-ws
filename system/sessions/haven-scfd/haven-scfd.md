@@ -35,7 +35,12 @@ apartment listing platforms along the way as well".
   mins, it checks all pages, since it's not heavy task"; "requests can run in parallel as well - we need a flag in
   pipeline configs for this"; harvest details "will have both batch size, request limit between the requests as
   well"): discover walks every page every 5 m, harvest takes per-pipeline `batch`, `gapMs` and `parallel` with
-  intervals down to 15 s (`stage-tuning-spec.md`, olx lane, after the auto-off build); the 15 s pace holds until then; a pipeline turns
+  intervals down to 15 s: harvest `083ae6d` (v0.2 Iteration 44; walk `resume|full|new`, batch up to 500, `gapMs`,
+  operator-only `parallel`; checker pass; on `harvest-prod` as `v0.2.66`); byte savings harvest `b8f66df` (v0.2
+  Iteration 45: gzip/br decoded and wire bytes metered, `robots.txt` cached 24 h per proxy route, one shared proxy
+  connection per fixed profile; OLX wire bytes ~7× fewer) and conformance fix `dd76bc5`; OLX schedules wait on the
+  developer's walk pick; the 15 s pace holds
+  until then; a pipeline turns
   itself off after N failed runs in a row (default 10, `0` = never; developer's ask): harvest `abf726b` (v0.2
   Iteration 43, migration 021, `pipelines auto-off --pipeline <id> --after <n>`, every tier green); D1: the
   developer buys an IP server billed per GB, rotation allowed (#14); from the Mac's home IP OLX's `robots.txt` also answers a
@@ -44,8 +49,10 @@ apartment listing platforms along the way as well".
   (`http_refusal`, 8 captured) like the 04:41 one; bytes (Chrome, compressed vs decoded): catalog page 256 KB vs
   1.95 MB, detail page 144 KB vs 930 KB; harvest sends no `Accept-Encoding` yet; a full walk every 5 m costs ~1.8 GB
   a day compressed for 3 sections (~55 GB a month), pages 1-2 every 5 m plus an hourly full walk ~0.26 GB (~8 GB),
-  the developer's pick asked by the lane; gzip/br decode, `robots.txt` cache per route and connection reuse queued; OLX ×3 capture every 1 h and BirBir every 2 h are on, BirBir still
-  challenged
+  the developer's pick asked by the lane; gzip/br decode, `robots.txt` cache per route and connection reuse queued; OLX ×3 capture every 1 h and BirBir every 2 h are on; BirBir rentals
+  challenged on the first request of its last 3 captures (0 captured), left paced and on until auto-off trips;
+  `harvest-prod` on `v0.2.67` (byte fixes) 2026-11-21; per-run wire bytes go into a verb's output, since the IP server
+  bills per GB
 - ✅ #4 Spend guard (plan B3): harvest `98aff1a`, checker pass, backend suite green; settings
   `Harvest:Processing:Budget:{LimitUsd, SoftShare, CycleStartDay, SinceUtc}`, read by `processing budget`; dev values
   set once its release reaches `harvest-dev`

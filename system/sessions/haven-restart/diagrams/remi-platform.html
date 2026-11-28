@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>REMI on a listings SCFD: two services, one database</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { background: #fff; color: #1e1e1e; font: 20px/1.3 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 40px; width: 1900px; position: relative; }
+  code, .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 20px; }
+  h1 { font-size: 28px; font-weight: 700; }
+  .sub { font-size: 20px; margin: 8px 0 0; text-wrap: balance; }
+  h2 { font-size: 28px; font-weight: 700; margin-bottom: 16px; }
+  h3 { font-size: 20px; font-weight: 700; margin-bottom: 12px; }
+  .lane { height: 84px; }
+  .layout { display: grid; grid-template-columns: 1.1fr 130px 1.15fr 140px 1fr 110px 0.72fr; align-items: stretch; }
+  .container { border: 2px solid #1e1e1e; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; background: #fff; }
+  .inner { border: 2px solid #1e1e1e; border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .inner h3 { margin-bottom: 0; }
+  .db { gap: 20px; }
+  .db h2 { margin-bottom: 0; }
+  .box { border: 2px solid #1e1e1e; border-radius: 8px; background: #fff; padding: 12px 16px; text-wrap: balance; display: flex; flex-direction: column; justify-content: center; }
+  .box b { font-weight: 700; }
+  .box.dashed { border: 2px dashed #adb5bd; color: #868e96; }
+  .box.dashed .chip { border-color: #adb5bd; }
+  .stack { display: flex; flex-direction: column; }
+  .stack .box { height: 112px; }
+  .inner .box { height: 60px; }
+  .remi .stack { gap: 16px; }
+  .down { height: 36px; position: relative; }
+  .down::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 8px; border-left: 2px solid #1e1e1e; }
+  .down::after { content: ""; position: absolute; left: calc(50% - 6px); bottom: 0; border: 7px solid transparent; border-top: 9px solid #1e1e1e; border-bottom: 0; }
+  .apps .stack { gap: 16px; }
+  .apps .box { height: 140px; }
+  .chip { align-self: flex-start; font-size: 16px; border: 1px solid #1e1e1e; border-radius: 999px; padding: 0 10px; margin: 4px 0; }
+  .label { position: absolute; transform: translate(-50%, -50%); background: #fff; border: 2px solid #1e1e1e; border-radius: 999px; padding: 2px 12px; font-size: 16px; white-space: nowrap; z-index: 2; }
+  svg.wires { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1; overflow: visible; }
+  .up-row { display: grid; grid-template-columns: 1.1fr 130px 1.15fr 140px 1fr 110px 0.72fr; height: 48px; }
+  .up { position: relative; }
+  .up::before { content: ""; position: absolute; left: 50%; top: 8px; bottom: 0; border-left: 2px solid #1e1e1e; }
+  .up::after { content: ""; position: absolute; left: calc(50% - 6px); top: 0; border: 7px solid transparent; border-bottom: 9px solid #1e1e1e; border-top: 0; }
+  .services { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .services .box { height: 112px; }
+</style>
+</head>
+<body>
+<h1>REMI on a listings SCFD: two services, one database</h1>
+<p class="sub">SCFD collects, extracts and deduplicates listings; REMI curates, measures and sells access, reading SCFD's tables in place</p>
+
+<div class="lane"></div>
+
+<div class="layout">
+  <div class="container" id="scfd">
+    <h2>SCFD · <span class="mono">harvest-listings</span></h2>
+    <div class="stack">
+      <div class="box"><b>Sources</b>OLX, Joymee, BirBir, Domtut</div>
+      <div class="down"></div>
+      <div class="box"><b>Capture → tags → <code>extract-listing</code></b>Haiku, rent and sale</div>
+      <div class="down"></div>
+      <div class="box"><b>Listing entities</b>Dedup across sites and authors</div>
+      <div class="down"></div>
+      <div class="box"><b>Listing projection</b>Typed row per listing: price, rooms, district, status</div>
+      <div class="down"></div>
+      <div class="box"><b>Search API · apartments wrapper</b><span><code>api/listings/apartments</code>, client broker</span></div>
+    </div>
+  </div>
+
+  <div></div>
+
+  <div class="container db" id="db">
+    <h2>Postgres · <span class="mono">listings</span></h2>
+    <div class="inner" id="public">
+      <h3><code>public · harvest_*</code></h3>
+      <div class="box"><code>entities · relations</code></div>
+      <div class="box"><code>listing projection</code></div>
+      <div class="box"><code>change feed</code></div>
+    </div>
+    <div class="inner" id="schemaremi">
+      <h3><code>schema remi</code></h3>
+      <div class="box"><code>placements · rank</code></div>
+      <div class="box"><code>overrides&nbsp;·&nbsp;curation&nbsp;log</code></div>
+      <div class="box"><code>market_daily</code></div>
+      <div class="box"><code>plans&nbsp;·&nbsp;subscriptions</code></div>
+    </div>
+  </div>
+
+  <div></div>
+
+  <div class="container remi" id="remi">
+    <h2>REMI · <span class="mono">remi-prod</span></h2>
+    <div class="stack">
+      <div class="box" id="feed"><b>Feed consumer</b><span><code>entity.merged</code>&nbsp;/ <code>entity.split</code></span></div>
+      <div class="box" id="catalog"><b>Catalog search</b>Harvest search core in-process, plus REMI joins and rank</div>
+      <div class="box"><b>Curation</b>Site tags, rank, hide</div>
+      <div class="box" id="market"><b>Market</b>Price stats and trends</div>
+      <div class="box"><b>Access</b>Plans, subscriptions; modelled, not sold</div>
+    </div>
+  </div>
+
+  <div></div>
+
+  <div class="container apps" id="apps">
+    <h2>Apps</h2>
+    <div class="stack">
+      <div class="box"><b>Admin app</b><span class="chip">internal</span>Listings, tags, ranks, market, plans</div>
+      <div class="box dashed"><b>Realtors app</b><span class="chip">B2B · iteration 2</span></div>
+      <div class="box dashed"><b>Premium rentals</b><span class="chip">B2C · iteration 2</span></div>
+      <div class="box dashed"><b>Apartments gallery</b><span class="chip">B2C · iteration 2</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="up-row"><div></div><div></div><div class="up"></div><div></div><div></div><div></div><div></div></div>
+
+<div class="container">
+  <h2>Platform services</h2>
+  <div class="services">
+    <div class="box"><b>Identity</b>Sign-in, Telegram</div>
+    <div class="box"><b>Files</b>Listing photos SCFD copies</div>
+    <div class="box"><b>Wheelhouse</b>Deploys both on one VPS; one harvest version pins image and package</div>
+  </div>
+</div>
+
+<script>
+(function () {
+  const body = document.body;
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(NS, "svg");
+  svg.setAttribute("class", "wires");
+  svg.setAttribute("width", body.scrollWidth);
+  svg.setAttribute("height", body.scrollHeight);
+  body.appendChild(svg);
+  const r = id => { const b = document.getElementById(id).getBoundingClientRect(); const o = body.getBoundingClientRect();
+    return { l: b.left - o.left, r: b.right - o.left, t: b.top - o.top, b: b.bottom - o.top, cx: (b.left + b.right) / 2 - o.left, cy: (b.top + b.bottom) / 2 - o.top }; };
+  function line(pts) {
+    const p = document.createElementNS(NS, "polyline");
+    p.setAttribute("points", pts.map(q => q.join(",")).join(" "));
+    p.setAttribute("fill", "none"); p.setAttribute("stroke", "#1e1e1e"); p.setAttribute("stroke-width", "2");
+    svg.appendChild(p);
+  }
+  function head(x, y, dir) {
+    const p = document.createElementNS(NS, "polygon");
+    const pts = { right: [[x, y], [x - 9, y - 7], [x - 9, y + 7]], left: [[x, y], [x + 9, y - 7], [x + 9, y + 7]],
+                  down: [[x, y], [x - 7, y - 9], [x + 7, y - 9]] }[dir];
+    p.setAttribute("points", pts.map(q => q.join(",")).join(" ")); p.setAttribute("fill", "#1e1e1e");
+    svg.appendChild(p);
+  }
+  function label(x, y, text) { const d = document.createElement("div"); d.className = "label"; d.textContent = text; d.style.left = x + "px"; d.style.top = y + "px"; body.appendChild(d); }
+  function hz(x1, x2, y, text) {
+    const dir = x2 > x1 ? "right" : "left"; const tip = dir === "right" ? x2 - 9 : x2 + 9;
+    line([[x1, y], [tip, y]]); head(x2, y, dir); label((x1 + x2) / 2, y, text);
+  }
+
+  const scfd = r("scfd"), db = r("db"), pub = r("public"), sr = r("schemaremi"), remi = r("remi"),
+        cat = r("catalog"), feed = r("feed"), mkt = r("market"), apps = r("apps");
+
+  hz(scfd.r, pub.l, pub.cy, "writes");
+  hz(pub.r, remi.l, cat.cy, "reads in SQL");
+  hz(remi.l, sr.r, mkt.cy, "writes");
+  hz(remi.r, apps.l, apps.cy, "API");
+
+  // change feed: up from SCFD, across above the database, down into Feed consumer
+  const laneY = scfd.t - 42, x1 = scfd.cx, x2 = remi.r - 60;
+  line([[x1, scfd.t], [x1, laneY], [x2, laneY], [x2, feed.t - 9]]); head(x2, feed.t, "down");
+  label(db.cx, laneY, "change feed  api/entities/events");
+})();
+</script>
+</body>
+</html>
