@@ -21,6 +21,7 @@
 | [Badge](badge.md) | an inert pill labels a state or a category |
 | [BadgeOverlay](badgeOverlay.md) | a badge or dot is pinned to a corner of a child |
 | [Card](card.md) | content groups into a box and no specific card names the case |
+| [BannerCard](bannerCard.md) | a record's detail page opens with who it is, its trend and its state controls |
 | [Carousel](carousel.md) | peers are stepped through in order |
 | [ChatBubbleCard](chatBubbleCard.md) | one message takes its turn in a conversation |
 | [CodeText](codeText.md) | code is set apart in a sentence or a block, and only read |

@@ -1,6 +1,6 @@
 # Extract, keep, remove
 
-*Last updated: 2026-10-16*
+*Last updated: 2026-11-22*
 
 > Where a component, helper or module lives — a shared SDK, the app, or nowhere.
 > Use case — judging a piece already built or about to be built, in app code or in either SDK.
@@ -29,6 +29,11 @@
 
 - must keep a piece carrying app-bound logic in the app.
 - may keep it as its own component for encapsulation and readability, not only to avoid duplication.
+- must keep a composed, data-driven bar -- a filter bar of search, pills, dropdowns, chips and a clear button -- in the
+  product that owns its facets: every product builds different filters, so the SDK ships the input primitives (toggle
+  group, dropdown, popover, search, tooltip) and no bar; it works like Tailwind, products compose (developer,
+  2026-11-22; the fe sdk's `FacetBar` was removed).
+- may keep a filter's state in a domain kit as a headless hook (`useEventsFilters`), never the bar that shows it.
 
 ---
 
@@ -51,3 +56,4 @@
 | `DateTimeField` — Temporal and accessibility logic | extract | generic, though one app uses it |
 | `ContentView` — the app's content panel | keep | app-bound logic |
 | `SelectField` — app-local, wraps the SDK select | remove | extract a generic extension, else delete it |
+| `FacetBar` — SDK bar of pills, dropdown, popover and chips | remove from the SDK | each product's filters differ; products compose the primitives |

@@ -1,6 +1,6 @@
 # Card
 
-*Last updated: 2026-11-20*
+*Last updated: 2026-11-26*
 
 > The bordered box — the generic surface the specific cards are built on.
 > What a display is → [display](../../constructs/visual/display.md).
@@ -21,6 +21,7 @@
 | [PricingCard](pricingCard.md) | the box is a pricing tier with features and a call to action |
 | [StepCard](stepCard.md) | the box is a numbered step in a how-it-works row |
 | [MediaCard](mediaCard.md) | the box leads with a picture and its text sits over it |
+| [BannerCard](bannerCard.md) | the box opens a record's detail page with its identity, trend and controls |
 | [FrameLayout](../layout/frameLayout.md) | the wrapper is reusable chrome rather than a content box |
 | [SectionHeading](sectionHeading.md) | the block needs a header without a box around it |
 
@@ -28,4 +29,5 @@
 
 ## Values
 
-- should keep one recipe per surface class across an app, rather than tuning per instance
+- padding — one recipe per card type, no per-instance tuning →
+  [layout spacing](../../../../shapes/app/layout/spacing.md#card-padding)

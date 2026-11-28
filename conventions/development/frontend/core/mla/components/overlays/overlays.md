@@ -14,6 +14,7 @@
 | [AlertModal](alertModal.md) | a destructive act needs an explicit confirm |
 | [BackdropOverlay](backdropOverlay.md) | a custom surface needs a scrim of its own |
 | [BottomSheet](bottomSheet.md) | the reader resizes the surface between snap heights |
+| [Dropdown](dropdown.md) | any dropdown opens a panel: it is the SDK's own, never the browser's |
 | [Drawer](drawer.md) | a long or ancillary body opens from a viewport edge |
 | [HoverCard](hoverCard.md) | a hover previews something inline, read-only |
 | [Modal](modal.md) | a flow owns the screen until it resolves |

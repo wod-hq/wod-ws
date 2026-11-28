@@ -47,6 +47,7 @@
 | [FieldsetLayout](fieldsetLayout.md) | layout | several fields answer to one name |
 | [FilePicker](filePicker.md) | control | files are chosen through a styled trigger |
 | [FileUploadPicker](fileUploadPicker.md) | control | files are dropped on a zone and validated |
+| [FilterBar](filterBar.md) | control | a collection is searched, filtered by facets and sorted from one row with its results count |
 | [FontPicker](fontPicker.md) | control | a font family is picked, each row in its own face |
 | [GradientPicker](gradientPicker.md) | control | a gradient's kind, angle and stops are edited |
 | [IconPicker](iconPicker.md) | control | an icon is picked from a searchable grid |
