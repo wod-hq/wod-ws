@@ -1,6 +1,6 @@
 # Agentic workflow
 
-*Last updated: 2026-11-25*
+*Last updated: 2026-11-28*
 
 > Adds to the main workflow, the shared `~/.claude/conventions/agentic-workflow.md` (agents, forks, lanes, models), loaded in every chat; on a conflict the shared file wins.
 > How parallel Claude chats / agents share one repo without clobbering each other — lane discipline, no-revert, scope containment.
@@ -135,6 +135,10 @@ Distinguish it from the version-track's **transient iteration plan** (`v{X.Y}/{i
 
 ## Release gate (fe SDK)
 
+- paused (developer, 2026-11-28): no Playwright or vitest browser run on the laptop, `pnpm gate` and `test:browser`
+  included, until the developer lifts it — UI is judged on visuals, and browser suites run on GitHub only ("stop any
+  playwright tests for now - for now I'll judge on visuals only"); the gate burned ~400% CPU as amd64 under Rosetta
+  with four engines
 - must not make a builder wait on a long run — the full suite, a CI watch or a push-and-watch loop; a builder runs
   targeted tests only, reports, and ends
 - must run one full suite at a time on the host — `pnpm gate` takes the lock `${TMPDIR:-/tmp}/fe-gate.lock` and a
