@@ -1,6 +1,6 @@
 # Spacing
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-11-26*
 
 > Every padding, margin and gap utility, and the spellings that make a component's spacing its neighbour's problem.
 > Purpose — one scale for every gap in the codebase, so rhythm is a property of the system rather than of each file.
@@ -30,6 +30,8 @@
 - must let the parent own the space between its children — a component never margins its own root.
 - must reach for `space-y-*` only where the children are not a flex or grid container's own.
 - must reach for `ml-auto` to push a single item, rather than a margin sized to the leftover space.
+- the values an app page uses — page padding, gaps between cards, card padding →
+  [layout spacing](../../../../shapes/app/layout/spacing.md).
 
 ---
 
@@ -47,14 +49,14 @@
 ```vue
 <!-- ✅ the parent owns the rhythm; the child carries only its own padding -->
 <div class="flex flex-col gap-3">
-  <Card class="p-4">…</Card>
-  <Card class="p-4">…</Card>
+  <Card padding="lg">…</Card>
+  <Card padding="lg">…</Card>
 </div>
 
 <!-- ❌ the child decides its own outer spacing, in every context it is ever used -->
 <div class="flex flex-col">
-  <Card class="mt-3 p-4">…</Card>
-  <Card class="mt-3 p-4">…</Card>
+  <Card class="mt-3" padding="lg">…</Card>
+  <Card class="mt-3" padding="lg">…</Card>
 </div>
 ```
 

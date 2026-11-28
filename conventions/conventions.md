@@ -1,6 +1,6 @@
 # Conventions — wow-two
 
-*Last updated: 2026-10-29*
+*Last updated: 2026-11-26*
 
 > **The single index to every convention.** When a task touches *how we build* — code, repo structure,
 > naming, versioning — search HERE first, then open only the file(s) you need. Lookup table,
@@ -201,7 +201,7 @@ Two orthogonal cuts: **scope** — how far a rule reaches; **shape** — what is
 | `core/lla/` | one symbol — constructs per platform · a form end to end · naming · docs · style |
 | `core/mla/` | one app — the kinds we declare · which to reach for · domains · framework deltas |
 | `core/hla/` | between our own frontends — **empty by design** |
-| `shapes/app/` | a product frontend — architecture · platform (styling, dev server, document head) · routing · shell · responsive · delivery |
+| `shapes/app/` | a product frontend — architecture · platform (styling, dev server, document head) · routing · shell · responsive · layout · delivery |
 | `shapes/library/` | a package another frontend imports — kind-grouped layout, capability modules |
 
 **Routing.** A kind you declare → `core/mla/constructs/` · which one, with what values →
@@ -216,7 +216,9 @@ Product UI standards, by need:
 
 | Need | File |
 |---|---|
-| The app frame — bar, navigation, account menu, page heading | [shell](development/frontend/shapes/app/shell/shell.md) |
+| The app frame — bar, trail, navigation, account menu, page heading | [shell](development/frontend/shapes/app/shell/shell.md) |
+| Spacing — page padding, gaps between cards, card padding, by width · their owners | [layout spacing](development/frontend/shapes/app/layout/spacing.md) |
+| Any other layout topic — which doc owns it, and where a new layout rule goes | [layout decisions](development/frontend/frontend-conventions.md#layout-decisions) |
 | `index.html` — head, favicon and app icons, pre-paint theme, splash twin | [document](development/frontend/shapes/app/platform/document.md) |
 | Icons — the one icon set, imports, sizes | [lucide](development/frontend/core/mla/domains/icons/lucide/lucide.md) |
 | Loading — which surface answers which wait | [feedback](development/frontend/core/mla/components/feedback/feedback.md#loading) |

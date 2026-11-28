@@ -1,8 +1,8 @@
 # Shell
 
-*Last updated: 2026-11-10*
+*Last updated: 2026-11-27*
 
-> The frame every routed place renders inside — the bar, the navigation, the account menu and the page heading.
+> The frame every routed place renders inside — the bar, its trail, the navigation, the account menu, the page heading.
 > Purpose — a product's places share one frame, so chrome is decided once and no page rebuilds it.
 > Use case — standing up `AppLayout`, adding a destination, or placing an action that belongs to a whole page.
 
@@ -18,6 +18,7 @@
   [Navbar](../../../core/mla/components/layout/navbar.md) are its parts). Contract and migration: the fe sdk's
   `AppFrame.spec.md` and `engineering/architecture/app-frame-migration.md`; first adopted by Ocharo's 7 apps,
   2026-11-10.
+- must leave the page padding to `AppFrame` → [layout spacing](../layout/spacing.md#page-padding).
 - must open the frame with a skip link to the single `<main>`
   ([landmarks](../../../core/lla/constructs/html/landmarks.md)).
 - must return the main region to its top when the place changes.
@@ -32,10 +33,30 @@
 - must show the app version beside the logo
   ([versioning](../../../../repo/versioning/versioning.md#reporting)).
 - must put primary navigation in the bar of a top-bar app, or in the rail of a sidebar app — one of them per app.
+- must centre the logo over the rail's icon column while the sidebar is collapsed, and space the rail evenly: the
+  first item 12 px under the bar with no blank heading row, each section divider midway between the items around it;
+  the fe SDK `AppFrame` and `SidebarMenuSection` do both from fe `0.0.70`, so an app adds nothing (developer,
+  2026-11-27: the logo sat 8 px off centre, Home 34 px under the bar).
+- must keep every leading icon still when the sidebar collapses or expands: the rail's icon and the expanded row's
+  leading icon are one element at one size and position, and expanding only reveals what follows it (developer,
+  2026-11-27: "if icon is the first part of the longer icon that's shown in the expanded view - the longer icon should
+  match the position exactly with that short icon").
+- must build the expanded logo as the rail's symbol plus the lettering beside it, never as a second image whose
+  symbol is drawn at another size ([logo system](../../../../../design/identity/logo-system.md#composition)).
 - must mark the current destination `aria-current="page"`.
 - must keep primary navigation one tap away at every declared screen class
   ([responsive](../responsive/responsive.md#navigation)).
 - must end the bar with the account menu.
+- must hide the bar on a phone while the reader scrolls down a page taller than the view (past 64 px) and bring it
+  back on any scroll up; the fe SDK `AppFrame` does it by default (`canHideBarOnScroll`), so an app adds nothing.
+
+---
+
+## Trail
+
+- must keep the phone bar's trail short — no root crumb, each crumb with the glyph it carries on desktop.
+- must trim the parent crumb before the current place when the trail runs out of room.
+- must keep a long crumb on one line ([typography](../../../core/lla/constructs/tailwind/typography.md#the-utilities)).
 
 ---
 

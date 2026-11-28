@@ -1,6 +1,6 @@
 # App
 
-*Last updated: 2026-10-16*
+*Last updated: 2026-11-26*
 
 > A product frontend a browser loads — a composition root, routed places, a build, a dev server.
 > Purpose — the shape we ship today, and the only one whose vectors are written out.
@@ -16,6 +16,7 @@
 | [delivery](delivery/delivery.md) | build inputs, hosting, caching and verification | written |
 | [responsive](responsive/responsive.md) | device targets, screen classes, phone patterns and motion | written |
 | [shell](shell/shell.md) | the frame every place renders inside — bar, navigation, account menu, page heading | written |
+| [layout](layout/spacing.md) | how a page's boxes sit — page padding, gaps between cards, card padding | written |
 
 - must take every naming, kind, notation and domain rule from [core](../../core/core.md) unchanged.
 - must answer **where a folder is created** here — a kind doc names `overlays/`, this shape says the layer and

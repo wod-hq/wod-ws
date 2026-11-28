@@ -1,6 +1,6 @@
 # Conventions — Development — Frontend
 
-*Last updated: 2026-11-16*
+*Last updated: 2026-11-26*
 
 > Conventions for every frontend under `wow-two-ws/`. Lookup table — open a file when the task
 > touches it; do not pre-read. The tree splits twice, and the cuts are orthogonal.
@@ -168,7 +168,8 @@ The lead is [app](shapes/app/app.md) — its vectors and their status.
 | [document](shapes/app/platform/document.md) | The `index.html` head, app icons, pre-paint theme, splash twin |
 | [assets](shapes/app/platform/assets.md) | Images, fonts and public files |
 | [routing](shapes/app/routing/routing.md) | `createAppRouter`, the `AppRoute` model, places vs actions |
-| [shell](shapes/app/shell/shell.md) | The frame: bar, navigation, account menu, page heading |
+| [shell](shapes/app/shell/shell.md) | The frame: bar, trail, navigation, account menu, page heading |
+| [layout spacing](shapes/app/layout/spacing.md) | Page padding, gaps between cards, card padding — values and owners |
 | [responsive](shapes/app/responsive/responsive.md) | Device targets, screen classes, phone patterns, motion |
 | [responsive proposals](shapes/app/responsive/responsive-proposals.md) | Open responsive drafts for the owner's review |
 | [delivery](shapes/app/delivery/delivery.md) | Hosting, reproducible builds, caching, verification |
@@ -180,6 +181,27 @@ The lead is [app](shapes/app/app.md) — its vectors and their status.
 - [delivery](shapes/library/delivery/delivery.md) — exports, declarations, CSS, peers and release verification.
 - [compatibility](shapes/library/platform/compatibility.md) — runtimes, browser features, SSR and polyfills.
 - [testing](shapes/library/testing/testing.md) — unit, DOM, browser and packed-consumer evidence.
+
+---
+
+## Layout decisions
+
+- must write a UI layout decision that applies beyond one screen into these conventions in the same change
+  (developer, 2026-11-26: "for anything we do in ui layout updates now - if it makes sense to add to conventions -
+  just add").
+- must file it in the doc that owns its topic, below; a page-layout topic none owns opens a doc in
+  `shapes/app/layout/`.
+
+| Topic | Owner |
+|---|---|
+| page padding, gaps between cards, card padding | [layout spacing](shapes/app/layout/spacing.md) |
+| the frame — bar, trail, navigation, page heading | [shell](shapes/app/shell/shell.md) |
+| screen classes, phone patterns, touch targets | [responsive](shapes/app/responsive/responsive.md) |
+| which spacing utility — `gap-*` or `p-*` | [spacing utilities](core/lla/constructs/tailwind/spacing.md) |
+| truncation and text size | [typography](core/lla/constructs/tailwind/typography.md) · [overflow](core/lla/constructs/tailwind/overflow.md) |
+| icon sizes | [lucide](core/mla/domains/icons/lucide/lucide.md) |
+| glass or solid surfaces | [theme patterns](../../design/theme/theme-patterns.md#surfaces) |
+| which card, which layout component | [card](core/mla/components/display/card.md) · [layout](core/mla/components/layout/layout.md) |
 
 ---
 
