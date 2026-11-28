@@ -1,13 +1,14 @@
 # Architecture
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-11-25*
 
 > Arrangement selection and solution organization for backend services.
 
 ## Arrangements
 
-- must use [Clean Architecture](clean/clean.md) unless the service explicitly chooses another arrangement.
-- must document a different arrangement before implementing it.
+- must use [Clean Architecture](clean/clean.md) for every deployable product API and service, including internal services and deployable hosts in SDK domain repositories.
+- must keep transport, application use cases, domain contracts and implementation dependencies on their [Clean Architecture boundaries](clean/clean.md#dependency-direction).
+- must use the [domain-repository project mapping](../../../../../repo/structure/domain-structure.md#backend) when versioned SDK packages supply service layers.
 - must not treat the [onion](onion/onion.md), [hexagonal](hexagonal/hexagonal.md) or
   [vertical-slice](vertical-slice/vertical-slice.md) shells as established alternatives.
 - must give each arrangement its own folder and declare its dependency direction and project mapping there.
@@ -20,6 +21,7 @@
 - must apply the [repo solution layout](../../../../../repo/structure/repo-structure.md).
 - must group projects in PascalCase virtual solution folders.
 - must distinguish virtual solution folders from physical source directories.
+- must follow the [namespace convention](../../../core/lla/notation/style/style.md#namespaces) for project renames and source file moves.
 - must include every project intended for solution builds or test discovery in the solution.
 - may declare an empty virtual folder for a planned extraction.
 

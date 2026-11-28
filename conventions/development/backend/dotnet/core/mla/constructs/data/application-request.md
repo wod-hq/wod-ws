@@ -1,6 +1,6 @@
 # Application requests
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-11-26*
 
 > The in-process message a caller dispatches — a `Query`, a `Command` or an `Event`.
 > Purpose — a caller names the work it wants without naming who does it.
@@ -42,6 +42,17 @@
 - must declare `{ get; init; }` — a message is built once and never written again.
 - member shape (`required`, non-nullable) →
   [constructs](../../../lla/constructs/constructs.md) § *Data components*.
+- search text member naming → [Search input](../../../lla/notation/naming/naming.md#search-input).
+- must require concrete values at construction for choices with fixed defaults.
+  HTTP defaults come from [request mapping](../../domains/api/api-messages.md#mapping).
+- may carry an absent value for a real optional input or a fallback that needs calculation, configuration or stored state.
+- must resolve such a fallback where its inputs are available, before passing the choice downstream.
+- must use separate request types for operations that require different inputs, even when they share an endpoint.
+
+### Pagination
+- must use a non-nullable `int PageSize` for a query's effective page size. Validate the operation's supported range.
+- must use the BE SDK's `IndexedPaginationModel` for a resolved zero-based page index and size.
+- may accept an optional override when a saved result supplies the size. Resolve it before reading the page.
 
 ### Type name
 - must suffix with `Query`, `Command` or `Event`.

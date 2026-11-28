@@ -1,6 +1,6 @@
 # FluentValidation
 
-*Last updated: 2026-10-16*
+*Last updated: 2026-11-25*
 
 > FluentValidation rule authoring behind the SDK [validation contract](../validation.md).
 
@@ -25,7 +25,9 @@
 - must scan owning assemblies once at composition through `AddFluentValidatorsFromAssemblies`.
 - must not hand-bind the SDK `IValidator<T>` or provider validator interfaces alongside that scan.
 - may have multiple provider validators for one type; the adapter aggregates them.
-- must use `AddMediatorValidatingInterceptor()` only when its pre-handler placement satisfies [phase ordering](../validation.md#phases).
+- must register `AddMediatorValidatingInterceptor()` at the host. Request-type validators run before the handler, subject to [phase ordering](../validation.md#phases).
+- must validate target-dependent inputs from the handler after resolving access. Register the validator for the payload or resolved input it checks.
+- must register an output validator for the mediator's response type when it has [output constraints](../validation.md#endpoint-input-and-output).
 - registration → [validation registration](../../../../../../../../../workbench/wow-two-sdk-beta/wow-two-sdk-beta.be/engineering/codebase/wow-two-sdk-beta-be/src/Foundation/Validation/ValidationServiceCollectionExtensions.cs).
 
 ---

@@ -1,6 +1,6 @@
 # Style
 
-*Last updated: 2026-10-16*
+*Last updated: 2026-11-25*
 
 > What the text inside a file looks like — its order, its wrapping, its width.
 > Purpose — remove every per-file judgment call about layout so a diff shows meaning, not formatting.
@@ -11,6 +11,10 @@
 What a file declares before any type appears.
 
 ### Namespaces
+
+- must derive each namespace from the owning project's effective `RootNamespace` and the file's physical folder path relative to the project. A file at the project root uses `RootNamespace` alone.
+- must update `RootNamespace` when a project's namespace root changes. Update affected namespace declarations, imports, and fully qualified references in the same change as a project rename or source file move.
+- must check namespace alignment and build the solution after a rename or move.
 - namespace form → [constructs](../../constructs/constructs.md) § *The constructs*.
 
 ```csharp
@@ -86,6 +90,25 @@ var rows = await conn.QueryAsync<DimensionRow>(new CommandDefinition(sql, parame
 ---
 
 ## The body
+
+### Logical blocks
+
+- must put one blank line between groups of statements that serve different purposes, such as validation, preparation, execution, and returning a result.
+- must keep statements that perform one step together, even when the step spans several lines. Keep a guard with its body and keep related setup and calls in the same group.
+- must separate a final return when it starts a distinct result or response step. Keep a return with the code that directly prepares its value when they form one step.
+
+```csharp
+if (parameters.HasRepeatedDateFields)
+    return BadRequest();
+
+var query = parameters.ToQuery();
+var access = await CheckAccessAsync(query.ContainerId, ct);
+
+if (access.Error is { } error)
+    return ToProblem(error);
+
+return await SearchAsync(query, access.Caller, ct);
+```
 
 ### Shape
 

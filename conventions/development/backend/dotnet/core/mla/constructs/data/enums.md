@@ -1,6 +1,6 @@
 # Enums
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-11-25*
 
 > A closed set of named options we own — the values a field may hold, fixed at compile time.
 > Purpose — a magic value carries no meaning and no compiler check; the name carries both.
@@ -12,7 +12,9 @@
 - must sit in an `Enums/` folder under the domain that owns the set.
 
 ### File
+- must declare each enum in its own file. Requests and other consumers reference the declaration.
 - file rules → [one type, one file](../../mla.md).
+- project placement → [Clean Architecture](../../../../shapes/service/architecture/clean/clean.md#placement).
 
 ---
 

@@ -1,6 +1,6 @@
 # Domain structure
 
-*Last updated: 2026-10-27*
+*Last updated: 2026-11-25*
 
 > Shape of a domain repo — one SDK domain's be packages, fe package, service and image in one repo: when a domain
 > earns one, naming, layout, layers, docs and releases.
@@ -67,7 +67,10 @@ Evidence and the options weighed → [SDK breakdown](../../../../ideas/identity-
         ├── {slug}.backend-services/
         │   ├── {Domain}.BackendServices.slnx · Directory.Build.props · Directory.Packages.props
         │   ├── packages/{Layer}/              one packable project per package
-        │   ├── service/{Domain}.Api/          the deployable host
+        │   ├── service/{Domain}.Api/          the deployable host and composition root
+        │   ├── service/{Domain}.Application/  host-owned messages and ports, when present
+        │   ├── service/{Domain}.Infrastructure/ host-owned handlers and integrations, when present
+        │   ├── service/{Domain}.Persistence/  host-owned row access, when present
         │   └── tests/{Domain}.Tests.{Tier}/
         └── {slug}.frontend-services/
             ├── packages/fe-{slug}/            the npm package
@@ -105,8 +108,11 @@ Evidence and the options weighed → [SDK breakdown](../../../../ideas/identity-
 
 - must place each packable project in `packages/{Layer}/`, its package `README.md` beside the csproj.
 - must place the deployable host in `service/{Domain}.Api/`.
-- may add `service/{Domain}.Application/` and `service/{Domain}.Infrastructure/` once admin use cases need them.
-- must not give the service a Domain or Persistence project; the domain's store ships in its packages.
+- must apply [Clean Architecture](../../backend/dotnet/shapes/service/architecture/clean/clean.md) to the deployable API.
+- must place host-owned domain types in `service/{Domain}.Domain/` and shared capability domain types in `packages/Domain/`.
+- must give host-owned use cases separate Application and Infrastructure projects. Put typed messages and ports in Application and their handlers and implementations in Infrastructure.
+- must keep reusable capability contracts and persistence in their owning SDK packages. The host composes those packages at startup.
+- must place any host-owned row access in a Persistence project that implements application ports.
 - must build the service from the repo's own packages by `ProjectReference`, never by a published version.
 - must make `packages/*` packable and `service/`, `tests/` not packable, by path in `Directory.Build.props`.
 - must group the solution in the virtual folders `Packages/`, `Services/` and `Tests/`
@@ -139,7 +145,8 @@ Evidence and the options weighed → [SDK breakdown](../../../../ideas/identity-
 |---|---|---|---|
 | kernel | `WoW2.Sdk.Beta.Be.Abstractions` | value types contracts share; seams core reads | BCL only |
 | core | `WoW2.Sdk.Beta.Be` | infrastructure — web, data, mediator, http | kernel |
-| contract | `…{Domain}.Abstractions` | brokers, models, `IEvent` records, constants, errors | kernel |
+| domain | `…{Domain}.Domain` | shared domain entities, value objects and business enums | BCL, kernel |
+| contract | `…{Domain}.Abstractions` | brokers, models, `IEvent` records, constants, errors | domain, kernel |
 | edge | `…{Domain}.{Edge}`, optional | the store-less part products use alone | contract, core |
 | forms | `…{Domain}.Module` · `…{Domain}.Client` | Form 1 module · Forms 2/3 HTTP client | edge, contract, core |
 | extension | `…{Domain}.{Extension}`, optional | heavy adapters; a protocol host | forms, core |
@@ -159,8 +166,8 @@ Evidence and the options weighed → [SDK breakdown](../../../../ideas/identity-
 - must keep references between domain repos one-way; two domains never reference each other.
 - must declare a port in the domain's own contract when it needs a capability of a domain that references it; the
   host binds the port.
-- must let a product's Domain and Application projects reference contracts only; its composition root picks `Module`
-  or `Client`.
+- must limit a product's Domain and Application dependencies on another capability to its contract and shared domain types.
+  The composition root picks `Module` or `Client`.
 
 ---
 

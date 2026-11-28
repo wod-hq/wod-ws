@@ -1,6 +1,6 @@
 # Clean Architecture
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-11-25*
 
 > Project boundaries, dependency direction and component placement in a Clean backend service.
 
@@ -15,7 +15,11 @@
 | Api | `{Brand}.Api` | executable HTTP host and composition |
 | Testing | `{Brand}.Tests.{Type}` | [test tiers](testing.md) |
 
-- must make Domain, Application, Infrastructure and Persistence separate class-library projects.
+- must include an independent Domain class-library project in every service's dependency graph.
+- may omit Domain only for a thin forwarding service that delegates its business rules and owns no tables.
+- must count tables the service owns through its first-party capability packages as well as tables it declares directly.
+- must make Application, Infrastructure and Persistence separate class-library projects in product repositories.
+- must apply the [domain-repository project mapping](../../../../../../repo/structure/domain-structure.md#backend) for a deployable host that composes versioned SDK capability packages.
 - must make Api an executable host.
 - must declare application interfaces in Application; place row access implementations in Persistence.
 - must place other application implementations in Infrastructure.
@@ -62,7 +66,7 @@ flowchart LR
 - must place `BackgroundServices/` in the project owning the work.
 - must keep `Models/` contents distinct: application models in Application, HTTP DTOs in Api.
 - must derive folder names from the declaration owner; this section selects the project, not a second naming vocabulary.
-- must allow a service-free component such as an enum in any project that needs to declare it.
+- must keep layer-specific enums with the layer that owns their protocol or technical behavior.
 - must group these folders by [domain](domain-structuring.md), not in one project-wide role bucket.
 
 ---

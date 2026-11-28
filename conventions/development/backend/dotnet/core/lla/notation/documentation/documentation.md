@@ -1,6 +1,6 @@
 # Documentation
 
-*Last updated: 2026-09-13*
+*Last updated: 2026-11-26*
 
 > XML-doc index — the cross-cutting format and the per-block table; each block's rules live in `documentation/`.
 
@@ -35,6 +35,20 @@ Each XML doc block has its own rules — start here:
 - `<returns>` → [returns](returns.md) — required unless the return is `void` / `Task` / `ValueTask`
 - `//` inline → [inline](inline.md) — the maintainer-facing comment inside a body
 - `<exception>` → [exceptions](exceptions.md) — only exceptions the method throws itself
+
+---
+
+## Interface implementations [REQUIRED]
+
+- must document the shared contract on the interface member.
+- must put a root-level `/// <inheritdoc />` on each explicit or implicit implementation.
+- must specify `cref` when multiple interface members could supply the documentation.
+- implementation details that affect callers → [remarks](remarks.md).
+
+```csharp
+/// <inheritdoc />
+int IIndexedPagination.PageIndex => PageToken;
+```
 
 ---
 

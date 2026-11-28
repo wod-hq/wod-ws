@@ -1,6 +1,6 @@
 # Validation
 
-*Last updated: 2026-10-16*
+*Last updated: 2026-11-25*
 
 > Input validity, phase ordering, and field failures independent of the validation provider.
 
@@ -41,7 +41,7 @@
 - must distinguish transitions between valid states from invariants that hold in every state.
 - must not let a generic pre-handler validator invert this order for a target-bearing command.
 - must not claim resolving in the handler changes validation already run by an interceptor.
-- target-free commands may validate in the pipeline; target-bearing commands need the phase-ordering seam below.
+- target-free commands may validate before the handler. For target-bearing commands, invoke the SDK validator after resolving the target and checking access.
 
 ---
 
@@ -88,6 +88,16 @@ These rules govern the SDK input/field-validation contract; domain integrity res
 - may expose advisory inspection as a sub-resource such as `POST /codes/validate`.
 - must leave frontend field placement to the client; an API changing domain/wire symmetry supplies a path translation.
 - message localization → [FluentValidation integration](fluentvalidation/fluentvalidation.md#localization).
+
+---
+
+## Endpoint input and output
+
+- must validate authored request constraints for every application-owned API operation, including internal endpoints. Run validation inside the SDK mediator pipeline or, when a target must be resolved first, inside its handler at the [required phase](#phases).
+- must preserve facts needed for validation during binding and mapping. Pass facts such as repeated scalar field names as data on the typed request.
+- must validate successful application response contracts after the handler and before HTTP projection. Register an SDK validator for the mediator response type when the operation has output constraints beyond the types.
+- must treat invalid output as an internal operation failure. Return a generic server error and keep output values out of the problem response.
+- must let binding reject input it cannot parse and keep authentication, authorization policies and transport handling at their own boundaries.
 
 ---
 

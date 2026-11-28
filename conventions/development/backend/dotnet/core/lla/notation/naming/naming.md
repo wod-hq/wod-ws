@@ -1,6 +1,6 @@
 # Naming
 
-*Last updated: 2026-10-16*
+*Last updated: 2026-11-25*
 
 > Cross-cutting naming for backend types, members, and extension methods — the symbol name,
 > never its file, namespace, or project.
@@ -44,6 +44,13 @@
 - Governs *all-caps runs* only — a mixed-case proper name (`OAuth`, `SendGrid`, `MailKit`) is unaffected.
 - Canonical for the whole ecosystem — the be sdk follows it too
   (`engineering/architecture/package-layout.md`).
+
+---
+
+## Search input
+
+- must name the data member that carries a caller's free-text search terms or question `SearchText`.
+- applies to request, query and criteria models. The corresponding HTTP field is `searchText`.
 
 ---
 

@@ -1,11 +1,14 @@
 # Mediator
 
-*Last updated: 2026-10-16*
+*Last updated: 2026-11-25*
 
 > Applying the in-process mediator to requests, notifications and their interception pipeline.
 
 ## Messages
 
+- must dispatch every application-owned API operation through the backend SDK mediator, including public, internal, administration and service-to-service endpoints. Bind and map the wire request at the endpoint, then send one typed application request with `ISender.SendAsync`.
+- must keep application I/O, policy decisions and validation inside the mediated operation. The endpoint owns authentication, binding and HTTP status, headers and response mapping.
+- must retain framework-owned protocol and static-content handling in the transport layer. Dispatch any application operation invoked by those paths through the mediator.
 - must inherit the [messaging contract](../messaging.md#contract).
 - must use `IQuery<TResult>` for reads and `ICommand<TResult>` for writes that return a value.
 - must bind them to `IQueryHandler<TQuery, TResult>` or `ICommandHandler<TCommand, TResult>`.
@@ -52,7 +55,7 @@
 ## Capabilities
 
 - logging → `AddMediatorLoggingInterceptor()`.
-- validation → `AddMediatorValidatingInterceptor()`, subject to [phase ordering](../../validation/validation.md#phases).
+- validation → `AddMediatorValidatingInterceptor()` plus validators for the [endpoint input and output contracts](../../validation/validation.md#endpoint-input-and-output), subject to phase ordering.
 - deduplication → `AddMediatorDeduplicatingInterceptor()`, with `IIdempotent` and an appropriate repository.
 - authorization → `AddMediatorAuthorizingInterceptor()`, with `IRequireAuthorization`.
 - must use a shared durable idempotency store when duplicate requests can reach different instances.
