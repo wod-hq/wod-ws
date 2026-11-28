@@ -1,6 +1,6 @@
 # Data components
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-11-29*
 
 > The component kinds that carry data, with value or entity identity defined by their role.
 > Purpose — a data component is inert until something reads it, which is why it is MLA rather than LLA.
@@ -19,6 +19,7 @@
 | [model](model.md) | what an operation produced, carried inside the result |
 | [constants](constants.md) | the class that owns a value's authority |
 | [enums](enums.md) | a closed set of named options we own |
+| [reference data](reference-data.md) | a set a third party owns, kept as a data file |
 | [settings](settings.md) | the record a configuration section binds into |
 | [options](options.md) | the record a caller fills in code, defaults already set |
 | [spec](spec.md) | declarative input consumed by behavior |
@@ -34,3 +35,7 @@
 - must state its own accessor pair — `init` where nothing writes after construction, `set` where something does.
 - must state a role-specific form or starter as an override of that baseline.
 - must state role, location and declaration only; shape and flow belong to the domain that uses the type.
+- must name a request's action with the standard word when it is one of five: `GetAll`, `GetById`, `Create`,
+  `Update`, `Delete` — never `List`, `Fetch`, `Find`, `Add`, `Remove` or `Edit` (developer, 2026-11-29).
+  It holds for every request type, each in its own name shape: `CodeGetAllQuery`, a broker's `OlxGetAllRequest`.
+- may use another verb only for an action outside the five — `Publish`, `Approve`.

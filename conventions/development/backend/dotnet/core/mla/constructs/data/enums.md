@@ -1,6 +1,6 @@
 # Enums
 
-*Last updated: 2026-11-25*
+*Last updated: 2026-11-29*
 
 > A closed set of named options we own — the values a field may hold, fixed at compile time.
 > Purpose — a magic value carries no meaning and no compiler check; the name carries both.
@@ -48,3 +48,4 @@
 ## Neighbours
 
 - [enums](../../components/enums.md) — members, attributes, and how a store maps one
+- [reference data](reference-data.md) — a set a third party owns, kept as a data file
