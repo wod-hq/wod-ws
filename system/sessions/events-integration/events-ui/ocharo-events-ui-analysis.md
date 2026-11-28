@@ -227,7 +227,9 @@ All paths are relative to the `wow-two-ws` root.
 
 ```text
 sidebar           Feed · Calendar · Reminders · Telegram delivery (admins)       foot: Sources updated 3h
-Feed              [12 of 72] [search……………] [all|local|regional|intl] [kind chips] [Filters] [sort] [+ Add]
+Feed + Calendar   [Search] [Event types] [Region] [Event dates] [Results] [Share] [Download]
+                  Filters expands Stage, City, and Source
+Feed              [Selected count] [Forward] [Hide] [Favorite]  ← separate panel when cards are selected
                   [3 deadlines in 14 days] [2 past to close]          ← shown only when non-zero; each expands
                   ── March 2027 ──────────────────────────────────── ← under the `starts` sort only
                   [card][card][card][card]                            ← auto-fill ≥ 17rem, 4/3/2/1 columns
@@ -244,7 +246,7 @@ Reminders         the reminder system's settings (reminders analysis)
   - move "Sources updated …" to the sidebar foot, keeping its warning tone;
   - fold the deadlines panel and the past strip into the two attention pills; deadlines also show in the calendar
     (CAL02);
-  - move Download calendar into an overflow menu beside Add event.
+  - follow the shared filter bar and selection design in [Events filters](../../../../workbench/mfts-projects/ventures/ocharo-hq/ocharo-ws/workbench/ocharo-platform/product/features/events-filters.md).
 - Card, in the SCFD posts card's look (`{hc}/SourcePostsTab.vue:386-396`; the developer's likes:
   "whole-card clickable, glass style over images, lower-case pills, icons with short text, relative ages without
   `ago`, no clutter on cards", `../scfd-console/scfd-console-live-edits-handoff.md:44`):

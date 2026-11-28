@@ -25,7 +25,7 @@
 
 ## Why images stop today
 
-Three stops in series, none in Ocharo:
+Two stops in series, none in Ocharo:
 
 1. Policy: decisions #31, #32 and #50 and the UI analysis's OQ-2 kept sourced images out; the developer has set
    them aside, internal use with credit by the external link being the rule.
@@ -34,9 +34,6 @@ Three stops in series, none in Ocharo:
    `SourceAssetDestination.cs:12-18`), as `FileVisibility.Private`; the console reads them through its own
    authenticated proxy (`SourceAssetsController.cs:16-34`, `posts:read` + container check). `wow2.event.v1` media
    carries only the source `url`, with `fileRef` null (`ModuleDeliveryBroker.cs:403-433`, `EventSchemaMapper.cs:43`).
-3. Events: `ScfdEventMapper.cs:12` drops media on intake; `facts.images` is curator-only (`EventImage.cs:3`), and the
-   kit's `EventMediaCard` reads only `facts.images[0]`.
-
 ## Files access: what exists
 
 - Files authenticates an `X-Api-Key` (`files_…`) or a JWT per request

@@ -129,6 +129,16 @@ organization that SCFD's AI layer bills to; it does not roll over. Order and sco
 | 7 AI | an `auto` source queues `post-tags` on each post write; `post-tags backfill --source <id>` covers stored posts | [`tagging.md:15-19`][h-tagging-queue] |
 | 8 Read back | `ocharo status --group <id>…`: schedules and each latest run `ok` or `partial/page_limit`; `post-tags report --since <date>`: answers and cost | [`OcharoSetupVerb.cs:31-33`][h-verb] |
 
+Dev route for every agent brief (2026-11-21: two fresh agents missed it; host addresses stay out of this repo):
+
+- Chrome profile `wow2` only, read with `get_page_text`, no JavaScript on Wheelhouse, the console or any tailnet host
+- Wheelhouse is the **prod** console (its URL: the workspace memory's Wheelhouse host record, `Tailnet › prod`;
+  not the `:8443` dev console, which does not list SCFD) → product `harvest` (shown as SCFD), env toggle `dev`
+  (`/p/harvest?env=dev`)
+- Run a verb: the `harvest` service's menu → **Run a command…** → one line `dotnet HarvestSources.Api.dll <verb>`; dev
+  confirms once; the result shows the exit code, the whole last line (≤ 16 KiB) and **Earlier output**
+- The SCFD console opens from that product page's dev link; deploys come from automation, never from an agent
+
 Bulk:
 
 - Mark every ready channel `setup: default`; one `ocharo setup` with no `--group` provisions every default channel
