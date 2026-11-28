@@ -1,6 +1,6 @@
 # Feedback
 
-*Last updated: 2026-11-14*
+*Last updated: 2026-11-29*
 
 > Which report to reach for, and with what values — the application register over the SDK's `feedback/` group.
 > Use case — picking between two reports that both work, or fixing the value one carries here.
@@ -53,6 +53,17 @@
 - must report what the command confirmed, such as `2 harvests queued` when the work runs later.
 - must reserve page-top space for conditions that belong to the page or shell.
 - must use the app toast host for [request failures](../../domains/data/state-and-data.md#error-adaptation).
+
+---
+
+## Attention list
+
+A list of what needs the user, such as a source's Attention card (developer, 2026-11-29).
+
+- must show only states that need the user's action.
+- must group rows by the object they concern and name that object once, as the group heading.
+- must leave out self-resolving states, such as a cancelled or interrupted run.
+- must leave out a state another surface on the same page already shows, such as lateness in the header.
 
 ---
 
