@@ -1,6 +1,6 @@
 # Responsive
 
-*Last updated: 2026-11-25*
+*Last updated: 2026-11-27*
 
 > Which screens an app supports, and how its layouts and interactions adapt between them — phones included.
 > Purpose — responsive work is spent only where a product is really used, and done the same way everywhere.
@@ -54,7 +54,18 @@
 - must keep one place per route at every class ([shapes](../../shapes.md)); a class changes the layout, not the route.
 - must avoid horizontal page scroll; a wide element scrolls inside its own container.
 - must give every hover affordance a touch equivalent on phone and tablet.
-- must keep touch targets at least 44 × 44px on phone and tablet.
+- must keep touch targets at least 44 × 44px on phone and tablet — checked in the mock while designing, and by the
+  browser suite (developer, 2026-11-27).
+- must own every difference between a mouse and touch at one viewport size: a component changes under touch only
+  through its own `pointer-coarse:` rules, named in its spec, never by a browser default or a side effect (developer,
+  2026-11-27: "I'm not against changing the visual / layout when switching to touch devices, I'm just against
+  browser doing it since we have to own the design").
+- must grow reach with an invisible pseudo-element hit area by default (`after:absolute` with `-inset-*`, or a
+  centred `after:size-11`) — it is part of our own element, takes no space and draws nothing.
+- may grow a control's visible size under touch on purpose, its content centred on the grown axis, named in its spec.
+- must not grow a box around start-aligned content — under touch the rail's brand mark slid 8px and its icons 4px.
+- must fail the browser suite on any difference between the mouse run and the touch run that no spec declares →
+  [widths by tests](widths-automated.md#assertions).
 - must take every phone pattern below from `@wow-two-beta/fe`; each section links its spec.
 
 ---

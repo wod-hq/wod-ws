@@ -58,6 +58,8 @@ the third bullet: TypeScript supplies all three, so they are
 - must apply the [extraction boundary](../../../shapes/app/architecture/boundaries.md) to reusable work.
 - must fix a missing or incorrect SDK API through its sweep instead of preserving a product workaround.
 - must keep component API details and compatibility aliases in the selected package's specifications.
+- must build a new component for mouse and touch alike, in the SDK or in an app — the touch checks run on it →
+  [on every layout change](../../../shapes/app/responsive/widths-automated.md#on-every-layout-change).
 
 ---
 
