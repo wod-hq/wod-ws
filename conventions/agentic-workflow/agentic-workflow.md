@@ -135,16 +135,19 @@ Distinguish it from the version-track's **transient iteration plan** (`v{X.Y}/{i
 
 ## Release gate (fe SDK)
 
-- paused (developer, 2026-11-28): no Playwright or vitest browser run on the laptop, `pnpm gate` and `test:browser`
-  included, until the developer lifts it — UI is judged on visuals, and browser suites run on GitHub only ("stop any
-  playwright tests for now - for now I'll judge on visuals only"); the gate burned ~400% CPU as amd64 under Rosetta
-  with four engines
+- lifted (developer, 2026-11-28 evening): Playwright and vitest browser runs are allowed again when a check needs them
+  ("can run playwright too if needed, at home now so battery isn't problem"); a pause that morning had stopped them
+- must know what each gate mode does: by default it runs natively (`linux/arm64` on Apple Silicon), typecheck, lint
+  and format at once, and only the tests the change affects (`vitest related` across all projects, vs
+  `git merge-base HEAD origin/main`); `--full-tests` runs the whole suite, `--arch amd64` reproduces CI's exact
+  platform (with `--ref` for a red run, which always runs the whole suite), `--plan` prints the plan and runs nothing
 - must not make a builder wait on a long run — the full suite, a CI watch or a push-and-watch loop; a builder runs
   targeted tests only, reports, and ends
-- must run one full suite at a time on the host — `pnpm gate` takes the lock `${TMPDIR:-/tmp}/fe-gate.lock` and a
+- must run one gate at a time on the host — `pnpm gate` takes the lock `${TMPDIR:-/tmp}/fe-gate.lock` and a
   second run refuses with the holder's pid
 - must have a `checker` run `pnpm gate` in `engineering/codebase/wow-two-sdk-beta-fe/` once, at medium effort, before
-  a push touching the package; the chat pushes only on `GATE PASS step=all`, never on a `partial=yes` line
+  a push touching the package; the chat pushes only on `GATE PASS step=all`, with any `tests=affected|full|none`,
+  never on a `partial=yes` line
 - must hand a red run's whole log to ONE agent, from the path in the summary line, and never start a new agent per
   run — each new agent re-reads the same context and the same log
 - why: four consecutive red `release-fe` runs (45574221347, 45581132548, 45592858155, 45603146898) cost $11.77 over
