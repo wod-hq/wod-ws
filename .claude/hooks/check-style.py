@@ -56,6 +56,7 @@ import sys
 import tempfile
 
 CAP = 15            # whitespace-separated words per bullet, status excluded
+LINE1_CAP = 20      # the first content bullet, which may merge status and verdict
 LINE_TARGET = 15    # per-reply aim from the ruleset's `Length` section
 LINE_CAP = 20       # hard cap; only complain past this
 PLAN_MIN, PLAN_MAX = 4, 6
@@ -156,7 +157,18 @@ def exempt_bullet(text):
     return False
 
 
-def over_cap(lines, flags, skip=()):
+def first_content_bullet(lines, flags, blocks=()):
+    """Index of the reply's first top-level bullet outside the given (start, end) blocks."""
+    for i, (line, (fence, table, quote)) in enumerate(zip(lines, flags)):
+        if fence or table or quote or any(s <= i < e for s, e in blocks):
+            continue
+        m = BULLET.match(line)
+        if m and not m.group(1):
+            return i
+    return None
+
+
+def over_cap(lines, flags, skip=(), first=None):
     hits = []
     for i, (line, (fence, table, quote)) in enumerate(zip(lines, flags), start=1):
         if fence or table or quote or (i - 1) in skip:
@@ -168,7 +180,8 @@ def over_cap(lines, flags, skip=()):
         words = text.split()
         if words and words[0] in STATUSES:
             words = words[1:]
-        if len(words) <= CAP or exempt_bullet(text):
+        cap = LINE1_CAP if (i - 1) == first else CAP
+        if len(words) <= cap or exempt_bullet(text):
             continue
         hits.append((i, len(words), text))
     return hits
@@ -269,7 +282,12 @@ def measure(reply, cfg):
     # A walkthrough turn is exempt from the bullet cap and the line cap by name,
     # "on the same ground as a deliverable". Skip the shape checks, keep the
     # structural ones -- those the ruleset never exempts.
-    hits = [] if walkthrough else over_cap(lines, flags, counters)
+    # Line 1 may run to LINE1_CAP when it merges status and verdict. Queue counters and
+    # Plan bullets sit above the body, so the first bullet outside them is line 1.
+    blocks = [(s, e) for s, e, _b in (heading_block(lines, flags, QUEUE_HDR),
+                                      heading_block(lines, flags, PLAN_HDR)) if s is not None]
+    first = first_content_bullet(lines, flags, blocks)
+    hits = [] if walkthrough else over_cap(lines, flags, counters, first)
     if hits:
         detail = ["  L%d  %d words  %s" % (i, n, t[:120] + "…" if len(t) > 120 else t)
                   for i, n, t in hits[:MAX_SHOWN]]

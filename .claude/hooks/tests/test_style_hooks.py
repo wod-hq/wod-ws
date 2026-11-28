@@ -113,11 +113,32 @@ class StyleHookTests(unittest.TestCase):
         self.assertNotIn('STYLE CHECK', self.check('UserPromptSubmit', prompt='continue'))
 
     def test_prose_and_sixteen_word_bullet_are_flagged(self):
-        reply = 'A short prose answer.\n- ' + ' '.join(['word'] * 16)
+        reply = 'A short prose answer.\n- Verdict.\n- ' + ' '.join(['word'] * 16)
         self.check('Stop', last_assistant_message=reply)
         verdict = self.check('UserPromptSubmit', prompt='continue')
         self.assertIn('chat text outside bullets', verdict)
         self.assertIn('bullet cap 15 words', verdict)
+
+    def cap_verdict(self, reply):
+        self.check('Stop', last_assistant_message=reply)
+        return self.check('UserPromptSubmit', prompt='continue')
+
+    def test_first_bullet_runs_to_twenty_words(self):
+        self.assertNotIn('bullet cap', self.cap_verdict('- ' + ' '.join(['word'] * 18) + '\n- Two.'))
+
+    def test_first_bullet_past_twenty_words_is_flagged(self):
+        self.assertIn('bullet cap 15 words', self.cap_verdict('- ' + ' '.join(['word'] * 22)))
+
+    def test_second_bullet_keeps_fifteen_word_cap(self):
+        verdict = self.cap_verdict('- Verdict.\n- ' + ' '.join(['word'] * 18))
+        self.assertIn('bullet cap 15 words: 1 bullet(s) over', verdict)
+
+    def test_first_body_bullet_after_queue_runs_to_twenty_words(self):
+        reply = '### Queue\n\n- 1 / 2 from ui\n\n---\n\n- ' + ' '.join(['word'] * 18)
+        self.assertNotIn('bullet cap', self.cap_verdict(reply))
+        verdict = self.cap_verdict(reply + '\n- ' + ' '.join(['word'] * 16))
+        self.assertIn('bullet cap 15 words: 1 bullet(s) over', verdict)
+        self.assertIn('16 words', verdict)
 
     def test_opening_queue_passes_with_long_counter_line(self):
         reply = ('### Queue\n\n'
