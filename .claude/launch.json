@@ -799,7 +799,7 @@
       "runtimeExecutable": "pnpm",
       "runtimeArgs": [
         "-C",
-        "workbench/wow-two-sdk-beta/wow-two-sdk-beta.harvest/engineering/codebase/harvest.frontend-services",
+        "workbench/wow-two-sdk-beta/wow-two-sdk-beta.scfd/engineering/codebase/scfd.frontend-services",
         "dev"
       ],
       "env": {
@@ -812,7 +812,7 @@
       "runtimeExecutable": "pnpm",
       "runtimeArgs": [
         "-C",
-        "workbench/wow-two-sdk-beta/wow-two-sdk-beta.harvest/engineering/codebase/harvest.frontend-services",
+        "workbench/wow-two-sdk-beta/wow-two-sdk-beta.scfd/engineering/codebase/scfd.frontend-services",
         "dev:demo"
       ],
       "port": 8398
@@ -822,7 +822,7 @@
       "runtimeExecutable": "pnpm",
       "runtimeArgs": [
         "-C",
-        "workbench/wow-two-sdk-beta/wow-two-sdk-beta.harvest/engineering/codebase/harvest.frontend-services",
+        "workbench/wow-two-sdk-beta/wow-two-sdk-beta.scfd/engineering/codebase/scfd.frontend-services",
         "--filter",
         "@harvest/web",
         "dev:demo",
@@ -837,7 +837,7 @@
       "runtimeExecutable": "pnpm",
       "runtimeArgs": [
         "-C",
-        "workbench/wow-two-sdk-beta/wow-two-sdk-beta.harvest/engineering/codebase/harvest.frontend-services",
+        "workbench/wow-two-sdk-beta/wow-two-sdk-beta.scfd/engineering/codebase/scfd.frontend-services",
         "--filter",
         "@harvest/web",
         "dev:http",
@@ -857,7 +857,7 @@
       "runtimeExecutable": "pnpm",
       "runtimeArgs": [
         "-C",
-        "workbench/wow-two-sdk-beta/wow-two-sdk-beta.harvest/engineering/codebase/harvest.frontend-services",
+        "workbench/wow-two-sdk-beta/wow-two-sdk-beta.scfd/engineering/codebase/scfd.frontend-services",
         "--filter",
         "@harvest/web",
         "dev:demo",

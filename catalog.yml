@@ -285,8 +285,8 @@ entries:
     deploy: wheelhouse
     status: "In progress: v0.2, one product with its source readers (system/sessions/events-integration #63)"
     purpose: "Source Collection and Feed Delivery. Scheduled pipelines capture, normalize and deliver records to connected products; its source readers ship in the same repo."
-    repositories: [wow-two-sdk-beta/wow-two-sdk-beta.harvest]
-    local: workbench/wow-two-sdk-beta/wow-two-sdk-beta.harvest
+    repositories: [wow-two-sdk-beta/wow-two-sdk-beta.scfd]
+    local: workbench/wow-two-sdk-beta/wow-two-sdk-beta.scfd
   - slug: wow-two-platform-github
     name: wow-two-platform/.github
     workspace: wow2-backbone

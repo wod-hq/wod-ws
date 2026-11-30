@@ -21,7 +21,7 @@
 | `wow-two-beta-files-publish` | `WoW2.0` | `wow-two-sdk-beta/wow-two-sdk-beta.files` | `publish-packages.yml` | push new packages and versions · unlist or relist | `WoW2.Sdk.Beta.Be.Files.*` |
 | `wow-two-beta-events-publish` | `WoW2.0` | `wow-two-sdk-beta/wow-two-sdk-beta.events` | `publish-packages.yml` | push new packages and versions | `WoW2.Sdk.Beta.Be.Events.*` |
 | `wow-two-beta-ai-publish` | `WoW2.0` | `wow-two-sdk-beta/wow-two-sdk-beta.ai` | `publish-packages.yml` | push new packages and versions | `WoW2.Sdk.Beta.Be.Ai.*` |
-| `wow-two-beta-scfd-publish` | `WoW2.0` | `wow-two-sdk-beta/wow-two-sdk-beta.harvest` (repository id `1435437248`; the rename to `.scfd` keeps the id) | `publish-packages.yml` | push new packages and versions · unlist or relist | `WoW2.Sdk.Beta.Be.Scfd.*` · `WoW2.Sdk.Beta.Be.Sources.*` |
+| `wow-two-beta-scfd-publish` | `WoW2.0` | `wow-two-sdk-beta/wow-two-sdk-beta.scfd` (repository id `1435437248`, kept through the 2026-11-30 rename from `.harvest`) | `publish-packages.yml` | push new packages and versions · unlist or relist | `WoW2.Sdk.Beta.Be.Scfd.*` · `WoW2.Sdk.Beta.Be.Sources.*` |
 
 - Every policy: CI provider GitHub Actions, no environment.
 - A domain library adds its row when its policy is created (`create-library` phase 4), then sets the repository
@@ -53,6 +53,6 @@
 | `@wow-two-beta/ui` | `wow-two-sdk-beta/wow-two-sdk-beta.fe` | `release.yml` | the stored `NPM_TOKEN` secret | parked React SDK, `0.0.108`; the token is release residue (T9) |
 | `@wow-two-beta/fe-identity` | `wow-two-sdk-beta/wow-two-sdk-beta.identity` | `publish-packages.yml` | trusted publisher, after the first version | not published: still the template's sample |
 | `@wow-two-beta/fe-files` | `wow-two-sdk-beta/wow-two-sdk-beta.files` | `publish-packages.yml` | trusted publisher, after the first version | not published |
-| `@wow-two-beta/fe-harvest` | `wow-two-sdk-beta/wow-two-sdk-beta.harvest` | `publish-packages.yml` | trusted publisher, after the first version | not published |
+| `@wow-two-beta/fe-scfd` | `wow-two-sdk-beta/wow-two-sdk-beta.scfd` | `publish-packages.yml` | trusted publisher, after the first version | not published |
 
 - The publisher settings above come from the workflow files; `npm trust list <package>` (signed in) confirms them.
