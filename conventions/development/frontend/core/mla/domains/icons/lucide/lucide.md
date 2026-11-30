@@ -1,6 +1,6 @@
 # Lucide
 
-*Last updated: 2026-11-28*
+*Last updated: 2026-11-30*
 
 > The one icon set a product frontend uses, bound to the [icon contract](../icons.md).
 > Purpose — the SDK already ships this set, so a second one doubles the glyph bundle and splits the visual language.
@@ -39,7 +39,8 @@
 
 - should take a size from that scale; an off-scale size needs a reason in the layout.
 - must set the size with the numeric `size` prop; a CSS-unit size goes on the class ([icons](../icons.md)).
-- must keep the set's default stroke width.
+- must draw every icon with the one stroke `--icon-stroke`, absolute at any size: never pass `stroke-width` to an icon,
+  and render icons only through the SDK `Icon` (developer, 2026-11-30)
 - must let a glyph inherit `currentColor`; a tone comes from a text token class, never a hex value.
 - must take a severity glyph from the SDK's `SeverityIcons`, so each severity keeps one shape everywhere.
 - must use `FolderDown` for a first pull (the harvested date on a post or event card, its sort option, a source's
