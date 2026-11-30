@@ -1,6 +1,6 @@
 # Badge
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-11-30*
 
 > The plain pill — a status or category word the reader cannot click.
 > What a display is → [display](../../constructs/visual/display.md).
@@ -28,3 +28,10 @@
 ## Values
 
 - should leave `variant` at `neutral` and `size` at `md`
+
+---
+
+## Labels and placement
+
+- must write pill and badge labels in lowercase (`real estate`, `fashion`), and must put the icon in the pill's leading slot on the label's line, never inside the truncating label (developer, 2026-11-30, SCFD post cards)
+- must sit a card's label pills at the card's top start, over the image (developer, 2026-11-30, SCFD post cards)
