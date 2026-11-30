@@ -46,6 +46,9 @@
 - must make a list's refresh an icon-only button (a `RefreshCw` ghost circle with an `aria-label` and a tooltip, its
   icon spinning while it reads) in the count pill's `actions` slot, never a separate text button beside the pill
   (developer, 2026-11-30, SCFD posts toolbar: "merge into pagination component and use only refresh icon for it")
+- must keep a list's filters, count and refresh in a single strip on desktop (the pills first, the count pill at the
+  end), wrapping only below desktop (developer, 2026-11-30, SCFD activity toolbar: "it must be single strip in desktop
+  view")
 - must draw a pill group (facet or sort) as one track with smaller option pills inset in it: 32px options in the 40px
   track, an even inset, unselected options without a border of their own (developer, 2026-11-28: "the dates should be
   smaller pills to look they are inside the pill")
