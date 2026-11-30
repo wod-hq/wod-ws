@@ -18,11 +18,14 @@
 |---|---|---|---|---|---|
 | `wow-two-beta-be-publish` | `WoW2.0` | `wow-two-sdk-beta/wow-two-sdk-beta.be` | `publish.yml` | push new packages and versions · unlist or relist | `*` |
 | `wow-two-beta-identity-publish` | `WoW2.0` | `wow-two-sdk-beta/wow-two-sdk-beta.identity` | `publish-packages.yml` | push new packages and versions · unlist or relist | `WoW2.Sdk.Beta.Be.Identity.*` |
+| `wow-two-beta-files-publish` | `WoW2.0` | `wow-two-sdk-beta/wow-two-sdk-beta.files` | `publish-packages.yml` | push new packages and versions · unlist or relist | `WoW2.Sdk.Beta.Be.Files.*` |
+| `wow-two-beta-events-publish` | `WoW2.0` | `wow-two-sdk-beta/wow-two-sdk-beta.events` | `publish-packages.yml` | push new packages and versions | `WoW2.Sdk.Beta.Be.Events.*` |
 | `wow-two-beta-ai-publish` | `WoW2.0` | `wow-two-sdk-beta/wow-two-sdk-beta.ai` | `publish-packages.yml` | push new packages and versions | `WoW2.Sdk.Beta.Be.Ai.*` |
+| `wow-two-beta-scfd-publish` | `WoW2.0` | `wow-two-sdk-beta/wow-two-sdk-beta.harvest` (repository id `1435437248`; the rename to `.scfd` keeps the id) | `publish-packages.yml` | push new packages and versions · unlist or relist | `WoW2.Sdk.Beta.Be.Scfd.*` · `WoW2.Sdk.Beta.Be.Sources.*` |
 
 - Every policy: CI provider GitHub Actions, no environment.
 - A domain library adds its row when its policy is created (`create-library` phase 4), then sets the repository
-  variable `PUBLISH_PACKAGES=true`; Files and Harvest have neither yet.
+  variable `PUBLISH_PACKAGES=true`; SCFD sets it once its packages carry the `Scfd` ids (policy created 2026-11-30).
 - Unlisting runs through each publish workflow's `unlist` input ([domain structure](../conventions/development/repo/structure/domain-structure.md)
   § Releases); relisting is nuget.org's web UI.
 - Deprecation has no CLI either: it runs per package in nuget.org's web UI.
