@@ -1,6 +1,6 @@
 # FilterBar
 
-*Last updated: 2026-11-28*
+*Last updated: 2026-11-30*
 
 > The row above a filtered collection: the search box, the main facet, the sort, and the results summary, with the rest of
 > the filters folded into a panel.
@@ -43,6 +43,9 @@
 - must put refresh inside `FilterSummary`, after the count and before clear, so the count and the refresh of what it
   counts read as one control (developer, 2026-11-28: "add this inside the pagination control to make it one single
   control")
+- must make a list's refresh an icon-only button (a `RefreshCw` ghost circle with an `aria-label` and a tooltip, its
+  icon spinning while it reads) in the count pill's `actions` slot, never a separate text button beside the pill
+  (developer, 2026-11-30, SCFD posts toolbar: "merge into pagination component and use only refresh icon for it")
 - must draw a pill group (facet or sort) as one track with smaller option pills inset in it: 32px options in the 40px
   track, an even inset, unselected options without a border of their own (developer, 2026-11-28: "the dates should be
   smaller pills to look they are inside the pill")
