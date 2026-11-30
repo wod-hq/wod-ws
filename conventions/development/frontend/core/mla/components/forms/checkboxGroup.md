@@ -21,6 +21,7 @@
 | [ListboxPicker](listboxPicker.md) | the options scroll in place with arrow-key movement |
 | [CheckboxInput](checkboxInput.md) | the box is one independent boolean |
 | `ToggleGroup` | the choices set a mode rather than a submitted value |
+| Outlined toggle tiles | an on/off set of short labels: a grid of outlined tiles, the selected tile highlighted (primary outline + tint), with no checkbox, radio or check ring (developer, 2026-11-30, SCFD categories panel) |
 
 ---
 
