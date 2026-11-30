@@ -126,6 +126,9 @@ Distinguish it from the version-track's **transient iteration plan** (`v{X.Y}/{i
 - must report foreign staged paths and preserve them; the lane check and the unstaging rules are
   [git](../development/repo/version-control/git.md) § *Discipline*.
 - must flag large uncommitted work in a shared tree for a commit — a later agent or a careless revert can lose it.
+- must push a green commit under an ON push flag without holding it for the developer's code review — he reviews
+  code, architecture and docs together only once the product runs stable in prod (developer, 2026-11-30: "we'll get
+  everything working and deployed first, iterate dozens of times in prod as well").
 - must run commits on a `builder` agent, Sonnet `medium`, never on `haiku-mech` — a `haiku-mech` agent's
   `git -C <repo> commit -m "…"` was blocked by the git guard while the repository's commit flag read `ON`, and a
   `builder` agent's identical command passed, as did the chat's own (2026-11-25, fe SDK, 15 commits); the shared
