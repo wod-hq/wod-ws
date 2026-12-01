@@ -2,7 +2,7 @@
 
 *Last updated: 2026-12-01*
 
-Resumed 2026-11-30; Phase 1 code done and checked; exit waits on the gate and the developer's room session. Read this first, then the engine track.
+Resumed 2026-11-30; Phase 1 code done and checked; exit waits on the gate and the developer's room session; engine `600ef68` (2026-12-01) fixed team-arena loads that never finished. Read this first, then the engine track.
 
 ## Goal and verdict
 
@@ -81,13 +81,41 @@ PASS when F0 (intervals ≥50 ms) = 0, F1 (>25 ms) ≤0.5 %, F2 (p99) ≤17.5 ms
   `WS/.local/backups/fallen-star-2026-11-30/`.
 - The designer test worlds (`new-test`, `new-mission`, `test-test-test`, 5 generated drafts, about 48 files) fail
   play's `SceneBudgets`. Recommended: move them to `.local` and drop their `index.ts` entries.
-- The gate needs both VMs stopped and `sudo powermetrics` logged beside each run.
-- Traced room session: start the room server and the web app, open the link, walk about a minute, run
-  `__engine.trace.save()` in the console; the JSON lands in Downloads.
+- The gate needs both VMs stopped and `sudo powermetrics` logged beside each run. The "Apple Virtualization" VM is
+  Docker Desktop's Linux VM.
+- Traced room session: start the room server and the web app.
   - `pnpm -C <play>/engineering/codebase/play.frontend-services --filter @wow-two-games/room-server dev`
   - `pnpm -C <play>/engineering/codebase/play.frontend-services dev`
-  - https://localhost:5182/?room=trace1&scenario=stillwater-walk&name=Trace&debug&trace&autoQualitySample=1
+  - Open `https://localhost:5182/?debug&trace` and pick the map from the menu.
+  - The trace stays on in the room, although the address drops `trace`.
+  - At the end, run `__engine.trace.save()` in the console; the JSON lands in Downloads.
+  - The developer's 2026-12-01 arena play ran without `trace`, so nothing was recorded.
+- Delete Breaker's Sump and Rimefall Mill and build Kettle Cut? Recommended.
 - Held decisions: pin r187 and allow small patches.
+
+## Arena games (2026-12-01, in this chat)
+
+- Load bug, fixed in engine `600ef68`:
+  - Arena props draw through shared instancing, so their stream batches have no objects of their own.
+  - `ShaderWarmup.compile([])` made during another compile never resolved; `ZoneStreaming.ready` timed out at 60 s, and
+    the game dropped back to the room.
+  - All 4 arenas were checked loading in Chrome. Switchback Relay took about 30 s to load; the others about 18 s.
+- Ranking, best to worst, measured from data by an Opus agent:
+  1. Switchback Relay: three covered lanes; 59 % of sightlines at 30–60 m; asymmetric spawn exposure (618 / 835 m²).
+  2. Halden Saddle: closed middle (12 % of cross-middle sightlines clear) with a 57.9 m mast; bots get one lane, since
+     14 % of the ground is over 35°.
+  3. Breaker's Sump: each team's perch, 1.8–2.0 s from spawn, sees 77–81 % of the middle; the middle is an 11 m pit with
+     7 % cover.
+  4. Rimefall Mill: 46 % of cross-middle sightlines clear, 9 % cover, a 56 m bare stretch, no flank.
+- Proposed: delete Breaker's Sump and Rimefall Mill, and build Kettle Cut in their place.
+  - 150 × 110 m, mirrored collision, three lanes: a covered haul road (carbine), a raised station pad with a mast in the
+    middle, and a ridge trail (bolt).
+  - Each team gets one counterable perch, at least 4 s forward of spawn, that sees no enemy spawn.
+  - Target sightline mix: 15–20 % under 30 m, 40–45 % at 30–60 m, 35–40 % at 60–100 m.
+- Slopes don't stop players: past 25° uphill speed only drops to 70 % (`FpsMotion.ts:150-157`). Bots stop at 35°. So
+  lane walls must be colliders.
+- The full ranking is in the scratchpad, which is temporary:
+  /private/tmp/claude-501/-Users-max-Projects-10x-ws-workbench-career-engineering-wow-two-wow-two-ws/01f46cbe-a128-41c1-acea-61177a10163b/scratchpad/arena-ranking/arena-ranking.md
 
 ## Level design (started 2026-11-30, in this chat)
 
@@ -108,9 +136,10 @@ PASS when F0 (intervals ≥50 ms) = 0, F1 (>25 ms) ≤0.5 %, F2 (p99) ≤17.5 ms
 ## Next
 
 1. SFG-90 with the VMs stopped.
-2. The developer's 10-minute room session.
-3. Re-measure material cost, then the Phase 2 roadmap.
-4. Level design: agree the relation model, then write the placement-relations convention.
+2. Arena games: the developer's call on deleting two maps, then design and build Kettle Cut.
+3. The developer's 10-minute room session.
+4. Re-measure material cost, then the Phase 2 roadmap.
+5. Level design: agree the relation model, then write the placement-relations convention.
 
 ## How the work ran
 
