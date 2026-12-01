@@ -1,6 +1,6 @@
 # EyebrowText
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-12-01*
 
 > The tiny uppercase kicker over a block — the lightest label in the group.
 > What a display is → [display](../../constructs/visual/display.md).
@@ -19,7 +19,7 @@
 |---|---|
 | [SectionHeading](sectionHeading.md) | the block wants a title, a description and actions |
 | [Heading](heading.md) | the label is the section's real outline entry |
-| [Badge](badge.md) | the word classifies a thing rather than labelling a region |
+| [InertPill](inertPill.md) | the word classifies a thing rather than labelling a region |
 
 ---
 

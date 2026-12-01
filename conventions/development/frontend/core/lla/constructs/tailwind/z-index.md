@@ -1,6 +1,6 @@
 # Z-index
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-12-01*
 
 > The semantic stacking tiers, the utilities they generate, and the raw numbers that stack by accident.
 > Purpose — stacking is global state, so it needs one ordered vocabulary rather than a number picked per component.
@@ -12,7 +12,7 @@
 |---|---|---|
 | `z-hide` | pushed behind its parent — a decorative layer | `use` |
 | `z-base` | the ground floor | `use` |
-| `z-raised` | a badge, a chip, a hovered card | `use` |
+| `z-raised` | a badge, a pill, a hovered card | `use` |
 | `z-docked` · `z-sticky` · `z-banner` | pinned chrome, in ascending order | `use` |
 | `z-dropdown` | a menu attached to a trigger | `use` |
 | `z-overlay` · `z-modal` | a backdrop, and the dialog above it | `use` |

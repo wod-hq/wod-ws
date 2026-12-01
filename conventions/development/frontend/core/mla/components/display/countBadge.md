@@ -1,6 +1,6 @@
 # CountBadge
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-12-01*
 
 > The numeric pill — inbox and notification counts, capped at a maximum.
 > What a display is → [display](../../constructs/visual/display.md).
@@ -18,7 +18,7 @@
 | Reach for | When |
 |---|---|
 | [NotificationIndicator](notificationIndicator.md) | only the fact that something is new matters, not how many |
-| [Badge](badge.md) | the pill's content is a word rather than a count |
+| [InertPill](inertPill.md) | the pill's content is a word rather than a count |
 | [StatCard](statCard.md) | the number is a headline metric rather than a marker |
 
 ---

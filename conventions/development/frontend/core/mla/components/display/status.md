@@ -1,6 +1,6 @@
 # Status
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-12-01*
 
 > A coloured dot with its label beside it — a named state, said plainly.
 > Kind → [indicator](../../constructs/visual/indicator.md).
@@ -18,7 +18,7 @@
 | Reach for | When |
 |---|---|
 | [NotificationIndicator](notificationIndicator.md) | the dot stands alone with no label |
-| [Badge](badge.md) | a filled pill reads better than a dot in that row |
+| [InertPill](inertPill.md) | a filled pill reads better than a dot in that row |
 | `Alert` | the state needs an explanation, not a label |
 
 ---

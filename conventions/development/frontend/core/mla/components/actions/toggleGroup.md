@@ -1,6 +1,6 @@
 # ToggleGroup
 
-*Last updated: 2026-11-29*
+*Last updated: 2026-12-01*
 
 > The strip that owns one selection across its [ToggleInput](toggleInput.md) children.
 > Kind → [control](../../constructs/visual/control.md).
@@ -10,7 +10,7 @@
 - must reach for it when the row's value matters, not the individual presses
 - must reach for it with `type="multi"` when any number of items may stay on at once
 - should reach for `variant="segmented"` for a short exclusive picker — day / week
-- should reach for `variant="pill"` when the items read as detached chips
+- should reach for `variant="pill"` when the items read as detached pills
 
 ---
 

@@ -1,6 +1,6 @@
 # Lists
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-12-01*
 
 > The three list families, what each announces, and the shapes that lose the count.
 > Purpose — a list element tells a screen reader how many items are coming; a stack of `div`s tells it nothing.
@@ -25,7 +25,7 @@
 | `role="list"` + `role="listitem"` on `div`s | a list rebuilt out of meaningless boxes | `banned` |
 | `<dir>` | the obsolete directory list | `banned` |
 
-- must reach for `<ul>` whenever markup repeats a sibling — nav items, chips, results, cards.
+- must reach for `<ul>` whenever markup repeats a sibling — nav items, pills, results, cards.
 - must reach for `<ol>` only where the position is content, such as ranked results or numbered steps.
 - must keep `<li>` a direct child of its list; a wrapper between them breaks the count.
 - must pair `list-none` with `role="list"` — Safari drops the list role once the marker is gone.

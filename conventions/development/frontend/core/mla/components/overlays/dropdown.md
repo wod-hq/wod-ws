@@ -1,6 +1,6 @@
 # Dropdown
 
-*Last updated: 2026-11-22*
+*Last updated: 2026-12-01*
 
 > The rule for a dropdown of any type — its panel is the SDK's own floating surface, never the browser's native popup.
 > Purpose — one look, one keyboard model and one theme on every browser and device; a native list ignores all three.
@@ -11,7 +11,7 @@
 - must open every dropdown's panel through the SDK's overlay layer, whatever the dropdown's type
 - must not render a visible `<select>`, `<datalist>` or any control whose open list belongs to the browser
 - must not restyle a native list to look like the SDK's — its surface, focus, keyboard and dismissal come from the SDK
-- applies to value, multi, combobox, listbox and menu dropdowns, chip selects, sorts, filters and any chooser built on them
+- applies to value, multi, combobox, listbox and menu dropdowns, pill selects, sorts, filters and any chooser built on them
 - applies in every product, domain kit and admin screen, with no exception for internal tools (developer, 2026-11-22)
 
 ---
@@ -21,7 +21,7 @@
 | The dropdown | Reach for |
 |---|---|
 | sets one value from a set | [SelectPicker](../forms/selectPicker.md) |
-| sets several values | [MultiSelectPicker](../forms/multiSelectPicker.md), or `ChipSelect` when the choices show as chips |
+| sets several values | [MultiSelectPicker](../forms/multiSelectPicker.md), or `PillSelect` when the choices show as pills |
 | sets one value by typing to narrow | [ComboboxPicker](../forms/comboboxPicker.md) |
 | runs a command | [DropdownMenu](../nav/dropdownMenu.md) |
 | holds any other panel | [Popover](popover.md) |

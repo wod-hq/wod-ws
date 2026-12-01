@@ -1,6 +1,6 @@
-# Badge
+# InertPill
 
-*Last updated: 2026-11-30*
+*Last updated: 2026-12-01*
 
 > The plain pill — a status or category word the reader cannot click.
 > What a display is → [display](../../constructs/visual/display.md).
@@ -20,7 +20,7 @@
 | [Tag](tag.md) | the pill can be removed, so it carries a close button |
 | [CountBadge](countBadge.md) | the pill's content is a number that caps at a maximum |
 | [Status](status.md) | a coloured dot beside a word says it better than a filled pill |
-| [MetricBadge](metricBadge.md) | the chip pairs a label with a value and a leading icon |
+| [MetricBadge](metricBadge.md) | the pill pairs a label with a value and a leading icon |
 | `Alert` | the message is a severity-tinted callout at paragraph scale |
 
 ---

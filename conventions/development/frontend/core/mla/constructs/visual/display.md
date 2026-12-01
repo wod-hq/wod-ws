@@ -1,6 +1,6 @@
 # Display
 
-*Last updated: 2026-11-16*
+*Last updated: 2026-12-01*
 
 > A render of content the component does not own — it shows what it is given and changes nothing.
 > Purpose — the largest kind gets one rule set: take data in, render it, emit intent, never mutate.
@@ -50,7 +50,7 @@
 - must end `*Viewer` for a read-only document surface, `*Player` for a media transport one.
 - must end `*Renderer` for a render dispatching on a discriminator.
 - must admit `*Table` · `*Grid` · `*Row` · `*Cell` for a tabular surface, `*Carousel` · `*Gallery` for a media set,
-  `*Card` for a bordered box, `*Badge` · `*Tag` · `*Status` for a chip, `*Glyph` for a fixed SVG mark, `*Overlay`
+  `*Card` for a bordered box, `*Pill` · `*Tag` · `*Status` for a pill, `*Badge` for a corner mark, `*Glyph` for a fixed SVG mark, `*Overlay`
   for a layer over one child, and `*Text` for a styled run.
 - must admit `*Heading` for a typographic outline entry, `*Avatar` for a portrait mark, `*Sparkline` for an
   axis-free trend, and `*Timeline` for a vertical event rail.

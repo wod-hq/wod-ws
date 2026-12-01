@@ -1,6 +1,6 @@
 # Avatar
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-12-01*
 
 > A person or entity as an image, falling back to initials.
 > What a display is → [display](../../constructs/visual/display.md).
@@ -19,7 +19,7 @@
 |---|---|
 | [AvatarGroup](avatarGroup.md) | several avatars stack with a `+N` overflow |
 | [ImagePreview](imagePreview.md) | the picture is content rather than an identity |
-| [Badge](badge.md) | the identity is better carried by a word than a face |
+| [InertPill](inertPill.md) | the identity is better carried by a word than a face |
 
 ---
 

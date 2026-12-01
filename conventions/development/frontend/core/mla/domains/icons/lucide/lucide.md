@@ -1,6 +1,6 @@
 # Lucide
 
-*Last updated: 2026-11-30*
+*Last updated: 2026-12-01*
 
 > The one icon set a product frontend uses, bound to the [icon contract](../icons.md).
 > Purpose — the SDK already ships this set, so a second one doubles the glyph bundle and splits the visual language.
@@ -31,7 +31,7 @@
 
 | Size | Where |
 |---|---|
-| `12` | dense metadata — a table cell, a chip, a caption |
+| `12` | dense metadata — a table cell, a pill, a caption |
 | `14` | inside a control — a button, an input, a menu trigger |
 | `16` | beside body text — a nav item, a list row, a menu item |
 | `20` | standalone — the `Icon` default |

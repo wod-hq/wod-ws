@@ -1,6 +1,6 @@
 # Forms
 
-*Last updated: 2026-10-01*
+*Last updated: 2026-12-01*
 
 > Which control or field to reach for, and with what values — the application register over the SDK's `forms/` group.
 > Use case — picking between two inputs that both work, or fixing the value one carries here.
@@ -28,7 +28,7 @@
 | [ColorPicker](colorPicker.md) | control | a colour is picked from a full panel behind a trigger |
 | [ColorSliderInput](colorSliderInput.md) | control | one colour channel is dragged along a track |
 | [ColorSwatchPicker](colorSwatchPicker.md) | control | a colour is picked from a fixed palette |
-| [ColorSwatchPreview](colorSwatchPreview.md) | display | a colour is previewed as a chip |
+| [ColorSwatchPreview](colorSwatchPreview.md) | display | a colour is previewed as a pill |
 | [ColorWheelInput](colorWheelInput.md) | control | hue is dragged around a ring |
 | [ComboboxPicker](comboboxPicker.md) | control | a list is filtered by typing and one row is chosen |
 | [CronInput](cronInput.md) | control | a cron string is built with a readable preview |
@@ -80,7 +80,7 @@
 | [StepperGroup](stepperGroup.md) | display | it owns the active step and swaps the panel behind it |
 | [SwitchField](switchField.md) | field | a toggle applies at once and needs its label |
 | [SwitchInput](switchInput.md) | control | a toggle holds a boolean, labelled from elsewhere |
-| [TagsInput](tagsInput.md) | control | free-form tags are typed and committed as chips |
+| [TagsInput](tagsInput.md) | control | free-form tags are typed and committed as pills |
 | [TelInput](telInput.md) | control | the value is a telephone number |
 | [TextAreaInput](textAreaInput.md) | control | the value is multi-line text |
 | [TextInput](textInput.md) | control | the value is one line of text and no variant fits |

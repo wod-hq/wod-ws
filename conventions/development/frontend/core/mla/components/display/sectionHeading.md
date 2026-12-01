@@ -1,6 +1,6 @@
 # SectionHeading
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-12-01*
 
 > The section's whole header — title, description, and an actions row in one.
 > What a display is → [display](../../constructs/visual/display.md).
@@ -19,5 +19,5 @@
 |---|---|
 | [Heading](heading.md) | the title stands alone, with no description and no actions |
 | [EyebrowText](eyebrowText.md) | the label is a tiny uppercase kicker rather than a header |
-| [MetaInlineText](metaInlineText.md) | the row carries meta chips, not a title |
+| [MetaInlineText](metaInlineText.md) | the row carries meta pills, not a title |
 | [Card](card.md) | the header belongs to a bordered box and its own body |

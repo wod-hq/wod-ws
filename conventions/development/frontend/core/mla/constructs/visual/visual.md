@@ -1,6 +1,6 @@
 # Visual constructs
 
-*Last updated: 2026-10-01*
+*Last updated: 2026-12-01*
 
 > The index of the **kinds that render** — what each kind is, what it composes with, what it is for.
 > Purpose — pick the kind before the name; the kind fixes the suffix, the group folder, and the contract shape.
@@ -98,7 +98,7 @@ admits it; none owns it, so the reader takes the kind from the folder and the do
 | `*Overlay` | overlay · display · state |
 | `*Text` | display · field |
 | `*Table` · `*Grid` · `*Row` · `*Cell` | display · layout |
-| `*Badge` · `*Tag` · `*Status` · `*Glyph` | display · indicator |
+| `*Pill` · `*Badge` · `*Tag` · `*Status` · `*Glyph` | display · indicator |
 | `*Spinner` | indicator |
 | `*Heading` · `*Avatar` · `*Sparkline` | display |
 | `*Timeline` | display · layout |
@@ -108,6 +108,8 @@ admits it; none owns it, so the reader takes the kind from the folder and the do
 | `*Section` | panel · layout |
 | `*Tab` | panel |
 
+- must name the full capsule shape `*Pill`, never `*Chip`; the inert one is `InertPill` (IP) (developer, 2026-12-01).
+- must keep `*Badge` for a mark pinned to a corner of another element (`CountBadge`, `BadgeOverlay`), never an inline pill.
 - must read the modifiers (`*Compact` · `*Simple` · `App*`) at [constructs](../constructs.md) § *Naming*.
 - must run a new suffix through [constructs](../constructs.md) § *Adding a new suffix*.
 

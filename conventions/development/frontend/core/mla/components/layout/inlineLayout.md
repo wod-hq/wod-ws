@@ -1,15 +1,15 @@
 # InlineLayout
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-12-01*
 
-> The leading-edge wrapping row — chips, tags, meta pairs, small inline actions.
+> The leading-edge wrapping row — pills, tags, meta pairs, small inline actions.
 > What a layout is → [layout](../../constructs/visual/layout.md).
 
 ## Reach for it when
 
 - must flow small items from the leading edge and wrap them
 - must keep a tighter rhythm than a [StackLayout](stackLayout.md) row gives
-- should reach for it for chip rows, tag rows and meta lines
+- should reach for it for pill rows, tag rows and meta lines
 
 ---
 

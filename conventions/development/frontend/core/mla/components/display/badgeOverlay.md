@@ -1,13 +1,13 @@
 # BadgeOverlay
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-12-01*
 
 > The corner mount — it pins any badge onto any child.
 > What a display is → [display](../../constructs/visual/display.md).
 
 ## Reach for it when
 
-- must hang a [CountBadge](countBadge.md) or [Badge](badge.md) off an avatar or an icon button
+- must hang a [CountBadge](countBadge.md) or [InertPill](inertPill.md) off an avatar or an icon button
 - must keep the wrapped child unchanged; the wrapper owns only the corner
 - should hide the badge through `isHidden` rather than unmounting it in the caller
 

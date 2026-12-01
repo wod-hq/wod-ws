@@ -1,6 +1,6 @@
 # MediaCard
 
-*Last updated: 2026-11-28*
+*Last updated: 2026-12-01*
 
 > The image-first card — the media fills it, and its text sits on a blurred fade at the foot.
 > What a display is → [display](../../constructs/visual/display.md).
@@ -77,5 +77,5 @@ edge matches the content edge").
 - must keep the white text of both tints in both themes, never a theme token
 - must keep each tint's hairline border on every pill and button over imagery; it was compared with borderless
   pills on real photos and kept (developer, 2026-11-28: "keep them - they actually make the pill look better")
-- must override the 60% black of the SDK `Badge` `glass` variant with these two; the SDK moves to them once the
+- must override the 60% black of the SDK `InertPill` `glass` variant with these two; the SDK moves to them once the
   developer confirms the look

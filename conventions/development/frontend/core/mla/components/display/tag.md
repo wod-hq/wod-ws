@@ -1,6 +1,6 @@
 # Tag
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-12-01*
 
 > The removable pill — a badge the reader can take off.
 > What a display is → [display](../../constructs/visual/display.md).
@@ -17,7 +17,7 @@
 
 | Reach for | When |
 |---|---|
-| [Badge](badge.md) | the pill is inert and nothing removes it |
+| [InertPill](inertPill.md) | the pill is inert and nothing removes it |
 | `ToggleInput` | the pill toggles a selection instead of being removed |
 | [ReactionBar](reactionBar.md) | the pills are emoji reactions with counts |
 

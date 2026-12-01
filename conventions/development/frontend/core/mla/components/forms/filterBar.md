@@ -1,6 +1,6 @@
 # FilterBar
 
-*Last updated: 2026-11-30*
+*Last updated: 2026-12-01*
 
 > The row above a filtered collection: the search box, the main facet, the sort, and the results summary, with the rest of
 > the filters folded into a panel.
@@ -53,7 +53,7 @@
   track, an even inset, unselected options without a border of their own (developer, 2026-11-28: "the dates should be
   smaller pills to look they are inside the pill")
 - must put every facet beyond the main one into an inline panel that `FilterSummary`'s filters button opens on desktop;
-  each applied panel filter also shows as a removable chip under the row
+  each applied panel filter also shows as a removable pill under the row
 - must clear the search and every filter with clear, and keep the sort
 
 ### Facets

@@ -1,6 +1,6 @@
 # Indicator
 
-*Last updated: 2026-10-01*
+*Last updated: 2026-12-01*
 
 > A small passive mark that reflects live state it does not control — presence, trend, activity, status.
 > Purpose — a mark that only reads state stays free of command and dismissal behavior.
@@ -50,7 +50,7 @@
 ### Component name
 
 - must end `*Indicator` — a passive mark of live outside state.
-- must admit `*Bar` for magnitude, `*Status` · `*Badge` · `*Tag` for chips, `*Glyph` for a mark,
+- must admit `*Bar` for magnitude, `*Status` · `*Pill` · `*Tag` for pills, `*Badge` for a corner mark, `*Glyph` for a mark,
   and `*Spinner` for an indeterminate ring ([visual kinds](visual.md) § *Shape words*).
 
 ---

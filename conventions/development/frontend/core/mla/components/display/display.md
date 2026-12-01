@@ -1,6 +1,6 @@
 # Display
 
-*Last updated: 2026-11-20*
+*Last updated: 2026-12-01*
 
 > Which display to reach for, and with what values — the application register over the SDK's `display/` group.
 > Use case — picking between two renders that both work, or fixing the value one carries here.
@@ -18,7 +18,7 @@
 | [AudioWaveformPreview](audioWaveformPreview.md) | a clip's shape is drawn, seekable or not |
 | [Avatar](avatar.md) | a person or account stands in a row as an image or initials |
 | [AvatarGroup](avatarGroup.md) | several avatars stack and end in a `+N` |
-| [Badge](badge.md) | an inert pill labels a state or a category |
+| [InertPill](inertPill.md) | an inert pill labels a state or a category |
 | [BadgeOverlay](badgeOverlay.md) | a badge or dot is pinned to a corner of a child |
 | [Card](card.md) | content groups into a box and no specific card names the case |
 | [BannerCard](bannerCard.md) | a record's detail page opens with who it is, its trend and its state controls |
@@ -53,7 +53,7 @@
 | [MediaCard](mediaCard.md) | a record leads with a picture, its text on a blurred fade at the foot |
 | [MarqueeGroup](marqueeGroup.md) | a decorative band scrolls itself forever |
 | [MessageGroup](messageGroup.md) | a live conversation grows at the bottom and sticks there |
-| [MetaInlineText](metaInlineText.md) | chips sit left and actions push right in a meta row |
+| [MetaInlineText](metaInlineText.md) | pills sit left and actions push right in a meta row |
 | [MetricBadge](metricBadge.md) | measurements line up inline in a stat strip |
 | [ModuleGlyphs](moduleGlyphs.md) | module fill shapes are previewed in a picker |
 | [NodeEditor](nodeEditor.md) | a graph is arranged on a pannable canvas |
