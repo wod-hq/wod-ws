@@ -1,8 +1,8 @@
 # w2g engine performance — context
 
-*Last updated: 2026-11-30*
+*Last updated: 2026-12-01*
 
-Paused by the developer on 2026-11-29; continues on Tuesday or Wednesday. Read this first, then the engine track.
+Resumed 2026-11-30; Phase 1 code done and checked; exit waits on the gate and the developer's room session. Read this first, then the engine track.
 
 ## Goal and verdict
 
@@ -36,9 +36,10 @@ PASS when F0 (intervals ≥50 ms) = 0, F1 (>25 ms) ≤0.5 %, F2 (p99) ≤17.5 ms
 | 76 Internal resolution | f26a474, de03d5a, 3943d1e, 8188de6 | `high` GPU 14.5–16.2 → 5.3–6.6 ms; fixed ~2.1 Mpx + TAAU; twigs and cloth kept by wind sway in velocity |
 | 77 Shared instancing | 9ce9169, 74fd8e5 | `writeBuffer` at pass-x3 4.18 → 0.03 MB, 918 → ~200 calls; 0 builds for a new copy of a drawn part |
 | 78 Shader warm-up | c55239e | node builds and pipelines after ready 29 / 25 → 0 / 0; ready +160 ms |
-| 79 Main-thread budgets | adf105d, 5140131, 0e90d38, e7dd790 (far glows on one material warmed at load), 5f154fb (scatter grows in quiet frames, never as a cell enters), bf1039c (other post chains one a frame after a play prime); play bbc660f, e4e1084, 91fbc43 (music `preload = 'metadata'`) | solo longest load task 1.1 s → ~210 ms; room join 2.2 s → 196 ms; Fallen Star room 9.2 s → 0.3–0.6 s; rooms stream like solo; Fallen Star room builds after ready 4/3 → 0/0; region B grows in a cell-entry frame 4 → 0; busiest priming frame GPU busy 38.1/23.3 → 23.3/19.3 ms; the 2 frames after a prime still run 21–23 ms busy |
+| 79 Main-thread budgets | adf105d, 5140131, 0e90d38, e7dd790 (far glows on one material warmed at load), 5f154fb (scatter grows in quiet frames, never as a cell enters), bf1039c (other post chains one a frame after a play prime); play bbc660f, e4e1084, 91fbc43 (music `preload = 'metadata'`) | solo longest load task 1.1 s → ~210 ms; room join 2.2 s → 196 ms; Fallen Star room 9.2 s → 0.3–0.6 s; rooms stream like solo; Fallen Star room builds after ready 4/3 → 0/0; region B grows in a cell-entry frame 4 → 0; busiest priming frame GPU busy 38.1/23.3 → 23.3/19.3 ms; the 2 frames after a prime still run 21–23 ms busy; engine `43564aa`: arriving scatter cells go through the grow deferral, and cascade copies are keyed as their meshes; engine `2c3ce3f`: `low`'s terrain tile cast variant is primed at load, and a grow's prime is held across a tier switch; engine `cf47049`: a scene pass target that a tier switch resizes during a warm-up compile is remade at once (the race behind the switch pipelines: invalid pipelines in timed hits 44–67 → 0); results: no shader builds after load, on tier switches or on scatter grows, 12 first switches `[0×12]`, ready 10.7–10.8 s; checks: `check-grow` failed 3 of 8 on `2c3ce3f`, `check-race` passed 5 of 5 on `cf47049` |
 | 80 Tier switch | d9b1b49, c885cff, cbf9dd7, 0abcb87, 8188de6; play 6c1f7b9 | switch 200–350 ms (once 11.1 s) → ~1 ms; 12 of 12 first switches 0 builds |
 
+- play `7b5770e`: the freeze gate now flags GPU stall episodes (busy GPU pinned at the vsync period while the main thread idles) and records running VMs and `ffmpeg`. A run that fails only inside episodes reads `FAIL (environment)`.
 - The first checker (2026-11-30) passed 17 of 22 iteration 78–80 lines; the test-count fails 79.4 and 79.9 are
   corrected in v0.9.
 
@@ -49,7 +50,8 @@ PASS when F0 (intervals ≥50 ms) = 0, F1 (>25 ms) ≤0.5 %, F2 (p99) ≤17.5 ms
 
 ## Not verified
 
-- A checker is reviewing e7dd790, 5f154fb, bf1039c and play 91fbc43; scratch `phase1/check-glow-spikes/report.md`.
+- SFG-90 has not run on a quiet machine since the fixes; it needs both VMs stopped.
+- The material-cost re-measure for Phase 2 was stopped before it reported. In region B isolation, a plain terrain material saved about 0 ms of GPU, so the 59–70 % basis for "bake first" predates Phase 1 and needs re-measuring before Phase 2 is ordered.
 - SFG-90 rerun 2026-11-30: 1 of 8 runs passed, none with a shader build.
   - Another lane's `ffmpeg` pushed the load to 21–135.
   - Two VMs ran: Parallels 31.6 GB and Apple Virtualization 16.5 GB.
@@ -65,8 +67,6 @@ PASS when F0 (intervals ≥50 ms) = 0, F1 (>25 ms) ≤0.5 %, F2 (p99) ≤17.5 ms
   - terrain start 180–210 ms (`Terrain.init`, moon bake)
   - the browser's `AudioContext` constructor 152 ms, which cannot be split
   - play's `extra-radio-tune` sound recipe 105 ms (renders 32 s of sound in one call; shorten the recipe)
-- Priming during play still costs 19–23 ms busy frames. Next: pre-size near-band batches at load so no prime happens
-  in play.
 - Region B tuning from `phase1/region-b/findings.md`: coarser far terrain LOD, shorter near bands, fewer shadow taps,
   GTAO 0.35; about 0.3–1.3 ms each, guessed.
 - `Tracers.ts` still uploads its ribbon data every frame.
@@ -89,20 +89,28 @@ PASS when F0 (intervals ≥50 ms) = 0, F1 (>25 ms) ≤0.5 %, F2 (p99) ≤17.5 ms
   - https://localhost:5182/?room=trace1&scenario=stillwater-walk&name=Trace&debug&trace&autoQualitySample=1
 - Held decisions: pin r187 and allow small patches.
 
+## Level design (started 2026-11-30, in this chat)
+
+- Arena audit, measured from data:
+  - 36 of 49 structures float more than 0.3 m on their downhill side; none are buried. Worst: `shed-sawmill` in Breaker's Sump at 6.6 m. Rocks float up to 6.9 m. Cause: the engine seats every `ground` placement on the highest of 9 samples, and nothing flattens or pads.
+  - 46–100 placements per arena, from 4–6 of 18 categories. No vehicles, signs, power links or `links` data.
+  - Trees are scattered at random (Clark-Evans 0.97–1.22, against Stillwater's 0.65 stands). Breaker's Sump has 6 trees per hectare.
+  - Roads are straight; p90 grade reaches 40 %.
+  - Three arenas are point-symmetric halves.
+  - Every edge drops to a flat 0 m plain with no horizon.
+- Rules digest: 165 placement rules across 15 docs; 99 aren't enforced; 9 contradict each other; 15 give no number. The map generator keeps clearances and setbacks only in code (`BuildMissionDraft.ts`).
+- Proposed model, waiting on the developer:
+  - each catalog prop declares how it meets the ground (pad, plinth, embed, stilts) and its companions (fuel near a generator, an apron at a door, shrubs along a trail)
+  - a solver applies them in order: ground, pads, routes, seating, vegetation, companions, checks
+  - the AI places primary props only
+- Scratch evidence: `phase1`'s sibling folder `scratchpad/level/arena-audit.md` and `rules-digest.md`, under /private/tmp/claude-501/-Users-max-Projects-10x-ws-workbench-career-engineering-wow-two-wow-two-ws/01f46cbe-a128-41c1-acea-61177a10163b/. It's temporary.
+
 ## Next
 
-1. The checker on e7dd790, 5f154fb, bf1039c and play 91fbc43.
-2. SFG-90 with the VMs stopped.
-3. Pre-size the scatter batches.
-4. The load tasks.
-5. Phase 1 exit: the developer's 10-minute room session with 0 hitches ≥100 ms.
-6. Plan Phase 2: bake first.
-7. Level design, as an Opus design pass. The developer's ask (2026-11-30):
-   - the arena designs have facilities half above the ground, few trees or bushes, and props used little
-   - fix every level-design convention issue
-   - conventions must enforce what links to what, like node-based generation
-   - then automate it in the level designer: a building flattens the ground under it; a trail gets bushes along it
-   - the AI that designs a level decides, and the conventions say what the real world looks like and how props connect
+1. SFG-90 with the VMs stopped.
+2. The developer's 10-minute room session.
+3. Re-measure material cost, then the Phase 2 roadmap.
+4. Level design: agree the relation model, then write the placement-relations convention.
 
 ## How the work ran
 
