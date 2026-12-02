@@ -94,6 +94,9 @@ A non-component file co-located in a folder takes a descriptive PascalCase name 
 - must split a would-be `Helpers` file by the role each function actually plays when no single domain owns them.
 - the ban is language-wide — the
   [backend](../../../../../backend/dotnet/core/lla/notation/naming/naming.md) bans them too.
+- must name a write to stored state `update` / `updated`, never `modify`, `change`, `alter` or `mutate` — `updatedAt`,
+  `updateSource`, `source.updated` ([backend update verb](../../../../../backend/dotnet/core/lla/notation/naming/naming.md#update-verb--update));
+  a framework's own API keeps its name (`onChange`, `@change`, `v-model` events).
 
 ```typescript
 // ❌ FormHelpers.ts — names no role, so every later utility lands here too

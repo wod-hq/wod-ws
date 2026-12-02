@@ -1,6 +1,6 @@
 # Naming
 
-*Last updated: 2026-11-25*
+*Last updated: 2026-12-03*
 
 > Cross-cutting naming for backend types, members, and extension methods — the symbol name,
 > never its file, namespace, or project.
@@ -33,6 +33,20 @@
 - `IsAbsoluteHttpUrl` not `BeAbsoluteHttpUrl` · `HasPendingChanges` · `CanRetry`
 - `Be*` is FluentValidation slang (`.Must(BeValid)`) — it reads as an assertion, not a state query
   - keep it out of method names even when the method backs a `.Must(...)`
+- a **bool column** carries the same prefix in snake_case — `is_enabled`, `has_icon`, `can_retry`, never `turned_on`,
+  `ai_allowed` → [Postgres naming](../../../mla/domains/persistence/database/postgres/postgres.md#naming)
+
+---
+
+## Update verb — `Update`
+
+- must name a write to stored state `Update` / `updated` in every type, member, column, route, event and field
+- must not use `Modify`, `Change`, `Alter`, `Mutate` or their forms there — `UpdatedAt` not `ModifiedAt` ·
+  `IUpdateAuditable` not `IModificationAuditable` · `is_enabled_updated_by` not `enabled_changed_by`
+- a layer's own call keeps its keyword — SQL `ALTER TABLE`, `INotifyPropertyChanged`, git's `modified` — but never names
+  our entities or columns (developer, 2026-12-03: "we need to stick to 'update' and refuse 'modified', 'changed' …
+  everywhere")
+- the frontend follows it too → [frontend naming](../../../../../../frontend/core/lla/notation/naming/naming.md#banned-names)
 
 ---
 

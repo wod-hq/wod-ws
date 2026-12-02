@@ -58,6 +58,8 @@ Single-purpose interfaces, never base classes — an entity composes exactly the
 | soft-delete actor | `ISoftDeletableBy<TUserId>` | `DeletedBy` |
 | tenant scope | `IHasTenant<TTenantId>` | `TenantId` |
 
+- the be SDK still ships the update traits as `IModificationAuditable` / `IModificationAuditableBy<TUserId>` until
+  their rename to `IUpdateAuditable` / `IUpdateAuditableBy<TUserId>` ([update verb](../../../../lla/notation/naming/naming.md#update-verb--update)).
 - must take creation-only audit on an append-only type — a phantom `UpdatedAt` claims a lifecycle it has not got.
 - must let the interceptor stamp `CreatedAt` once and `UpdatedAt` on every update; `CreatedAt` never changes (M74).
 - must soft-delete by `DeletedAt` alone: set means deleted, null means live (M75).

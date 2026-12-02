@@ -1,6 +1,6 @@
 # Postgres
 
-*Last updated: 2026-10-28*
+*Last updated: 2026-12-03*
 
 > PostgreSQL names, column types and stored values; access APIs belong to their provider.
 > Point ids cite the [migrations analysis](../../../../../../../../../../ideas/migrations-analysis-2026-10/migrations-analysis-2026-10.md).
@@ -33,6 +33,11 @@
 - must name an instant `*_at`, a date `*_on`, a time of day `*_time` (M67, M68, M69).
 - must name a measured elapsed time `*_ms` (M70).
 - must keep a package-owned date column's name as the package ships it (M68).
+- must name a boolean column with its member's predicate prefix: `is_enabled`, `has_icon`, `can_retry`
+  ([predicates](../../../../../lla/notation/naming/naming.md#predicates--is--has--can)).
+- must name one field's own audit after the field: `is_enabled_updated_at`, `is_enabled_updated_by`.
+- must use `updated`, never `modified`, `changed`, `altered` or `mutated`, in a column name
+  ([update verb](../../../../../lla/notation/naming/naming.md#update-verb--update)).
 
 ---
 
