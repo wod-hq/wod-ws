@@ -38,6 +38,7 @@
 - must name one field's own audit after the field: `is_enabled_updated_at`, `is_enabled_updated_by`.
 - must use `updated`, never `modified`, `changed`, `altered` or `mutated`, in a column name
   ([update verb](../../../../../lla/notation/naming/naming.md#update-verb--update)).
+- must bound every non-body string with `varchar(n)`, `n` a round limit above the longest real value (M73).
 
 ---
 
