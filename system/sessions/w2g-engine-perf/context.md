@@ -1,8 +1,8 @@
 # w2g engine performance — context
 
-*Last updated: 2026-12-01*
+*Last updated: 2026-12-02*
 
-Resumed 2026-11-30; Phase 1 code done and checked; exit waits on the gate and the developer's room session; engine `600ef68` (2026-12-01) fixed team-arena loads that never finished. Read this first, then the engine track.
+Resumed 2026-11-30; Phase 1 code done and checked; exit waits on the gate and the developer's room session; engine `600ef68` (2026-12-01) fixed team-arena loads that never finished; every dev play session now writes a trace file (engine `15dc992`, play `5deb2c6`); Kettle Cut replaces two arenas (2026-12-02). Read this first, then the engine track.
 
 ## Goal and verdict
 
@@ -83,14 +83,12 @@ PASS when F0 (intervals ≥50 ms) = 0, F1 (>25 ms) ≤0.5 %, F2 (p99) ≤17.5 ms
   play's `SceneBudgets`. Recommended: move them to `.local` and drop their `index.ts` entries.
 - The gate needs both VMs stopped and `sudo powermetrics` logged beside each run. The "Apple Virtualization" VM is
   Docker Desktop's Linux VM.
-- Traced room session: start the room server and the web app.
+- Traced room session: start the room server and the web app, then play ten minutes in any map.
   - `pnpm -C <play>/engineering/codebase/play.frontend-services --filter @wow-two-games/room-server dev`
   - `pnpm -C <play>/engineering/codebase/play.frontend-services dev`
-  - Open `https://localhost:5182/?debug&trace` and pick the map from the menu.
-  - The trace stays on in the room, although the address drops `trace`.
-  - At the end, run `__engine.trace.save()` in the console; the JSON lands in Downloads.
-  - The developer's 2026-12-01 arena play ran without `trace`, so nothing was recorded.
-- Delete Breaker's Sump and Rimefall Mill and build Kettle Cut? Recommended.
+  - Every dev session now records and uploads its trace on its own (`?trace=0` turns it off); no flag, no save call.
+  - Read: `curl -s http://127.0.0.1:8416/debug/traces` (list) and `/debug/traces/<id>` (merged); clear: `DELETE` on the same URLs. Files: `apps/room-server/.cache/whiteout/traces/<id>.jsonl`. Details: play `engineering/development/development.md` § Traces.
+  - Do not edit files under the running dev servers while the developer plays: the room server restarts on any source change and vite reloads pages on content changes (2026-12-02: both killed a live game).
 - Held decisions: pin r187 and allow small patches.
 
 ## Arena games (2026-12-01, in this chat)
@@ -117,6 +115,14 @@ PASS when F0 (intervals ≥50 ms) = 0, F1 (>25 ms) ≤0.5 %, F2 (p99) ≤17.5 ms
 - The full ranking is in the scratchpad, which is temporary:
   /private/tmp/claude-501/-Users-max-Projects-10x-ws-workbench-career-engineering-wow-two-wow-two-ws/01f46cbe-a128-41c1-acea-61177a10163b/scratchpad/arena-ranking/arena-ranking.md
 
+- Done 2026-12-02 (developer: "yes, go ahead"): Breaker's Sump and Rimefall Mill deleted (22 files), Kettle Cut built and published.
+  - Kettle Cut: 150 × 110 m, mirrored across x = 0 (not rotated, so each lane keeps its identity for both teams); lanes: haul road north, station pad middle, ridge trail south; 79 placements, 16 distinct builds, 137,284 level-0 triangles; every made prop on a flat seat (worst 6 cm).
+  - Measured on the model and the published World: spawn exposure 0 / 0 m², perches 65 / 65 % of the middle at 5.9 / 5.7 s from spawn with no enemy spawn seen, 3 bot lanes at cost 1.0 / 1.06 / 1.15.
+  - Three small misses, left open: 60–100 m share 44 % (target 35–40), ridge lane cost 1.15 (≤ 1.10), spawn to centre 7.3 s (6.5–7). Four tuning tries did not fix them without breaking a pass row.
+  - The generator is `packages/content/scripts/kettle-cut.mjs`; the preview is a flat designer plan view, not an in-game shot.
+  - Not verified: bot behaviour in a live match; the engine's own tree and bush scatter (the model used stand-in positions). Services `Rooms.Api/appsettings.json` and its architecture doc still listed the two removed ids: fixed with the commits of 2026-12-02.
+  - The design spec and measuring scripts were in the scratchpad (temporary). Kept: the generator in the play repo and [refs/relation-model-notes.md](refs/relation-model-notes.md) (what a prop declaration needs, what the engine cannot express, seven engine and designer changes a solver needs).
+
 ## Level design (started 2026-11-30, in this chat)
 
 - Arena audit, measured from data:
@@ -127,7 +133,7 @@ PASS when F0 (intervals ≥50 ms) = 0, F1 (>25 ms) ≤0.5 %, F2 (p99) ≤17.5 ms
   - Three arenas are point-symmetric halves.
   - Every edge drops to a flat 0 m plain with no horizon.
 - Rules digest: 165 placement rules across 15 docs; 99 aren't enforced; 9 contradict each other; 15 give no number. The map generator keeps clearances and setbacks only in code (`BuildMissionDraft.ts`).
-- Proposed model, waiting on the developer:
+- Relation model, confirmed by the developer 2026-12-02:
   - each catalog prop declares how it meets the ground (pad, plinth, embed, stilts) and its companions (fuel near a generator, an apron at a door, shrubs along a trail)
   - a solver applies them in order: ground, pads, routes, seating, vegetation, companions, checks
   - the AI places primary props only
@@ -136,10 +142,10 @@ PASS when F0 (intervals ≥50 ms) = 0, F1 (>25 ms) ≤0.5 %, F2 (p99) ≤17.5 ms
 ## Next
 
 1. SFG-90 with the VMs stopped.
-2. Arena games: the developer's call on deleting two maps, then design and build Kettle Cut.
-3. The developer's 10-minute room session.
+2. Kettle Cut: a live bot match and the in-game preview shot; decide on the three small misses.
+3. The developer's 10-minute room session; its trace file is read from the room server.
 4. Re-measure material cost, then the Phase 2 roadmap.
-5. Level design: agree the relation model, then write the placement-relations convention.
+5. Level design: write the placement-relations convention from [refs/relation-model-notes.md](refs/relation-model-notes.md); the engine and designer changes in it come after.
 
 ## How the work ran
 
