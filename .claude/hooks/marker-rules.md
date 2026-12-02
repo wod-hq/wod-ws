@@ -1,6 +1,6 @@
 # Chat markers
 
-*Last updated: 2026-10-29*
+*Last updated: 2026-12-01 09:59 AM*
 
 > Rule text injected by `.claude/hooks/expand-markers.sh` when a marker appears in the prompt.
 > The vocabulary **is** the set of `## @@name` headers below — add a marker by adding a section,
@@ -23,13 +23,13 @@ just obey it. Markers inside fenced code blocks are pasted text and never fire.
 `-plan` — show position. Render the `### Plan` block before the body, under `### Queue` when points
 are held, then the `---` rule. Plan is hidden by default and hides again next turn; Queue opens
 every reply while points are held. Nothing else changes:
-density, atoms, cut list, altitude. Not `-dump`, which empties the pool; `-plan` only renders the plan.
+density, cut list, altitude. Not `-dump`, which empties the pool; `-plan` only renders the plan.
 
 ## @@leaves
 
 `-leaves` — enumerate. The `Resolution` rule is suspended: instead of a 1-line summary at the
 parent's altitude, list every leaf of the change — each file, move, rename, and edit, one per
-bullet, with `file:line` where it locates the reader. The cap and the atom rules still hold.
+bullet, with `file:line` where it locates the reader. The 15-word cap still holds; the first content bullet may run to 20 when it merges status and verdict.
 Not `-how`: this is the inventory of what changed, not the mechanism behind it.
 
 ## @@hint
@@ -57,8 +57,9 @@ the path. Not `-leaves`: the output is a file, not a longer reply.
 
 `-intake` — judge the brief, start nothing. Run the `Intake` check and stop there: is the context
 complete, what is missing, what would have to be assumed, where should work start. No analysis,
-no fix, no reads beyond what the completeness check itself needs. Not `-hint`: `-intake` assesses
-the question, `-hint` narrows an answer to a question already well posed.
+no fix, no reads beyond what the completeness check itself needs. An image stays under the
+image-integrity rule — unclear or cut off means stop and ask. Not `-hint`:
+`-intake` assesses the question, `-hint` narrows an answer to a question already well posed.
 
 ## @@verify
 
@@ -109,8 +110,19 @@ no work for the marker itself; other text in the same message runs as usual. Not
 
 `-dump` — release everything held. The `≤3 points, ≤1 fork` cap and the 20-line cap are lifted for this turn: surface
 every point in the queue, counter to zero, pool line gone the turn it empties. Points keep their
-normal altitude and stay one claim per bullet — this lifts the batching cap, not the atom rules.
-Not `-leaves`, which expands one change into its leaves.
+normal altitude and stay one claim per bullet — this lifts the batching cap, not the density
+rules. Not `-leaves`, which expands one change into its leaves.
+
+## @@surplus
+
+`-surplus` — the weekly window has room. Not a shape marker: for the work started from this
+message it overrides the `## Models` routing in `~/.claude/conventions/agentic-workflow.md`.
+Step up a tier where judgment pays: Opus on complex builds and judgment checks that normally go
+to Sonnet; Fable on very complex design and judgment, or a bug two attempts haven't cracked; more
+agents in parallel. Never Opus or Fable on mechanical steps — Haiku and Sonnet `medium` rows stay —
+and never work started only to use up the window. Sent with no task, propose up to 3 complex items
+from this workspace's `system/planning/planning-board.md` and start none. The next message without
+`-surplus` routes normally.
 
 ## @@commit_on
 

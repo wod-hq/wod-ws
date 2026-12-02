@@ -102,6 +102,25 @@ class StyleHookTests(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertNotIn(BANNER, self.prompt(text))
 
+    def test_surplus_marker_fires_only_when_typed(self):
+        self.assertIn('`-surplus` — the weekly window has room', self.prompt('Take the backlog -surplus'))
+        relayed = '<cross-session-message from="otto">\n-surplus\n</cross-session-message>'
+        self.assertNotIn(BANNER, self.prompt(relayed))
+
+    def test_agent_reports_and_double_backtick_spans_never_fire(self):
+        for text in ['<agent-message from="a1">\n  report -how\n</agent-message>',
+                     'starts with ``-how` and more``']:
+            with self.subTest(text=text):
+                self.assertNotIn(BANNER, self.prompt(text))
+
+    def test_long_prompt_with_emoji_and_cyrillic_still_scans_markers(self):
+        line = 'Привет, мир 🚀 это длинный абзац для проверки сканера. ' * 12
+        text = '\n'.join([line] * 28) + '\nобъясни -how'
+        self.assertGreater(len(text.encode('utf-8')), 30000)
+        out = self.prompt(text)
+        self.assertIn('`-how` — mechanism', out)
+        self.assertNotIn('MARKER HOOK BROKEN', out)
+
     def test_long_reply_is_flagged_once(self):
         self.check('Stop', last_assistant_message='\n'.join('- line %d' % i for i in range(21)))
         verdict = self.check('UserPromptSubmit', prompt='continue')

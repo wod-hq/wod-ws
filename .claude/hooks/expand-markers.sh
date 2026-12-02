@@ -39,7 +39,7 @@ tmp=$(mktemp "${TMPDIR:-/tmp}/claude-marker-XXXXXX" 2>/dev/null) || {
   printf 'MARKER HOOK BROKEN: mktemp failed -- chat markers OFF this turn.\n'
   exit 0
 }
-trap 'rm -f "$tmp" 2>/dev/null' EXIT
+trap 'rm -f "$tmp" "$tmp.err" 2>/dev/null' EXIT
 printf '%s' "$payload" > "$tmp" 2>/dev/null || {
   printf 'MARKER HOOK BROKEN: cannot buffer the payload -- chat markers OFF this turn.\n'
   exit 0
@@ -114,14 +114,15 @@ function stripfences(t,   m, i, arr, ln, tr, inf, inm, res) {
     if (tr ~ /^(```|~~~)/) { inf = 1 - inf; continue }
     if (inf == 1) continue
     # machine-inserted wrappers: <system-reminder>, <task-notification>,
-    # <*-notification>, <cross-session-message ...>, <function_results>,
+    # <*-notification>, <*-message ...>  (cross-session-message, agent-message), <function_results>,
     # <pasted_content ...> (text the user pasted, not typed) ...
-    if (tr ~ /^<\/?(system-reminder|[a-z-]*notification|cross-session-message|function_(calls|results)|persisted-output|pasted_content)[ >\/]/ || tr ~ /^<\/?(system-reminder|[a-z-]*notification|cross-session-message|function_(calls|results)|persisted-output|pasted_content)>/) {
+    if (tr ~ /^<\/?(system-reminder|[a-z-]*notification|[a-z-]*-message|function_(calls|results)|persisted-output|pasted_content)[ >\/]/ || tr ~ /^<\/?(system-reminder|[a-z-]*notification|[a-z-]*-message|function_(calls|results)|persisted-output|pasted_content)>/) {
       if (tr ~ /^<\//) { inm = 0 } else { inm = 1 }
       continue
     }
     if (inm == 1) continue
     if (tr ~ /^>/) continue                 # quoted / pasted material
+    gsub(/``([^`]|`[^`])*``/, " ", ln)     # double-backtick code spans
     gsub(/`[^`]*`/, " ", ln)                # inline code spans
     res = res ln "\n"
   }
@@ -212,8 +213,11 @@ END {
   }
   exit 0
 }
-' "$rules" "$tmp" 2>/dev/null) || {
-  printf 'MARKER HOOK BROKEN: the marker scan failed -- chat markers OFF this turn.\n'
+' "$rules" "$tmp" 2>"$tmp.err") || {
+  # awk's first stderr line names the cause; one line, control bytes dropped, 200 bytes at most.
+  err=$(head -n 1 "$tmp.err" 2>/dev/null | LC_ALL=C tr -d '\000-\037' | head -c 200)
+  [ -n "$err" ] && err=": $err"
+  printf 'MARKER HOOK BROKEN: the marker scan failed%s -- chat markers OFF this turn.\n' "$err"
   exit 0
 }
 
