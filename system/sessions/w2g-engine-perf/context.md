@@ -2,7 +2,7 @@
 
 *Last updated: 2026-12-02*
 
-Resumed 2026-11-30; Phase 1 code done and checked; exit waits on the gate and the developer's room session; engine `600ef68` (2026-12-01) fixed team-arena loads that never finished; every dev play session now writes a trace file (engine `15dc992`, play `5deb2c6`); Kettle Cut replaces two arenas (2026-12-02). Read this first, then the engine track.
+Resumed 2026-11-30; Phase 1 code done and checked; exit waits on the gate (SFG-90); the developer's traced room sessions ran 2026-12-02; engine `600ef68` (2026-12-01) fixed team-arena loads that never finished; every dev play session now writes a trace file (engine `15dc992`, play `5deb2c6`); Kettle Cut replaces two arenas (2026-12-02); visual realism at 30-40 fps analysed and Probe GI v1 specced (2026-12-02), build not started. Read this first, then the engine track.
 
 ## Goal and verdict
 
@@ -57,7 +57,7 @@ PASS when F0 (intervals ≥50 ms) = 0, F1 (>25 ms) ≤0.5 %, F2 (p99) ≤17.5 ms
   - Two VMs ran: Parallels 31.6 GB and Apple Virtualization 16.5 GB.
   - Quiet runs failed on GPU slowdowns: throughput dropped 1.5–1.8× for 4–15 s, not tied to a place.
   - `quiet.sh`'s foreign-Chrome count is wrong: it counts the gate's own Chrome.
-- The developer's own 100–300 ms hitches never reproduced headless; the traced room session below is not done.
+- The developer's own 100–300 ms hitches never reproduced headless. The 2026-12-02 traced sessions (5 traces, 77,508 frames) show 99.06 % of frames under 12 ms and a tail of CPU hitches (`SoundCues.update` 633 ms, `RemotePlayers.update` 68 ms, prop builds); the causes are not fixed -> [refs/realism-analysis.md](refs/realism-analysis.md).
 - The Metal System Trace (2.6 GB) was recorded to the scratchpad and never analysed; the scratchpad is temporary.
 
 ## Open work
@@ -79,11 +79,19 @@ PASS when F0 (intervals ≥50 ms) = 0, F1 (>25 ms) ≤0.5 %, F2 (p99) ≤17.5 ms
 
 - Fallen Star: restored to HEAD on 2026-11-30; the 247-prop catalog spread is backed up in
   `WS/.local/backups/fallen-star-2026-11-30/`.
-- The designer test worlds (`new-test`, `new-mission`, `test-test-test`, 5 generated drafts, about 48 files) fail
-  play's `SceneBudgets`. Recommended: move them to `.local` and drop their `index.ts` entries.
+- Designer test worlds (they fail play's `SceneBudgets`): approved 2026-12-02, half done.
+  - Done: 48 files copied to `WS/.local/backups/designer-test-worlds-2026-12-02/` (sha256 48 of 48, `manifest.txt` inside); their `index.ts` and `targets.json` rows dropped, both files equal HEAD (the builder also restored `targets.json`'s HEAD key order).
+  - Set: `new-test`, `new-mission`, `test-test-test` and 4 untracked draft ids (`5a642a90`, `8c5c9b8b`, `929ed8ae`, `ca8ab057`), not 5. The 3 committed `generated-*` worlds (`615c4c8e`, `89a80151`, `d57de703`) and the 2 `.blend1` files stay.
+  - Left to the developer: auto mode refused the delete of the 48 originals. Run once, then the 3 emptied world folders go with the `rmdir`:
+
+```bash
+cd /Users/max/Projects/10x-ws/workbench/career/engineering/wow-two/wow-two-ws/workbench/wow-two-games/wow-two-games.play && while read -r f; do rm -- "${PWD:?}/${f:?}"; done < /Users/max/Projects/10x-ws/workbench/career/engineering/wow-two/wow-two-ws/.local/backups/designer-test-worlds-2026-12-02/manifest.txt && rmdir engineering/codebase/play.frontend-services/packages/content/worlds/new-test engineering/codebase/play.frontend-services/packages/content/worlds/generated-8c5c9b8b-2445-4922-8373-9d334311e948 engineering/codebase/play.frontend-services/packages/content/worlds/generated-929ed8ae-28f1-40d8-b9b1-f072c2970679
+```
+
+  - Both dev servers (`:5182`, `:8416`) run as background tasks of the w2g chat; they stop with it. Nobody was connected on 2026-12-02 at 10:56 UTC.
 - The gate needs both VMs stopped and `sudo powermetrics` logged beside each run. The "Apple Virtualization" VM is
   Docker Desktop's Linux VM.
-- Traced room session: start the room server and the web app, then play ten minutes in any map.
+- Traced room sessions: 5 recorded 2026-12-02 (see Visual realism). To record more, start the room server and the web app, then play ten minutes in any map.
   - `pnpm -C <play>/engineering/codebase/play.frontend-services --filter @wow-two-games/room-server dev`
   - `pnpm -C <play>/engineering/codebase/play.frontend-services dev`
   - Every dev session now records and uploads its trace on its own (`?trace=0` turns it off); no flag, no save call.
@@ -123,6 +131,21 @@ PASS when F0 (intervals ≥50 ms) = 0, F1 (>25 ms) ≤0.5 %, F2 (p99) ≤17.5 ms
   - Not verified: bot behaviour in a live match; the engine's own tree and bush scatter (the model used stand-in positions). Services `Rooms.Api/appsettings.json` and its architecture doc still listed the two removed ids: fixed with the commits of 2026-12-02.
   - The design spec and measuring scripts were in the scratchpad (temporary). Kept: the generator in the play repo and [refs/relation-model-notes.md](refs/relation-model-notes.md) (what a prop declaration needs, what the engine cannot express, seven engine and designer changes a solver needs).
 
+## Visual realism (2026-12-02, in this chat)
+
+- Ask (developer, 2026-12-02): "improve the gameplay first, like visuals", "see how close to realism we can get", "we can afford reliable 30-40 fps". Visuals go before the level-design convention.
+- Analysis (Opus, read-only, engine `15dc992`): [refs/realism-analysis.md](refs/realism-analysis.md) -- renderer today, visible gap, frame budget, 13 ranked upgrades, ceiling, first build.
+- Verdict: Control-style lighting without ray tracing is reachable on this low-poly world: probe GI with snow bounce, probe and screen-space reflections, shadowed fog, contact shadows, auto exposure. Polygonal silhouettes stay, most visibly through the scope.
+- Ranks 1-3 (probe GI; auto exposure + LUT grade + grain; snow glints + roughness + needle translucency) cost ~0.4-1.2 ms combined (estimates) and fit the 60 fps budget. The 30-40 fps budget buys ranks 6-9 (pre-pass AO, ice reflections, shafts, 3.3 Mpx), ~5-10 ms (estimates).
+- Risk is reliability, not the average frame: quiet gate runs showed 1.5-1.8x GPU slowdowns, so `high` has 13.9 ms at 40 fps against 9.1-13.0 ms busy today.
+- Approved (developer, 2026-12-02, "yes proceed with those builds"): Probe GI v1 on Kettle Cut.
+  - Spec: [refs/probe-gi-v1-spec.md](refs/probe-gi-v1-spec.md) (Opus, from source; nothing run). It changes the analysis once: 0 bounces, since `bounces > 0` cannot be sliced.
+  - Not started. Plan: Sonnet `xhigh` builder from the spec, a fresh `checker`, then the GPU checks.
+  - The GPU, tier-switch and ready checks need both VMs stopped (Parallels, Docker Desktop) and no game page open: ask the developer first.
+- Held decision, not yet shown to the developer: cap the whole game at 40 fps (120 Hz) or 30 fps (60 Hz), or only a heavier tier?
+  - The engine has no frame cap (`Engine.ts:376`). Aim latency is ~22-30 ms at 120 fps against ~40-55 ms at 40 fps (estimates). Ranks 1-5 need no cap.
+  - Chat's lean: keep 60 fps by default and cap only for the heavy tail.
+
 ## Level design (started 2026-11-30, in this chat)
 
 - Arena audit, measured from data:
@@ -141,11 +164,14 @@ PASS when F0 (intervals ≥50 ms) = 0, F1 (>25 ms) ≤0.5 %, F2 (p99) ≤17.5 ms
 
 ## Next
 
-1. SFG-90 with the VMs stopped.
-2. Kettle Cut: a live bot match and the in-game preview shot; decide on the three small misses.
-3. The developer's 10-minute room session; its trace file is read from the room server.
-4. Re-measure material cost, then the Phase 2 roadmap.
-5. Level design: write the placement-relations convention from [refs/relation-model-notes.md](refs/relation-model-notes.md); the engine and designer changes in it come after.
+1. Developer: run the `.local` delete command (Waiting on the developer).
+2. Probe GI v1: Sonnet `xhigh` builder from [refs/probe-gi-v1-spec.md](refs/probe-gi-v1-spec.md), a fresh `checker`, then the GPU checks with both VMs stopped.
+3. Decide the frame cap (held, Visual realism).
+4. Realism ranks 2-5 after Probe GI v1: auto exposure + LUT grade, snow glints, contact shadows, reflection probes.
+5. SFG-90 with the VMs stopped.
+6. Kettle Cut: a live bot match and the in-game preview shot; decide on the three small misses.
+7. Re-measure material cost. The isolation runs measured a plain terrain material at ~0 GPU, so phase 3 lighting ranks go before Phase 2's baked materials; GPU batches stay for draw count.
+8. Level design: write the placement-relations convention from [refs/relation-model-notes.md](refs/relation-model-notes.md) (deferred 2026-12-02); the engine and designer changes in it come after.
 
 ## How the work ran
 
