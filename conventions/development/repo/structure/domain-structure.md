@@ -1,6 +1,6 @@
 # Domain structure
 
-*Last updated: 2026-11-25*
+*Last updated: 2026-12-03*
 
 > Shape of a domain repo — one SDK domain's be packages, fe package, service and image in one repo: when a domain
 > earns one, naming, layout, layers, docs and releases.
@@ -154,6 +154,9 @@ Evidence and the options weighed → [SDK breakdown](../../../../ideas/identity-
 | service | not packed | host, admin, hosted pages | any package above |
 
 - must keep each package to the references its row names.
+- must implement a `Module`'s brokers over the domain's repositories, one per aggregate root of the `Domain` package's
+  entities — a broker composes repositories and never holds a query
+  ([repository](../../backend/dotnet/core/mla/constructs/constructs.md#repository)).
 - must not reference a domain package from the kernel or core.
 - must declare the [capability contract](../../capability-forms.md#contract) in `{Domain}.Abstractions`.
 - must keep the contract free of a `FrameworkReference` and of third-party packages.

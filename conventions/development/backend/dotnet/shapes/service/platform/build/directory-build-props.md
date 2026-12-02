@@ -1,6 +1,6 @@
 # Directory.Build.props
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-12-03*
 
 > Build defaults and test properties inherited by a backend service solution.
 
@@ -46,6 +46,10 @@
 
 ## Analyzers
 
+- must enable `GenerateDocumentationFile` with warnings as errors in every non-test project, service layers
+  included — CS1591 then fails an undocumented contract ([documentation](../../../../core/lla/notation/documentation/documentation.md)).
+- must check `<inheritdoc />` on every implementation and the
+  [suffix folds](../../../../core/mla/constructs/constructs.md#folds) with build analyzers, never by review alone.
 - may adopt warnings-as-errors and build-time analyzers for a stricter build.
 - must keep correctness diagnostics as errors when adopting warnings-as-errors.
 - must document each diagnostic exception beside its `WarningsNotAsErrors` entry.

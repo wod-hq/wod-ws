@@ -1,6 +1,6 @@
 # Constructs
 
-*Last updated: 2026-09-13*
+*Last updated: 2026-12-03*
 
 > The canonical suffix→role vocabulary for backend types — one name per role,
 > the suffix declaring the responsibility.
@@ -216,6 +216,11 @@ key with a TTL, a file on disk.
   encoding, the projection a row needs. A service never sees how a thing is stored.
 - may compose a repository from a more abstract one — the entity's repository states what this entity
   needs, and the generic one underneath does the reaching. Both are repositories.
+- must give each aggregate root one repository; its child tables persist through the root's repository, never
+  their own.
+- must not merge a domain's aggregates into one repository — the domain gets one folder holding its entities,
+  repositories and validators, so its code still sits together.
+- must keep validation out of a repository — the entity and its validator own it; a repository only reads and writes.
 - must use `Service` only when the logic is about **what to fetch and why**, which is a business decision;
   *how this entity is stored* never is.
 
@@ -278,7 +283,8 @@ Both carry their defaults the same way, and the origin only changes what enforce
 ## Folds
 
 Each left-hand suffix names a role an existing suffix already owns.
-Rename to the canonical; never introduce the synonym.
+Rename to the canonical; never introduce the synonym. A build analyzer fails a type named with a folded suffix
+([analyzers](../../../shapes/service/platform/build/directory-build-props.md#analyzers)).
 
 - `Store`
   - canonical: `Repository`

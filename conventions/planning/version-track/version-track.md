@@ -1,6 +1,6 @@
 # Version Track
 
-*Last updated: 2026-11-10*
+*Last updated: 2026-12-03*
 
 The only planning convention: a repository plans with one backlog and one folder per version, the iterations and
 capabilities a product ships in that version.
@@ -75,13 +75,15 @@ A repository plans with exactly two things, both under `engineering/planning/`:
   library is one; the `Feature` version that built it inline never moves it
 - must close the previous version, its `Adoption` included, before the next one opens; an open older version beside a
   newer folder leaves two active versions
-- must open the `Adoption` version even when it finds nothing to do: mark it `✅ Skipped`, say why in one line, close it
+- must open the `Adoption` version even when it finds nothing to do: close it as a [skipped version](#skipped-version)
 - must start an `Adoption` version with a sweep — infrastructure the `Feature` version built inline, SDK capabilities
   the product duplicates or has not adopted, SDK pins behind the newest release — and plan its iterations from that
 - must sweep an SDK repository's `Adoption` version in both directions: a domain library moves generic code into the
   core SDKs and adopts newer core and sibling-library releases; a core SDK takes back generic code its domain libraries
   and products built, and moves dependency pins to their newest release
 - must number a `Feature` version with an odd minor and an `Adoption` version with an even minor (`v0.5` · `v0.6`)
+- must skip a number rather than break that order — a version that ran as the other type pushes the next one to the
+  following number, and the number passed over becomes a [skipped version](#skipped-version)
 - may hold `Polish` iterations beside its capability iterations, whatever its type (below)
 
 ---
@@ -186,7 +188,7 @@ browser, Claude in Chrome, computer use and simulators (developer, 2026-10-30).
 
 ## Lifecycle
 
-- `⬜ Planned` → `🔄 In Progress` → `✅ Complete`; an `Adoption` version the sweep finds nothing for is `✅ Skipped`
+- `⬜ Planned` → `🔄 In Progress` → `✅ Complete`; an empty `Adoption` version and a passed-over number are `✅ Skipped`
 - must take the status symbol from the four-symbol status set (`✅` `🔄` `⬜` `✗`) — never `🚧`, `⏳` or `⏭️`
 - must open a version when planning it and close it when its tasks are done — set `Completed`, flip `Status`; one active at a time
 - may close a `Feature` version early, on the developer's word, to run its `Adoption` version first; its unshipped tasks move to the next `Feature` version
@@ -198,6 +200,25 @@ browser, Claude in Chrome, computer use and simulators (developer, 2026-10-30).
 - must **strip a completed iteration's sub-steps** once verified — a sub-step itemizes *how* to build something already built, so it is spent the moment the iteration closes; git holds it
 - must leave the completed iteration's **tasks** in place, one compact line each, as the record of what the version delivered — rewrite any that were never compact rather than carrying the sprawl forward
 - may drop the tasks too once the whole version is `✅ Complete`, keeping the bare `### Iteration N — Name` heading
+
+### Skipped version
+
+- must give a skipped version its own folder and doc, holding only the title, the date line, the meta line and one
+  `Skipped:` line — no iterations, no `Verification`
+- must title it `# v{X.Y} — Skipped version`, declare the type its number names, and set `Started` to `—`
+- must write the `Skipped:` line word for word from the case:
+  - an empty `Adoption` version — `Skipped: the sweep found nothing to adopt.`
+  - a passed-over number — ``Skipped: keeps `Feature` versions odd and `Adoption` versions even after v{X.Y} ran as `{Type}`.``
+
+```markdown
+# v0.3 — Skipped version
+
+*Last updated: 2026-12-03*
+
+**Status:** ✅ Skipped · **Type:** Feature · **Started:** — · **Completed:** 2026-12-03
+
+Skipped: keeps `Feature` versions odd and `Adoption` versions even after v0.2 ran as `Feature`.
+```
 
 ---
 
