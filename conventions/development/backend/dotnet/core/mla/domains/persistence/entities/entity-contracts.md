@@ -1,6 +1,6 @@
 # Entity contracts
 
-*Last updated: 2026-10-28*
+*Last updated: 2026-12-03*
 
 > The interfaces a persisted type implements — identity, audit, soft-delete, tenancy and concurrency.
 > Purpose — contracts live in a zero-ORM package, so the Domain assembly never references EF Core.
@@ -65,6 +65,8 @@ Single-purpose interfaces, never base classes — an entity composes exactly the
 - must soft-delete by `DeletedAt` alone: set means deleted, null means live (M75).
 - column shapes → [Postgres audit and soft delete](../database/postgres/postgres.md#audit-and-soft-delete).
 - must use a struct as `TUserId` — the `*By<TUserId>` interfaces constrain it, and `Guid` is the standard.
+- must stamp a write no person made — a seed, a sync, a worker — with the system user's fixed id, never a
+  label such as `setup` or `system` (developer, 2026-12-03).
 - must implement a composite only when both halves apply.
 
 ---
