@@ -42,7 +42,7 @@
 
 - must name a write to stored state `Update` / `updated` in every type, member, column, route, event and field
 - must not use `Modify`, `Change`, `Alter`, `Mutate` or their forms there — `UpdatedAt` not `ModifiedAt` ·
-  `IUpdateAuditable` not `IModificationAuditable` · `is_enabled_updated_by` not `enabled_changed_by`
+  `IUpdatedTimeAuditable` not `IModificationAuditable` · `is_enabled_updated_by` not `enabled_changed_by`
 - a layer's own call keeps its keyword — SQL `ALTER TABLE`, `INotifyPropertyChanged`, git's `modified` — but never names
   our entities or columns (developer, 2026-12-03: "we need to stick to 'update' and refuse 'modified', 'changed' …
   everywhere")

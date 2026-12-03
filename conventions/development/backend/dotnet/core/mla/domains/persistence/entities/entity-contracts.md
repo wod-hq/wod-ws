@@ -48,26 +48,28 @@ Single-purpose interfaces, never base classes — an entity composes exactly the
 
 | Concern | Interface | Adds |
 |---|---|---|
-| creation timestamp | `ICreationAuditable` | `CreatedAt` |
-| update timestamp | `IModificationAuditable` | `UpdatedAt` |
-| both timestamps | `IAuditable` | the union of the two |
-| creation actor | `ICreationAuditableBy<TUserId>` | `CreatedBy` |
-| update actor | `IModificationAuditableBy<TUserId>` | `UpdatedBy` |
-| both actors | `IAuditableBy<TUserId>` | the union of the two |
-| soft delete | `ISoftDeletable` | `DeletedAt` |
-| soft-delete actor | `ISoftDeletableBy<TUserId>` | `DeletedBy` |
+| creation time | `ICreatedTimeAuditable` | `CreatedAt` |
+| creation actor | `ICreatedActorAuditable<TActorId>` · `ICreatedActorAuditable` | `CreatedBy` |
+| update time | `IUpdatedTimeAuditable` | `UpdatedAt` |
+| update actor | `IUpdatedActorAuditable<TActorId>` · `IUpdatedActorAuditable` | `UpdatedBy` |
+| deletion time | `IDeletedTimeAuditable` | `DeletedAt?` |
+| deletion actor | `IDeletedActorAuditable<TActorId>` · `IDeletedActorAuditable` | `DeletedBy?` |
 | tenant scope | `IHasTenant<TTenantId>` | `TenantId` |
 
-- the be SDK still ships the update traits as `IModificationAuditable` / `IModificationAuditableBy<TUserId>` until
-  their rename to `IUpdateAuditable` / `IUpdateAuditableBy<TUserId>` ([update verb](../../../../lla/notation/naming/naming.md#update-verb--update)).
+- must name a trait `I{Verb}{Dimension}Auditable` — `Time` or `Actor`; the property keeps the column idiom
+  (`CreatedAt`, `CreatedBy`) (developer, 2026-12-03).
+- must compose the traits an entity has one by one — no interface combines two traits.
+- the plain actor trait fixes `TActorId` to `Guid`; the generic one serves another struct id.
+- must keep `DeletedBy` nullable, set together with `DeletedAt` — a live row has no deleter.
+- the be SDK still ships the old set (`ICreationAuditable`, `IModificationAuditable`, `IAuditable`, `ISoftDeletable`
+  and their `*By<TUserId>` forms) until the rename lands ([update verb](../../../../lla/notation/naming/naming.md#update-verb--update)).
 - must take creation-only audit on an append-only type — a phantom `UpdatedAt` claims a lifecycle it has not got.
 - must let the interceptor stamp `CreatedAt` once and `UpdatedAt` on every update; `CreatedAt` never changes (M74).
 - must soft-delete by `DeletedAt` alone: set means deleted, null means live (M75).
 - column shapes → [Postgres audit and soft delete](../database/postgres/postgres.md#audit-and-soft-delete).
-- must use a struct as `TUserId` — the `*By<TUserId>` interfaces constrain it, and `Guid` is the standard.
+- must use a struct as `TActorId` — the actor traits constrain it, and `Guid` is the standard.
 - must stamp a write no person made — a seed, a sync, a worker — with the system user's fixed id, never a
   label such as `setup` or `system` (developer, 2026-12-03).
-- must implement a composite only when both halves apply.
 
 ---
 
