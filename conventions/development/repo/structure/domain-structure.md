@@ -1,6 +1,6 @@
 # Domain structure
 
-*Last updated: 2026-12-03*
+*Last updated: 2026-12-06*
 
 > Shape of a domain repo — one SDK domain's be packages, fe package, service and image in one repo: when a domain
 > earns one, naming, layout, layers, docs and releases.
@@ -147,6 +147,7 @@ Evidence and the options weighed → [SDK breakdown](../../../../ideas/identity-
 | core | `WoW2.Sdk.Beta.Be` | infrastructure — web, data, mediator, http | kernel |
 | domain | `…{Domain}.Domain` | shared domain entities, value objects and business enums | BCL, kernel |
 | contract | `…{Domain}.Abstractions` | brokers, models, `IEvent` records, constants, errors | domain, kernel |
+| aggregates | `…{Domain}.Aggregates`, optional | entities with their repositories and validators, engine-free | contract, kernel, `…Be.Data.Abstractions` |
 | edge | `…{Domain}.{Edge}`, optional | the store-less part products use alone | contract, core |
 | forms | `…{Domain}.Module` · `…{Domain}.Client` | Form 1 module · Forms 2/3 HTTP client | edge, contract, core |
 | extension | `…{Domain}.{Extension}`, optional | heavy adapters; a protocol host | forms, core |
@@ -171,6 +172,31 @@ Evidence and the options weighed → [SDK breakdown](../../../../ideas/identity-
   host binds the port.
 - must limit a product's Domain and Application dependencies on another capability to its contract and shared domain types.
   The composition root picks `Module` or `Client`.
+- may hold the entities in `{Domain}.Aggregates` instead of `{Domain}.Domain` when consumers split three ways
+  (developer, 2026-12-06):
+  - a consumer that only declares or reads takes the contract's specs and stores nothing;
+  - a consumer that stores takes `Aggregates` — the entity with its repository and validator;
+  - a consumer of the running service takes `Client`, whose read types are its own, never the entity.
+- must point `Aggregates` at the contract, never the reverse, so a spec-only consumer pulls no entity, repository or
+  validator; its repositories compose core's `IRepository<T>`, and the host binds the engine.
+
+### Role names
+
+The last segment of a package id names its role. Counts are last segments among the 10,000 most-downloaded NuGet
+packages (2026-12-06, 15 search queries, so biased toward those words).
+
+| Role | Use for | NuGet |
+|---|---|---|
+| `Abstractions` | the contract: brokers, specs, models, constants | 449 |
+| `Domain` | entities, value objects, business enums | 93 |
+| `Aggregates` | entities with their repositories and validators | 0 — w2's own pick, no closer name exists |
+| `Client` | the HTTP client a running service's consumers take | 77 |
+| `Testing` | fakes and conformance suites | 22 |
+| `Hosting` | shared startup and HTTP mirror for hosts | 30 |
+| `EntityFrameworkCore` · `AspNetCore` · `{Provider}` | an engine or host adapter, as an extension | 62 · 178 · — |
+
+- must not name a role `Core` (the SDK's core layer), `Common` or `Shared` (they hold anything), `Interfaces` or
+  `Contracts` (the older names of `Abstractions`), or `Models` (clashes with the `*Model` construct).
 
 ---
 
