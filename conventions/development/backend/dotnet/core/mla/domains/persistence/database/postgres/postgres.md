@@ -30,6 +30,8 @@
 ## Naming
 
 - must name tables, columns, constraints and stored values in unquoted snake_case (M64).
+- must write a key -- a stored identifier that code declares, such as a publisher or policy key -- in lowercase
+  snake_case, `^[a-z0-9]+(_[a-z0-9]+)*$`: no hyphen, no `/`; the column carries that `CHECK` (developer, 2026-12-05).
 - must name an instant `*_at`, a date `*_on`, a time of day `*_time`, never `*_since` (M67, M68, M69).
 - must end a foreign key column in `_id` and name the table it points to: `post_id`; a role word goes in
   front when the target alone does not say it: `parent_link_id`, `survivor_post_id` (developer, 2026-12-05).
