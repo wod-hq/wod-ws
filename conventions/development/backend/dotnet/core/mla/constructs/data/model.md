@@ -1,6 +1,6 @@
 # Models
 
-*Last updated: 2026-09-15*
+*Last updated: 2026-12-05*
 
 > The application's own data shape, including internal operation inputs, outputs and message wrappers.
 > Purpose — a wire shape reaching inward makes a response change ripple into services; the model stops it.
@@ -44,6 +44,10 @@
 - must serve every operation returning that shape; create and update share one model.
 - must qualify only when one noun carries two shapes — `CodeSummaryModel` beside `CodeModel`.
 - must not declare one when the operation returns an entity, a value object or a primitive.
+- must reach for the [spec](spec.md) and the [entity](entity.md) first, and declare a model only for a shape
+  neither carries — a join, a computed field, a narrowed view (developer, 2026-12-05).
+  - a consumer that only declares or reads takes the spec; a consumer that stores takes the entity and its
+    repository.
 - must reach for `Dto` instead when the type is the shape a client reads.
 
 ```csharp
