@@ -1,6 +1,6 @@
 # Postgres
 
-*Last updated: 2026-12-03*
+*Last updated: 2026-12-05*
 
 > PostgreSQL names, column types and stored values; access APIs belong to their provider.
 > Point ids cite the [migrations analysis](../../../../../../../../../../ideas/migrations-analysis-2026-10/migrations-analysis-2026-10.md).
@@ -30,7 +30,11 @@
 ## Naming
 
 - must name tables, columns, constraints and stored values in unquoted snake_case (M64).
-- must name an instant `*_at`, a date `*_on`, a time of day `*_time` (M67, M68, M69).
+- must name an instant `*_at`, a date `*_on`, a time of day `*_time`, never `*_since` (M67, M68, M69).
+- must end a foreign key column in `_id` and name the table it points to: `post_id`; a role word goes in
+  front when the target alone does not say it: `parent_link_id`, `survivor_post_id` (developer, 2026-12-05).
+- must name a column for what it holds, in full words: `content`, `primary_language`, never `base`,
+  `field_prov` or `lang` (developer, 2026-12-05).
 - must name a measured elapsed time `*_ms` (M70).
 - must keep a package-owned date column's name as the package ships it (M68).
 - must name a boolean column with its member's predicate prefix: `is_enabled`, `has_icon`, `can_retry`
