@@ -61,8 +61,6 @@ Single-purpose interfaces, never base classes — an entity composes exactly the
 - must compose the traits an entity has one by one — no interface combines two traits.
 - the plain actor trait fixes `TActorId` to `Guid`; the generic one serves another struct id.
 - must keep `DeletedBy` nullable, set together with `DeletedAt` — a live row has no deleter.
-- the be SDK still ships the old set (`ICreationAuditable`, `IModificationAuditable`, `IAuditable`, `ISoftDeletable`
-  and their `*By<TUserId>` forms) until the rename lands ([update verb](../../../../lla/notation/naming/naming.md#update-verb--update)).
 - must take creation-only audit on an append-only type — a phantom `UpdatedAt` claims a lifecycle it has not got.
 - must let the interceptor stamp `CreatedAt` once and `UpdatedAt` on every update; `CreatedAt` never changes (M74).
 - must soft-delete by `DeletedAt` alone: set means deleted, null means live (M75).
