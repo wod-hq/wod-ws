@@ -1,6 +1,6 @@
 # Style
 
-*Last updated: 2026-11-25*
+*Last updated: 2026-12-06*
 
 > What the text inside a file looks like — its order, its wrapping, its width.
 > Purpose — remove every per-file judgment call about layout so a diff shows meaning, not formatting.
@@ -47,7 +47,7 @@ Neither a construct nor a statement — a directive declares no type and runs no
   - rule: a build-configuration branch, never a feature switch
 - `#region` · `#endregion`
   - verdict: use
-  - rule: grouping members past 60 lines → [constructs](../../constructs/constructs.md) § *Behavior components*
+  - rule: grouping members, at any length → [constructs](../../constructs/constructs.md) § *Behavior components*
 - `#pragma warning`
   - verdict: use with care
   - rule: must name the warning and carry a `//` saying why

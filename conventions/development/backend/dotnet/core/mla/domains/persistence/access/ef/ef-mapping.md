@@ -1,6 +1,6 @@
 # Ef mapping
 
-*Last updated: 2026-10-28*
+*Last updated: 2026-12-06*
 
 > EF runtime mapping under an explicitly selected schema-ownership strategy.
 
@@ -19,6 +19,36 @@
 - must put pre-convention customization in `ConfigureConventionsCore`, not override `ConfigureConventions`.
 - must keep per-entity mapping in [entity configurations](entity-configuration.md).
 - base behavior → [context source](../../../../../../../../../../workbench/wow-two-sdk-beta/wow-two-sdk-beta.be/engineering/codebase/wow-two-sdk-beta-be/src/Data/EntityFrameworkCore/AppDbContextBase.cs).
+
+---
+
+## Sets
+
+- must group the context's `DbSet`s by the layer that owns their tables — the same cut as the design database's layer diagrams.
+- must wrap each group in `#region {Layer}` / `#endregion` once the context maps two or more layers, the layer named in sentence case — `#region Source collection`.
+- must order the groups by dependency: a group goes before every group whose tables reference it; groups with no link between them follow the product's data flow, where data enters first and where it leaves last.
+- must order the sets inside a group by dependency too: a referenced table before the tables that reference it, ties alphabetical, and a table with no foreign key inside the group last.
+
+```csharp
+#region Sources
+public DbSet<CheckPolicyEntity> CheckPolicies => Set<CheckPolicyEntity>();
+public DbSet<PostPublisherEntity> PostPublishers => Set<PostPublisherEntity>();
+public DbSet<PostSourceEntity> PostSources => Set<PostSourceEntity>();
+public DbSet<CatalogRecordEntity> CatalogRecords => Set<CatalogRecordEntity>();
+#endregion
+
+#region Source collection
+public DbSet<PipelineEntity> Pipelines => Set<PipelineEntity>();
+public DbSet<ScheduleEntity> Schedules => Set<ScheduleEntity>();
+#endregion
+
+#region Access
+public DbSet<TenantEntity> Tenants => Set<TenantEntity>();
+public DbSet<ApiKeyEntity> ApiKeys => Set<ApiKeyEntity>();
+#endregion
+```
+
+`post_sources` references `check_policies` and `post_publishers`; `pipelines` reference `post_sources`; nothing in the first two groups references `tenants`, so Access, where data leaves, goes last.
 
 ---
 

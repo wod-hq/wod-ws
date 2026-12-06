@@ -1,6 +1,6 @@
 # Language constructs
 
-*Last updated: 2026-09-13*
+*Last updated: 2026-12-06*
 
 > Every C# construct we may declare, what each one is for, and the constructs banned outright.
 > Purpose — settle the *form* once, so no role doc has to re-argue `record` vs `class`.
@@ -227,7 +227,7 @@ private readonly Lazy<RouteTable> routes;
 - must hold no mutable operational state unless the role explicitly owns a stateful lifecycle.
 - must reach for `Lazy<T>` only when the value is expensive and some paths never read it —
   a scoped or singleton lifetime already defers construction to the first resolve.
-- must separate member groups with `#region` / `#endregion` once the type passes 60 lines — an IDE folds a
+- may group members with `#region` / `#endregion` wherever grouping helps, at any length — an IDE folds a
   region and a comment banner is invisible to it.
 - may use `=>` where the component doc grants it ([style](../notation/style/style.md) § *The body*).
 
