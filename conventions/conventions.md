@@ -1,6 +1,6 @@
 # Conventions — wow-two
 
-*Last updated: 2026-11-26*
+*Last updated: 2026-12-06*
 
 > **The single index to every convention.** When a task touches *how we build* — code, repo structure,
 > naming, versioning — search HERE first, then open only the file(s) you need. Lookup table,
@@ -59,6 +59,9 @@ Rules:
   (→ *Rationale lives elsewhere*). `controller.md` sits at ~4.6. Exempt: this file and the
   `{area}-conventions.md` indexes — an index is a lookup table, and its length tracks the tree.
 - **One owner per rule.** A rule is stated in exactly **one** doc — the one whose scope owns it — and every other doc links to it (`→ [x](y) § Section`). Two docs stating the same obligation drift into a contradiction, so the restatement is the defect even while the two still agree. Before adding a rule, grep its identifier across the tree; if it is already stated, link instead of restating. A sweep checks for restated rules, not only for conflicting ones.
+- **Use case → component** — an SDK doc describes what each of its components is; a convention maps each use case
+  to the components it takes and names every SDK option for that concern (the audit traits →
+  [entity contracts](development/backend/dotnet/core/mla/domains/persistence/entities/entity-contracts.md) § Traits).
 - **The unit is the rule, not the topic.** Two docs covering naming is fine; two docs stating the same obligation is the defect. `service.md` saying `*Service` and `hosted-service.md` saying `*HostedService` are two rules, each owned where it belongs — both saying "suffix with `Service`" is one rule duplicated, and it extracts. Ask whether the sentences could ever disagree; if they could not, they are one rule.
 - **Vectors do not share owners.** The same obligation stated once in the backend conventions and once in the frontend's is not a duplicate — each vector owns its own. Only a repeat *inside* one vector is the defect.
 - **Rationale lives elsewhere.** A convention states **what to do**; *why* belongs in a co-located `{name}-rationale.md` or an `ideas/` analysis,
@@ -155,6 +158,7 @@ Cross-area: **[dev-cycle.md](development/dev-cycle.md)** — 2-cycle app↔SDK m
 Cross-area: **[breaking-changes.md](development/breaking-changes.md)** — any infrastructure change may break the SDKs, products and their data when it improves something, while a product has no external users.
 Cross-area: **[swappable-modules.md](development/swappable-modules.md)** — engine-wrapping SDK modules: house contract + adapter subpaths (optional peers) + one shared conformance suite + app-side one-line engine pin.
 Cross-area: **[sdk-extraction.md](development/sdk-extraction.md)** — extract, keep or remove: generic goes to the SDK, app-bound stays, a wrapper for DRY alone is removed.
+Cross-area: **[keys.md](development/keys.md)** — stored identifiers code declares (publisher, source, policy keys): lowercase snake_case, no `/`, one form everywhere, a `CHECK` on the column, renamed at the source.
 Cross-area: **[capability-forms.md](development/capability-forms.md)** — a platform capability ships as an SDK library, a self-hosted service image and a provided service under one client contract, its UI as embedded parts or hosted pages; the service hosts the library, and its hosted pages take an SDK theme by name.
 
 ### repo/ — repo shape & setup · [repo-conventions.md](development/repo/repo-conventions.md)
