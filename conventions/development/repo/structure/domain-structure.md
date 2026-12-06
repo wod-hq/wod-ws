@@ -41,6 +41,7 @@ Evidence and the options weighed → [SDK breakdown](../../../../ideas/identity-
 - must derive `{slug}` per [repo structure](repo-structure.md#slug), and `{Domain}` as its PascalCase brand —
   `file-storage` → `FileStorage`.
 - must name each NuGet package `WoW2.Sdk.Beta.Be.{Domain}.{Layer}`, with `{Layer}` from [Layers](#layers).
+- must name the packages of a split family per [Families](#families).
 - must root every package's namespaces at `WoW.Two.Sdk.Beta.Be.{Domain}`.
 - must keep the namespace of code moved out of core, so consumers change no `using`.
 - must publish one npm package per repo, named `@wow-two-beta/fe-{slug}`.
@@ -115,8 +116,10 @@ Evidence and the options weighed → [SDK breakdown](../../../../ideas/identity-
 - must place any host-owned row access in a Persistence project that implements application ports.
 - must build the service from the repo's own packages by `ProjectReference`, never by a published version.
 - must make `packages/*` packable and `service/`, `tests/` not packable, by path in `Directory.Build.props`.
-- must group the solution in the virtual folders `Packages/`, `Services/` and `Tests/`
-  ([solution organization](../../backend/dotnet/shapes/service/architecture/architecture.md#solution-organization)).
+- must group the solution per
+  [solution organization](../../backend/dotnet/shapes/service/architecture/architecture.md#solution-organization):
+  `Packages/`, `Services/`, `Tools/`, each family and each host in a folder of its own once the repo has two or more
+  of them.
 - must name test suites per [service testing](../../backend/dotnet/shapes/service/architecture/clean/testing.md#layout);
   the capability's conformance suite is `{Domain}.Tests.Conformance`.
 
@@ -197,6 +200,25 @@ packages (2026-12-06, 15 search queries, so biased toward those words).
 
 - must not name a role `Core` (the SDK's core layer), `Common` or `Shared` (they hold anything), `Interfaces` or
   `Contracts` (the older names of `Abstractions`), or `Models` (clashes with the `*Model` construct).
+
+---
+
+## Families
+
+- a family is the packages of one capability, with their own [layers](#layers).
+- must start a domain repo with one family at the domain root, and split its engine by capability, one family at a
+  time (SCFD: `Scfd.Sources` first, then collection, posts…).
+- must name a family's packages `WoW2.Sdk.Beta.Be.{Domain}.{Family}.{Layer}`, namespace root
+  `WoW.Two.Sdk.Beta.Be.{Domain}.{Family}`; the packages not yet split stay `{Domain}.{Layer}`.
+- must use one name form per domain, the initialism or the full word, in packages, namespaces, projects, test projects
+  and solution folders; never mix them — `Sources` beside `Scfd` is the mix, `Scfd.Sources` the family
+  (developer, 2026-12-06).
+- must keep families in one dependency direction: a family references only the families before it.
+- must record that order and each family's layer rules in the repo's `engineering/development/` doc, and enforce them
+  with the repo's MSBuild guard and the family's architecture tier
+  ([architecture tests](../../backend/dotnet/core/mla/constructs/architecture-tests.md)).
+- must name a family's test projects `{Domain}.{Family}.Tests.{Tier}`, such as `Scfd.Sources.Tests.Unit`.
+- may move a family to its own repo by moving its folder; its name already carries the domain.
 
 ---
 

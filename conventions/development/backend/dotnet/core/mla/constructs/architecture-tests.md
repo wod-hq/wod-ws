@@ -20,6 +20,8 @@
 - must name the tier `{Product}.Tests.Architecture` in a service
   ([service testing](../../../shapes/service/architecture/clean/testing.md#layout)) and
   `Architecture.Tests` in an SDK repo.
+- must give each package family its own tier, `{Domain}.{Family}.Tests.Architecture`, in the family's `Tests/` folder;
+  the domain-root packages keep `{Domain}.Tests.Architecture`.
 - must take a shared rule from the SDK kit (`WoW.Two.Sdk.Beta.Be.Testing.Architecture`,
   `WoW.Two.Sdk.Beta.Be.Testing.Data.Architecture`); never copy one.
 - must adopt a kit rule by subclassing its test base and naming the assemblies or

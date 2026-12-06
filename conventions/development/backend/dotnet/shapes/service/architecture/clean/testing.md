@@ -45,7 +45,8 @@
 - must not use the ambiguous bare `{Product}.Tests` name for a product suite.
 - must drop the stock Visual Studio `*.e2e` ignore line once a repo has an E2E tier: on macOS it matches
   `{Product}.Tests.E2E/`, so the tier never stages (`git status --short --ignored tests` shows it).
-- must group test projects in the virtual `Tests/` solution folder from [solution organization](../architecture.md).
+- must group test projects in the virtual `Tests/` solution folder; in a repo with several families or hosts, that
+  folder is the family's or host's sub-folder ([solution organization](../architecture.md#solution-organization)).
 - must keep any physical test directory distinct from its virtual solution-folder name.
 - must document prerequisites and suite coverage in the project's folder lead document.
 - must apply the [repository document rule](../../../../../../repo/structure/repo-structure.md#documents).

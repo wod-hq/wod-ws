@@ -1,6 +1,6 @@
 # Architecture
 
-*Last updated: 2026-11-25*
+*Last updated: 2026-12-06*
 
 > Arrangement selection and solution organization for backend services.
 
@@ -27,6 +27,7 @@
 
 | Folder | Projects |
 |---|---|
+| `Packages/` | packable projects of a domain repo |
 | `Services/` | hosts and their product layers |
 | `Platform/` | SDK-bound extractables |
 | `Libraries/` | product shared libraries outside service code |
@@ -36,6 +37,27 @@
 - must allow `Services` to reference `Platform`, never the reverse.
 - must keep `Platform` independent of product types; BCL, SDK and its declared package dependencies are allowed.
 - must keep an SDK extraction a move and namespace adjustment; use [extraction](../../../../../sdk-extraction.md).
+
+### Nesting
+
+- must nest a folder per family under `Packages/` and a folder per host under `Services/` once a repo has two or more
+  families or hosts ([families](../../../../../repo/structure/domain-structure.md#families)).
+- must name a family folder by its family segment (`Packages/Sources` for `Scfd.Sources.*`) and the domain-root
+  packages' folder by the domain (`Packages/Scfd`).
+- must name a host folder by the host: `Services/Scfd` for `Scfd.Api` and its Clean layers, `Services/RealEstate` for
+  `Scfd.RealEstate.Api`.
+- must put each folder's test projects in its own `Tests/` sub-folder (`Packages/Sources/Tests/`), never mixed with the
+  projects and never in one repo-wide `Tests/`.
+- must place a test project with what it verifies: contract, conformance and architecture tiers with their family's
+  packages, and E2E with the host it boots.
+- must keep the physical `packages/`, `sources/`, `service/`, `tests/` directories; the folders are virtual.
+- must keep the flat `Packages/`, `Services/`, `Tests/` folders from the table in a single-family, single-host repo.
+
+```xml
+<Folder Name="/Packages/Sources/">…</Folder>
+<Folder Name="/Packages/Sources/Tests/">…</Folder>
+<Folder Name="/Services/Scfd/Tests/">…</Folder>
+```
 
 ---
 
