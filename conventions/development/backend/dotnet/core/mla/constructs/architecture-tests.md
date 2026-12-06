@@ -3,7 +3,7 @@
 *Last updated: 2026-12-06*
 
 > Tests that fail the build when code breaks a structural convention — a layer reference or a construct's name.
-> Purpose — a rule nothing checks drifts: SCFD carried 17 `*Row` entities past [entity](data/entity.md) unnoticed.
+> Purpose — a rule nothing checks drifts: SCFD carried eight misnamed entities, seven of them `*Row`, past [entity](data/entity.md) unnoticed.
 > Use case — adding a repo, a layer, or a construct convention that fixes a name or a dependency.
 
 ## Required

@@ -1,6 +1,6 @@
 # Constructs
 
-*Last updated: 2026-12-03*
+*Last updated: 2026-12-06*
 
 > The canonical suffix→role vocabulary for backend types — one name per role,
 > the suffix declaring the responsibility.
@@ -94,6 +94,9 @@ Split by what the type is for — [data](data/data.md) holds, [behavior](behavio
 - `Model`
   - role: the application's own shape of a thing, inside the carrier
   - authority: [model](data/model.md)
+- `ReadProjection`
+  - role: one result of a raw read query, mapped before it leaves the repository
+  - authority: [read projection](data/read-projection.md)
 - `Adapter`
   - role: a third-party type fitted to an interface we declared
   - authority: [adapter](behavior/adapter.md)

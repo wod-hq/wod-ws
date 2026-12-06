@@ -1,6 +1,6 @@
 # Models
 
-*Last updated: 2026-12-05*
+*Last updated: 2026-12-06*
 
 > The application's own data shape, including internal operation inputs, outputs and message wrappers.
 > Purpose — a wire shape reaching inward makes a response change ripple into services; the model stops it.
@@ -48,6 +48,8 @@
   neither carries — a join, a computed field, a narrowed view (developer, 2026-12-05).
   - a consumer that only declares or reads takes the spec; a consumer that stores takes the entity and its
     repository.
+- a repository's raw read shape is a [read projection](read-projection.md), mapped to a model before it leaves the
+  repository.
 - must reach for `Dto` instead when the type is the shape a client reads.
 
 ```csharp
