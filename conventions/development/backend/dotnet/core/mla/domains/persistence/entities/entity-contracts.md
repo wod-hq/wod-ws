@@ -1,6 +1,6 @@
 # Entity contracts
 
-*Last updated: 2026-12-03*
+*Last updated: 2026-12-06*
 
 > The interfaces a persisted type implements — identity, audit, soft-delete, tenancy and concurrency.
 > Purpose — contracts live in a zero-ORM package, so the Domain assembly never references EF Core.
@@ -55,6 +55,15 @@ Single-purpose interfaces, never base classes — an entity composes exactly the
 | deletion time | `IDeletedTimeAuditable` | `DeletedAt?` |
 | deletion actor | `IDeletedActorAuditable<TActorId>` · `IDeletedActorAuditable` | `DeletedBy?` |
 | tenant scope | `IHasTenant<TTenantId>` | `TenantId` |
+
+Use case → traits:
+
+| Use case | Traits |
+|---|---|
+| append-only — log, event, raw capture | `ICreatedTimeAuditable` |
+| editable record | `ICreatedTimeAuditable` · `IUpdatedTimeAuditable` |
+| a person creates or edits it | the above · `ICreatedActorAuditable` · `IUpdatedActorAuditable` |
+| soft-deletable | the above · `IDeletedTimeAuditable`; `IDeletedActorAuditable` when a person deletes |
 
 - must name a trait `I{Verb}{Dimension}Auditable` — `Time` or `Actor`; the property keeps the column idiom
   (`CreatedAt`, `CreatedBy`) (developer, 2026-12-03).
