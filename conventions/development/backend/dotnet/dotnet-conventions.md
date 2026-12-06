@@ -57,6 +57,7 @@ The lead documents below own their leaf inventories. Descriptions here locate ru
 | Statements | [statements](core/lla/constructs/statements.md) | Statement and expression verdicts |
 | Notation | [notation](core/lla/notation/notation.md) | Naming, documentation and style |
 | Role vocabulary | [constructs](core/mla/constructs/constructs.md) | Suffix authorities, static gates, folds and coining |
+| Architecture tests | [architecture tests](core/mla/constructs/architecture-tests.md) | Required tier, kit rules, dependency and naming tests |
 | Data roles | [data](core/mla/constructs/data/data.md) | Entity, model, result, settings, options, spec and capabilities |
 | Behavior roles | [behavior](core/mla/constructs/behavior/behavior.md) | Services, boundaries, transforms, tracking and generation |
 | Patterns | [patterns](core/mla/constructs/patterns/patterns.md) | Applicability and house verdicts |

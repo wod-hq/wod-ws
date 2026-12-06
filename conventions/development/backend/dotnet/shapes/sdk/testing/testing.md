@@ -1,6 +1,6 @@
 # Testing
 
-*Last updated: 2026-09-13*
+*Last updated: 2026-12-06*
 
 > Behavior, registration and package-consumption checks for the SDK.
 
@@ -8,6 +8,7 @@
 
 - must run the affected capability's tests for each sweep change.
 - must run the SDK's full required test set before publishing a family release.
+- must run the [architecture tests](../../../core/mla/constructs/architecture-tests.md) in the required test set.
 - must use real provider tests where correctness depends on provider behavior.
 - must report unavailable container-backed checks as unverified, not passing.
 - must keep tests for public registration seams, including configured and default paths.

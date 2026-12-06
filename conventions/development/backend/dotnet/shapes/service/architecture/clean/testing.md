@@ -1,6 +1,6 @@
 # Testing
 
-*Last updated: 2026-10-29*
+*Last updated: 2026-12-06*
 
 > Service test tiers, method names and shared harness ownership.
 
@@ -39,7 +39,8 @@
 ## Layout
 
 - must name product test projects `{Product}.Tests.{Type}`.
-- must use `Unit`, `Integration` or `E2E` for those tiers.
+- must use `Unit`, `Integration`, `E2E` or `Architecture` for those tiers.
+  See [architecture tests](../../../../core/mla/constructs/architecture-tests.md).
 - may use a single subject noun for a specialized suite, such as `Migrations`.
 - must not use the ambiguous bare `{Product}.Tests` name for a product suite.
 - must drop the stock Visual Studio `*.e2e` ignore line once a repo has an E2E tier: on macOS it matches

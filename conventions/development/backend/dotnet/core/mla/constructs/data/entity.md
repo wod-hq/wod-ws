@@ -1,6 +1,6 @@
 # Entities
 
-*Last updated: 2026-09-12*
+*Last updated: 2026-12-06*
 
 > The type that owns a row and its identity.
 > Purpose — the domain model stays ORM-free, so one model serves EF interceptors and hand-written SQL alike.
@@ -58,3 +58,4 @@ public sealed record ChannelEntity(Guid Id, string Slug);
 
 ### Type name
 - must suffix with `Entity`, singular — `ChannelEntity`, `ListingEntity`.
+- the [entity naming tests](../architecture-tests.md#naming-tests) enforce it.
