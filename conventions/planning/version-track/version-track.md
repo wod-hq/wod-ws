@@ -166,6 +166,17 @@ The task-form rules govern task lines. This governs everything else on the page,
 
 ---
 
+## Confirmed reviews
+
+- must record explicit developer confirmation against the reviewed item in the active version doc. Name its
+  scope and date. An implementation checkmark records completion.
+- must flag a change to confirmed scope for review again in the same version. Keep the prior confirmation and
+  state what changed until the revised item is confirmed.
+- when the developer reviews in batches, present three to five related items and keep each commit within the
+  approved batch.
+
+---
+
 ## Verification [REQUIRED]
 
 The agent runs a version's checks itself, with the tools a person would use: the test suites, a deploy, the built-in

@@ -1,6 +1,6 @@
 # Naming
 
-*Last updated: 2026-12-03*
+*Last updated: 2026-12-07*
 
 > Cross-cutting naming for backend types, members, and extension methods — the symbol name,
 > never its file, namespace, or project.
@@ -14,6 +14,15 @@
 - **project / package names keep the brand** — `ForeverPin.Api`, `WoW.Two.Sdk.Beta.Be`
   - the carve-out is the name identifying the *assembly*, never the code inside it
 - every symbol under `ForeverPin.*` is already forever-pin's; the prefix tells a reader nothing the namespace doesn't
+
+---
+
+## Property names and owners
+
+- must omit the enclosing domain subject from the names of its own properties. Use `Name` on
+  `PostPublisherEntity`. Its XML summary supplies the publisher as the owner.
+- must qualify a related value when that identifies a different subject. Use `PostPublisherId` on `PostSourceEntity`.
+- property summary wording → [documentation](../documentation/documentation.md#name-the-referent-required).
 
 ---
 

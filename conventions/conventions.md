@@ -81,7 +81,7 @@ Rules:
 - **Plain-noun headers** — section headers are flat nouns (`Scope`, `Invariant`, `Naming`, `Lifecycle`), never narrative phrases (`The wall`).
 - **Tables vs bullets** — tables only for narrow 3+-item × 2+-col data; a row past the line budget turns the table
   into bullets (→ *A table degrades to bullets*).
-- **Citation** — concrete symbols (`IKeyedEntity<TId>`, `AddDatabaseBespokeMigrations`) + file paths, **never namespaces** (they go stale — grep the
+- **Citation** — concrete symbols (`IEntityWithId<TId>`, `AddDatabaseBespokeMigrations`) + file paths, **never namespaces** (they go stale — grep the
   symbol). Verify a symbol exists in source before citing; examples come from real code.
 - **Grep the SDK before a product-side rule** — a rule drawn from one product's code may restate what the SDK already
   owns (`/health` in `ApiDefaultsOptions`, SPA serving in `SpaHosting`). Component names follow the fe sdk
@@ -177,6 +177,9 @@ Cross-area: **[capability-forms.md](development/capability-forms.md)** — a pla
 ### backend/ — .NET conventions · [the dotnet index](development/backend/dotnet/dotnet-conventions.md)
 
 Backend rules live under `backend/dotnet/`: `core/` by scope, `shapes/` by deliverable.
+
+The [backend SDK package registry](../workbench/wow-two-sdk-beta/wow-two-sdk-beta.be/engineering/architecture/package-registry.md#published-package-family)
+lists the published NuGet IDs and their capabilities, including [Foundation validation](../workbench/wow-two-sdk-beta/wow-two-sdk-beta.be/engineering/architecture/package-registry.md#foundation-validation).
 
 | Folder | Owns |
 |---|---|

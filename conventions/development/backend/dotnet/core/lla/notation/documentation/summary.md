@@ -1,6 +1,6 @@
 # Summary
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-12-07*
 
 > The `<summary>` block — the mandated first word per type-kind, plus tone. The canonical summary reference.
 
@@ -19,6 +19,10 @@ The first word of every `<summary>` is fixed by what the thing is.
 ## Summary — tightest accurate sentence
 
 - must be one sentence, opening with the mandated starter word.
+- must identify the subject and its role in the code. Keep the domain definition and relationships in the
+  repository's domain documentation.
+- must apply the component's explicit overrides to this baseline
+  ([documentation](documentation.md) § *Inherited fields and explicit overrides*).
 - **capability interface** (entity trait with members) — `Defines a/an {noun} {that|with} {capability}`, never
   `Defines the contract for {types} that {verb}…`
   - ✅ `Defines an entity with creation and update timestamps.`
@@ -81,13 +85,15 @@ Companion rule: **a summary states the referent (what the thing *is*), never an 
 - applies to every C# model kind, value objects included.
   - must not carry the frontend's bare noun phrase across — `The network name.` is the TypeScript style.
   - C# has properties, and the accessor is what the starter names.
+- must keep the property's role in `<summary>`. Put representations and acceptance rules at their
+  [owning contract](remarks.md#representation-and-format).
 - a method producing a formatted payload takes `<inheritdoc />` + `<remarks>`, never a re-described `<summary>`.
   - a summary spelling the format out (`Builds the <c>WIFI:T:…;S:…;;</c> payload`) restates the code and goes stale.
   - `<remarks>` carries only what the code doesn't show — escaping rules, an omitted segment, a spec quirk.
-- must name the referent only when the value is not the type's own
+- must name whose value the property holds in the summary when it has a domain owner
   ([documentation](documentation.md) § *Name the referent*).
-  - ✅ `Gets the order of the rule that matched the scan`
-  - `ChannelEntity.Slug` takes a bare `Gets or sets the kebab-case slug`
+  - ✅ `Gets or sets the publisher's name.`
+  - ✅ `Gets the order of the rule that matched the scan.`
 - PKs / FKs take a `<summary>` like every other member — state what the key identifies.
 - must state what the value is, never who sets it, when, or how.
   - no "stamped by the interceptor", no "populated by the DB".
@@ -95,7 +101,8 @@ Companion rule: **a summary states the referent (what the thing *is*), never an 
   - ✅ `Gets or sets the timestamp when the entity was created.`
   - ❌ `Gets or sets the UTC timestamp when the entity was created. Stamped by the audit interceptor on insert.`
 - must not restate a type-implied fact.
-  - `DateTimeOffset` is already a timestamp — never "UTC timestamp".
+  - `DateTimeOffset` already carries a time and an offset. Describe the event it timestamps and document a promised
+    time basis only when it affects interpretation.
   - `IHasXmin` already implies Postgres — never "Postgres xmin" on the member.
 
 ---

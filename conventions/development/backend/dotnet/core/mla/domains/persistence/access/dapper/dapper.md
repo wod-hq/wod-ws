@@ -52,7 +52,7 @@ var parameter = SqlNamingMapper.ParRef("Limit", naming.ParameterCase);
 ## Generic CRUD
 
 - must use `IReadRepository<TEntity, TId>` or `IRepository<TEntity, TId>` for supported single-table operations.
-- must satisfy the generic repository's `IKeyedEntity<TId>` and `IHasTableName` constraints.
+- must satisfy the generic repository's `IEntityWithId<TId>` and `IHasTableName` constraints.
 - must use bespoke SQL when the operation exceeds the generic repository's contract.
 - must exclude generated or immutable properties from insert/update lists through `ExcludedOnInsert` and `ExcludedOnUpdate`.
 - must include the id among update exclusions when overriding that set.

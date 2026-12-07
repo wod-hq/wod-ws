@@ -20,7 +20,7 @@ so documenting it restates the name — the Redundant comment anti-pattern
 ```csharp
 // ✅ the role it plays, not the constraint
 /// <typeparam name="TId">The key an entity is addressed by.</typeparam>
-public interface IKeyedEntity<out TId> : IEntity;
+public interface IEntityWithId<out TId> : IEntity, IHasId<TId> where TId : notnull, IEquatable<TId>;
 
 // ❌ restates the name, then the where clause
 /// <typeparam name="TKey">The type of the key.</typeparam>

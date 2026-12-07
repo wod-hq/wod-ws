@@ -14,16 +14,17 @@ type declares **which shape of key it has**, so a missing key reads as a choice 
 
 | Contract | For | Key |
 |---|---|---|
-| `IKeyedEntity<TId>` | the ordinary row | one column, exposed as `Id` |
-| `ICompositeKeyEntity` | a join or link row | two or more columns, no single `Id` |
-| `IKeylessEntity` | a view- or query-backed read shape | none |
+| `IEntityWithId<TId>` | the ordinary row | one column, exposed as `Id` |
+| `IEntityWithCompositeKey` | a join or link row | two or more columns, no single `Id` |
+| `IEntityWithoutKey` | a view- or query-backed read shape | none |
 
-- must implement `IKeyedEntity<TId>` for a row with one key column — `where TId : notnull, IEquatable<TId>`.
+- must implement `IEntityWithId<TId>` for a row with one key column. It inherits `Id` from `IHasId<TId>`.
+- must constrain its ID type with `where TId : notnull, IEquatable<TId>`.
 - must use `Guid` as the standard `TId`.
 - must declare exactly one of the three on a concrete type — bare `IEntity` cannot say whether the key was
   chosen or forgotten, so it is the one shape a reviewer cannot check.
 - must not implement `IEntity` directly; the three derive from it, and generic code constrains on it.
-- must not wrap a composite key in a value-object `TId` to reach `IKeyedEntity<TId>` — the provider keys on
+- must not wrap a composite key in a value-object `TId` to reach `IEntityWithId<TId>` — the provider keys on
   the real columns, so the wrapper maps to nothing.
 - all four live in the SDK's `Data.Abstractions`, provider-free by construction.
 

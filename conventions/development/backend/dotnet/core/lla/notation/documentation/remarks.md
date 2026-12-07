@@ -1,6 +1,6 @@
 # Remarks
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-12-07*
 
 > The `<remarks>` block — the detail a one-sentence `<summary>` cannot carry.
 > Optional by default; required only for the explicit consumer-contract cases below.
@@ -63,6 +63,18 @@ Everything else is cut:
 
 `<remarks>` is exempt from the falsifiability test ([summary](summary.md) § *The falsifiability test*)
 — a directive may describe the present.
+
+### Representation and format
+
+- must document accepted syntax, regexes and normalization at the operation or validator that enforces them.
+- must document wire and storage representations with their serializer or persistence contract.
+- must keep a shared format in one owning contract. A spec, entity and read model can all describe the same key
+  through their property summaries.
+- must leave format checks and lexical spelling at that owner. Member remarks describe facts the caller
+  needs to interpret this particular value.
+- may add property remarks when the property carries its own interpretation that callers need. A number may
+  count milliseconds since the Unix epoch. A text property may hold a BCP 47 language tag. A date-time
+  value's wire spelling belongs with serialization.
 
 ---
 

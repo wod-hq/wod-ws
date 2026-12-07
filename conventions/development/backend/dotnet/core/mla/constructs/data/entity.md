@@ -1,6 +1,6 @@
 # Entities
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-07*
 
 > The type that owns a row and its identity.
 > Purpose — the domain model stays ORM-free, so one model serves EF interceptors and hand-written SQL alike.
@@ -22,14 +22,12 @@
 
 #### [Summary](../../../lla/notation/documentation/summary.md)
 - type summary baseline → [data](data.md) § *Shared rules*.
-- must name what the row stands for in the domain.
-- must not name the table — the mapping is the persistence layer's, not the model's.
+- must state the domain concept and its entity role. Use `Represents a {domain concept} entity.`
+- must put the concept's definition and relationships in the repository's domain documentation. The persistence
+  mapping owns the table name.
 
 ```csharp
-// ✅ names the thing, not the storage
-/// <summary>Represents an external listing channel.</summary>
-// ❌ names the table, which the model does not own
-/// <summary>Represents a row of the channels table.</summary>
+/// <summary>Represents a post publisher entity.</summary>
 ```
 
 ### Construct
@@ -43,7 +41,7 @@
 
 ```csharp
 // ✅
-public sealed record ChannelEntity : IKeyedEntity<Guid>
+public sealed record ChannelEntity : IEntityWithId<Guid>
 // ❌ a positional record fixes the member order into every call site
 public sealed record ChannelEntity(Guid Id, string Slug);
 ```

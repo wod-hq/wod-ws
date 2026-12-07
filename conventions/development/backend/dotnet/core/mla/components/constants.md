@@ -1,6 +1,6 @@
 # Constants
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-12-07*
 
 > A static class holding values the codebase names once.
 > Purpose — one home for a value's authority, so a literal never has to be explained twice.
@@ -39,6 +39,10 @@ What it is, how it is declared and what it is called → [constants](../construc
 - must start with **Holds**.
 - must name the authority that fixes the value — a spec, a wire format, a third-party contract.
 - must state the shape of a format string, never its slots.
+- must name what a bound measures. Use `Holds the longest allowed {subject} length.` for a maximum length
+  and `Holds the shortest allowed {subject} length.` for a minimum length.
+- must include the units for bounds expressed in time, size or other quantities where the unit affects use.
+- must describe a pattern constant as `Holds the pattern for {value}.` Qualify the value when the format matters.
 
 #### [Remarks](../../lla/notation/documentation/remarks.md)
 - must carry `<remarks>` only to name the spec the value answers to — `Follows RFC 6068.`
@@ -48,12 +52,20 @@ What it is, how it is declared and what it is called → [constants](../construc
 /// <summary>Holds the token an open network carries in a WIFI payload.</summary>
 public const string OpenNetwork = "nopass";
 
+/// <summary>Holds the longest allowed key length.</summary>
+public const int MaxKeyLength = 64;
+
+/// <summary>Holds the pattern for a lowercase snake_case key.</summary>
+public const string SnakeCasePattern = "^[a-z0-9]+(_[a-z0-9]+)*$";
+
 // ❌ restates what the line already shows
 /// <summary>Holds the value "nopass".</summary>
 ```
 
 ### Members
 - must use the [constant declaration](../constructs/data/constants.md#construct).
+- must suffix a string containing a regular expression with `Pattern`. Use `Regex` for a compiled
+  `Regex` object or a method returning one when the name needs to distinguish it from the pattern string.
 - must assign a fixed value, or build a fixed shared object once; no mutable per-call state.
 - must not put a behavior method in a constants holder.
 - must order from the primitive value to the composed one, or in the order the flow consumes them.

@@ -1,6 +1,6 @@
 # Documentation
 
-*Last updated: 2026-11-26*
+*Last updated: 2026-12-07*
 
 > XML-doc index — the cross-cutting format and the per-block table; each block's rules live in `documentation/`.
 
@@ -56,8 +56,11 @@ int IIndexedPagination.PageIndex => PageToken;
 
 Most bad doc comments are true sentences filed in the wrong place. Route by **audience**, and the tag follows.
 
-- what the member guarantees to a caller → consumer → `<summary>`
+- what the type represents or the member holds → consumer → `<summary>`
+- what a domain concept means and how it relates to other concepts → repository domain documentation
 - what a caller must do to use it correctly → consumer → `<remarks>`, imperative
+- what input an operation accepts and how it handles it → accepting operation → its contract, with rules
+  owned by the validator or persistence constraint that enforces them
 - why the code is written this way; a format's or a literal's provenance → maintainer → `//` beside the code
 - a policy binding many types (naming, layering) → team → a convention doc in `conventions/`, never a member's doc
 
@@ -88,18 +91,14 @@ Examples:
 
 ## Name the referent [REQUIRED]
 
-A member name says *what* a value is, never *whose* it is: `Name` on a `CodeCreateCommand` could be the code's,
-its author's, or its owner's. The referent is named exactly when it is **not** the enclosing type's own subject, so a
-domain noun is a signal and its absence says *this belongs to the type you are reading*.
+A property names the value. Its summary names the domain subject the value belongs to.
 
-- must name the referent when the value is not the enclosing type's own — a related entity, author, owner or target:
-  `Gets the order of the rule that matched the scan.`
-- must **omit** it when the value is the type's own — `ChannelEntity.Slug` takes `Gets or sets the kebab-case slug.`
-- must not add *of the channel* there — it restates the declaration and drains the signal where the noun matters.
-- must read the **subject**, not the type name — a `CodeDto` *is* the code, so `Name` omits;
-  a `CodeCreateCommand` is a command *about* a code, so `Name` names the code.
-- must apply in a `<summary>`, a `<param>`, and a `<returns>` alike.
-- must not stretch it into who sets the value, when, or how — that is § *Where a fact belongs*.
+- must use a concise possessive when it reads naturally. `PostPublisherEntity.Name` takes
+  `Gets or sets the publisher's name.`
+- must identify a related subject at the point of reference. `PostSourceEntity.PostPublisherId` takes
+  `Gets or sets the identifier of the source's publisher.`
+- must identify the relevant subject in `<param>` and `<returns>` when the value could belong to several subjects.
+- property name rules → [naming](../naming/naming.md#property-names-and-owners).
 
 The failure it names is an **unanchored value**: a doc that describes a value and leaves its owner to inference.
 
@@ -113,6 +112,20 @@ not "this feels off". Names marked *(Clean Code)* are Robert C. Martin's, ch. 4.
 ### Nonlocal information *(Clean Code)*
 
 A local comment asserting a system-wide fact — the claim rots the moment a second caller appears.
+
+- A model or spec summary states what the data represents. Put accepted formats, validation bounds, normalization
+  and duplicate handling in the accepting operation's contract when callers need that information.
+- Keep validation constants and references to them with the rules that use them. Each accepting operation can apply
+  different rules to the same input type.
+
+```csharp
+/// <summary>Represents the declaration specification of a post publisher.</summary>
+public sealed record PostPublisherSpec
+{
+    /// <summary>Gets the publisher's key.</summary>
+    public required string Key { get; init; }
+}
+```
 
 ```csharp
 // ❌ the member cannot know how many places read it
@@ -190,18 +203,17 @@ Documenting internals the contract does not guarantee — changing what the meth
 Restates the member name, so it costs a line and pays nothing.
 
 ```csharp
-// ❌ the predicate is empty — the name already said "slug"
+// ❌ leaves the value's owner implicit
 /// <summary>Gets or sets the slug.</summary>
 public required string Slug { get; set; }
 
-// ✅ the starter stays; the predicate carries the entity and the shape
-/// <summary>Gets or sets the kebab-case slug.</summary>
+// ✅ identifies the domain subject
+/// <summary>Gets or sets the channel's slug.</summary>
 ```
 
 The defect is the empty predicate, never the starter — a property summary keeps its `Gets` / `Gets or sets`
 ([summary](summary.md) § *Properties on entities + DTOs*).
-Say what the name cannot — units, range, what null means; name a related owner under § *Name the referent*.
-Not who sets it, when, or how.
+Include the owner and any meaning that the name and type leave unclear, such as what a null value represents.
 
 ### Mandated comment *(Clean Code)*
 
