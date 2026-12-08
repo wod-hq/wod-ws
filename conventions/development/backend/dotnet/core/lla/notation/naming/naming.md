@@ -1,6 +1,6 @@
 # Naming
 
-*Last updated: 2026-12-07*
+*Last updated: 2026-12-08*
 
 > Cross-cutting naming for backend types, members, and extension methods — the symbol name,
 > never its file, namespace, or project.
@@ -28,10 +28,20 @@
 
 ## Classification names
 
-- must use `Type` for a generic classification member, `{Subject}Type` for its enum, and
-  `{Subject}TypeConstants` for a class of constant type identifiers. `RequestFailure.Type` uses
-  `RequestFailureType` values such as `Timeout`.
-- must retain a specific dimension name when it describes the value directly, such as `Status`, `Stage` or `Outcome`.
+- must end every enum name in `Type`, `Status`, `Level` or `Method`. The suffix marks the file as an enum and gives
+  every repo one shape (developer, 2026-12-08).
+  - `Status` when the value is where a thing stands in its lifecycle: `PostStatus`.
+  - `Level` when the values rank on one scale: `LanguageLevel`, never `LanguageType`.
+  - `Method` when the values are ways to perform one operation: `HttpRequestMethod`, `PostSourceReadMethod`.
+  - `Type` for every other enum.
+- must merge `Kind` into `Type` and `State` into `Status`: `AccessChangeKind` becomes `AccessChangeType`, `PostState`
+  becomes `PostStatus`.
+- must keep any other dimension word and add `Type` after it: `LinkRole` becomes `LinkRoleType`, `ListingCurrency`
+  `ListingCurrencyType`.
+- must name the member after its enum without the subject: `PostSourceReadMethod` gives `ReadMethod`, `LinkRoleType`
+  `RoleType`, `PostSourceType` `Type`, `PostStatus` `Status`. `RequestFailure.Type` uses `RequestFailureType` values
+  such as `Timeout`.
+- must use `{Subject}TypeConstants` for a class of constant type identifiers.
 - must preserve identifiers required by frameworks and external contracts. A local enum follows the local convention
   even when it represents values from an external system.
 

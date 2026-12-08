@@ -1,6 +1,6 @@
 # Constructs
 
-*Last updated: 2026-10-01*
+*Last updated: 2026-12-08*
 
 > What each role a frontend declares **is** — the role, the suffix it takes, the shape of its contract.
 > Purpose — the definition register; which one to reach for and with what values is
@@ -69,7 +69,7 @@ A name is built from three independent slots. Each answers a different question,
 - must read the suffix as the thing the component **is**, never as the thing it decorates — it trails, never leads.
 - must suffix every component, however well known the bare word is — `Select` alone does not say whether it is
   a control, an overlay or a page, and the reader pays that ambiguity on every file they open.
-- an enum needs no kind suffix; its own name carries the role (`*Type` · `*Status` · `*Level`)
+- an enum needs no kind suffix; its own name carries the role (`*Type` · `*Status` · `*Level` · `*Method`)
   ([enums](../../lla/components/enums.md)).
 - a [primitive](visual/primitive.md) needs none either — each is a single behaviour, not one role with many
   components, so the behaviour's own word is the whole name (`Slot` · `Portal` · `Presence`).
