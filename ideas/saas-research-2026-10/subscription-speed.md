@@ -12,7 +12,7 @@ Implementation follow-up, 2026-10-06: the separately authorized [three-product s
 
 **External client acceptance is the fastest estimated new build among the ten SaaS finalists.** Migration delivery remains the earlier overall B2B validation recommendation. These answer different questions: shortest bounded implementation versus broader commercial screening.
 
-The [canonical venture product order](../../system/planning/pln-tasks.md#venture-product-order) owns what to work on. The user selected the existing ventures; this analysis does not insert another project into that queue.
+The [canonical venture product order](../../system/planning/planning-board.md#venture-product-order) owns what to work on. The user selected the existing ventures; this analysis does not insert another project into that queue.
 
 ## Existing ventures
 

@@ -39,7 +39,7 @@ docs/ (strategy, playbooks) · system/sessions/ · ideas/ · scripts/ · workben
 - Passive language -- describe where things are; never instruct to pre-read
 - **Git:** per-repository flags in the workspace store `.claude/git-flags.json` -> [shared git flags](/Users/max/.claude/conventions/git.md#repository-commit-permission); local adapter [repository git flags](.claude/commit-permission.md); protocol `conventions/development/repo/version-control/git.md`
 - **No `README.md` below a repo root** -- folder lead docs are `{folder}.md` (`Data/Migrations/migrations.md`) -> `conventions/development/repo/structure/repo-structure.md` § *Documents*; exception: a declared NuGet `PackageReadmeFile` and an npm `README.md` beside `package.json`
-- Live state and roadmap: `workbench/wow-two/wow-two.refinement`; platform app order: `docs/platform-apps.md` (Wheelhouse, Identity, Files, then top down); venture product order: `system/planning/pln-tasks.md` § *Venture product order*
+- Live state and roadmap: `workbench/wow-two/wow-two.refinement`; platform app order: `docs/platform-apps.md` (Wheelhouse, Identity, Files, then top down); venture product order: `system/planning/planning-board.md` § *Venture product order*
 
 ## Agentic workflow (parallel chats)
 

@@ -12,7 +12,7 @@ Final split: 12 Validate, 42 Reserve, 46 Defer. Validate means paid discovery is
 
 ## Current venture decision
 
-The user chose the existing venture execution sequence on `2026-10-05`. The [central venture product order](../../planning/pln-tasks.md#venture-product-order) is authoritative: it identifies ForeverPin as current and owns the following products and task IDs. The workspace README links to it. The research ranking does not replace the selected queue.
+The user chose the existing venture execution sequence on `2026-10-05`. The [central venture product order](../../planning/planning-board.md#venture-product-order) is authoritative: it identifies ForeverPin as current and owns the following products and task IDs. The workspace README links to it. The research ranking does not replace the selected queue.
 
 The follow-up [subscription-speed assessment](../../../ideas/saas-research-2026-10/subscription-speed.md) compares all ten finalists with ForeverPin, Pose Coach, Transcript Forge and Hijinx, explicitly including consumer and entertainment products. Current source inspection favors ForeverPin for the shortest technical subscription path; external client acceptance is the shortest estimated new finalist build. Demand and renewal remain unverified.
 

@@ -1,11 +1,11 @@
 # Self-serve products after Hijinx and Pose Coach
 
-*Last updated: 2026-10-09*
+*Last updated: 2026-11-29*
 
 > Historical first-pass assessment. The user subsequently selected Kids Curiosity. The
 > [rebuilt 100-candidate analysis](../self-serve-research-2026-10/self-serve-research-2026-10.md)
 > supersedes the preparation ranking below and records the five research priorities. The current
-> execution order lives in the [central roadmap](../../system/planning/pln-tasks.md#venture-product-order).
+> execution order lives in the [central roadmap](../../system/planning/planning-board.md#venture-product-order).
 
 ## Decision
 

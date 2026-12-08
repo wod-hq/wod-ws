@@ -1,6 +1,6 @@
 # Backend conventions audit
 
-*Last updated: 2026-09-13*
+*Last updated: 2026-11-29*
 
 > Full-tree review of the backend conventions, with additions to the existing sweep.
 > Convention decisions precede SDK changes; SDK verification precedes the new release.
@@ -86,7 +86,7 @@ Other recovered work remains part of the sweep:
 - `car-t-013` is mentioned in the handoff as largely delivered; its current open row was not found in
   the parent task file. Preserve the reference without inventing an open task or a completion.
 
-The parent task source is `10x-ws/system/planning/pln-tasks.md`; it was read, not edited.
+The parent task source is `10x-ws/system/planning/planning-board.md`; it was read, not edited.
 The handoff's research paths for logging, exceptions and nullability are absent from the current `ideas/`
 inventory. Logging research was recovered from `0236daf:ideas/logging-analysis.md`; relevant claims were
 rechecked against current SDK source. The old research is not a live file or proof of current implementation.

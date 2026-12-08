@@ -1,6 +1,6 @@
 # SCFD entity model — entity types over the collector
 
-*Started: 2026-11-18. Settles point by point with the developer in `ev-ai`. Task: wow2 `pln-tasks.md` `app-t-010`,
+*Started: 2026-11-18. Settles point by point with the developer in `ev-ai`. Task: wow2 `planning-board.md` `app-t-010`,
 deadline 2026-11-30. Builds on [scfd-ai-layers](scfd-ai-layers.md) (two AI layers) and the subscription selector design
 (`system/sessions/events-integration/subscription-modes/subscription-modes.md`).*
 

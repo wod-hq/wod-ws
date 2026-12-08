@@ -1,9 +1,9 @@
 # Session: wow-two Planning — `pln-w2`
 
-*Last updated: 2026-08-13*
+*Last updated: 2026-11-29*
 
 > Handle: `pln-w2` · Chat: `pln - w2 {YYYY-MM-DD}` · ~10 min
-> **Task source:** [`system/planning/pln-tasks.md`](../../planning/pln-tasks.md)
+> **Task source:** [`system/planning/planning-board.md`](../../planning/planning-board.md)
 > **Output:** none of its own — schedule rows land in the `10x-ws` day log as `ven` / `eng`
 > Run inside one chat with the other vectors → `pln-vectors` in `10x-ws`.
 
@@ -15,10 +15,10 @@ Shortest of the three sessions. `w2` has no external clock and no ceremonies —
 
 | Level | Lives in | Holds | Grain |
 |---|---|---|---|
-| Active | `system/planning/pln-tasks.md` | what's being worked now, with IDs | **abstract** — a capability, not a step |
+| Active | `system/planning/planning-board.md` | what's being worked now, with IDs | **abstract** — a capability, not a step |
 | Detail | each repo's `engineering/planning/` | how that capability gets built | concrete file / API changes |
 
-- `pln-tasks.md` states outcomes: *finish codes functionality for forever-pin*. Never sub-steps.
+- `planning-board.md` states outcomes: *finish codes functionality for forever-pin*. Never sub-steps.
 - The repo's own planning breaks it down. This file never mirrors that breakdown.
 - Pulling mints a Task ID. No ID → not schedulable, not in a day log.
 
@@ -34,7 +34,7 @@ Git is the journal. Version docs (`engineering/planning/version-track/v{X.Y}/`) 
 
 ## Process
 
-1. Read `pln-tasks.md` → anything `wip` continues first
+1. Read `planning-board.md` → anything `wip` continues first
 2. Nothing `wip`, or a block is free → pull the next capability, mint its ID
 3. Score per `pln-vectors`; most `w2` items carry no deadline
 4. Tie-break by **track order**, below — this vector's delta from the shared engine
@@ -67,7 +67,7 @@ Day-log category: `ven` for ventures, `eng` for everything else.
 
 ## Commands
 
-- `/w2 next` — top `Backlog` item in `pln-tasks.md`
+- `/w2 next` — top `Backlog` item in `planning-board.md`
 - `/w2 active` — rows that are `wip`
 - `/w2 stale` — rows untouched longest
 
@@ -77,7 +77,7 @@ Day-log category: `ven` for ventures, `eng` for everything else.
 
 - **The backlog is ordered, not version-tagged.** Never pin an item to a future version.
 - **An item needs an ID before it can be scheduled.** No ID → it's still backlog.
-- **Never mirror a repo's breakdown here.** A sub-step in `pln-tasks.md` is a grain violation.
+- **Never mirror a repo's breakdown here.** A sub-step in `planning-board.md` is a grain violation.
 - **2–3 related repos per session.** Updating a lib → check consumers.
 - **Agents never commit or push** — stage and draft the message only (`.claude/hooks/guard-git.py`).
 - **Parallel chats share one working tree.** Unexpected changes are another lane's work — stop and ask, never revert.

@@ -3,7 +3,7 @@
 > Current continuation: [conventions sweep and remaining decisions](system/sessions/backend-beta-build/conventions-audit.md).
 > Resolve the conventions before resuming SDK implementation. The historical status below is not the current baseline.
 
-*Last updated: 2026-08-25*
+*Last updated: 2026-11-29*
 
 > Historical handoff, retained for the settled decisions and the reasoning behind disputed names.
 > Active work and counts belong to the linked audit and the SDK's `be-convention-sweep.md`.
@@ -98,7 +98,7 @@ challenge round — do not apply the first verdict without re-reading the disput
 
 ## Raised as tasks
 
-In `10x-ws/system/planning/pln-tasks.md`, Career section:
+In `10x-ws/system/planning/planning-board.md`, Career section:
 
 - `car-t-014` — a startup failure log channel, for a failure before the pipeline exists (DI resolution,
   options binding, third-party probes). Rides with `car-t-008` and `car-t-013`.

@@ -1,6 +1,6 @@
 # Next product for the MRR roadmap
 
-*Last updated: 2026-10-09*
+*Last updated: 2026-11-29*
 
 > Superseded for this chat by the [self-serve product assessment](self-serve-products-2026-10-09.md).
 > The user clarified that product-defined experiences, low integration burden and independent adoption
@@ -28,7 +28,7 @@ was performed by this assessment.
 
 ## Current roadmap and ownership
 
-The [central product order](../../system/planning/pln-tasks.md#venture-product-order) is authoritative.
+The [central product order](../../system/planning/planning-board.md#venture-product-order) is authoritative.
 It already assigns four products to release work:
 
 | Product | Current ownership | Revenue issue still distinct from local implementation |

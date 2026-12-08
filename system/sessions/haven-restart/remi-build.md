@@ -1,6 +1,6 @@
 # REMI build — spec for ian
 
-*Last updated: 2026-11-26*
+*Last updated: 2026-11-29*
 
 Build spec for `ian` (Sonnet `xhigh`), written by `ana` (Opus) from the design points settled with the developer on
 2026-11-26. The developer drives `ian` directly. The decisions with the developer's own words are in
@@ -46,7 +46,7 @@ The developer may override any default in `ian`'s chat. Record each override in 
 | D6 district | Resolved by SCFD extraction (`location.district`), since search filters there |
 | D7 v1.0 production | Stays live and untouched until the sites launch |
 | D8 deploy | One VPS for the listings SCFD and REMI. The developer names the VPS and the domains before any deploy |
-| D9 queue gate (`system/planning/pln-tasks.md:58`) | The developer's call, not `ian`'s |
+| D9 queue gate (`system/planning/planning-board.md:58`) | The developer's call, not `ian`'s |
 | D10 entity layer | `Harvest__Entities__Enabled=true` in the listings instance's configuration |
 
 ## Architecture

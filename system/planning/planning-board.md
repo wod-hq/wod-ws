@@ -1,4 +1,4 @@
-*Last updated: 2026-11-20*
+*Last updated: 2026-12-07*
 
 # Tasks
 
@@ -14,7 +14,15 @@ Categories: `sdk` · `plt` · `app` · `ven` · `con` · `ws`
 
 ## Venture product order
 
-**Current: ForeverPin. Following product: Pose Coach.** User-confirmed on `2026-10-05`.
+**Current order, set by the user on `2026-12-07`:**
+
+1. December: finish SCFD and its libs (ORE) so it harvests reliably.
+2. Complete Ocharo, starting with its events.
+3. Haven, starting about `2027-01-10..15`.
+
+ForeverPin, Pose Coach, Whiteout, TNIS, Wheelhouse polish and the 10x OS slice are parked until January; their order against Haven is not set.
+
+> **Superseded `2026-12-07`:** the text below is history. Wherever it names ForeverPin as current (the table's `1 — current` row, "the current product", "Before ForeverPin"), the order above replaces it.
 
 | Position | Product | Task | Outcome |
 |---|---|---|---|
@@ -55,7 +63,7 @@ The [October 5 B2B research](../../ideas/saas-research-2026-10/decision-report.m
 
 The [five-product analysis](../../ideas/self-serve-research-2026-10/self-serve-research-2026-10.md#five-research-priorities) records competitors, content/compute burdens and stop rules. Guided Drawing is the nearest reserve; Arcade's current cosmetic transactions, finite courses and packs contribute no assumed subscription MRR.
 
-**Haven** joins after venture revenue reaches a stable $2K MRR; it takes no queue position before then (user, `2026-10-08`).
+**Haven** joins after venture revenue reaches a stable $2K MRR; it takes no queue position before then (user, `2026-10-08`). **Superseded `2026-12-07`** by the order at the top of this section.
 
 **Before ForeverPin (user, `2026-10-15`):** a few Wheelhouse iterations first (logic review, UI layout, mobile responsiveness), then the Ocharo projects, then ForeverPin resumes its place in this order.
 
@@ -71,11 +79,11 @@ The [five-product analysis](../../ideas/self-serve-research-2026-10/self-serve-r
 | `app-t-003` | Set up a reliable off-provider backup flow for the platform VPS | `-` | `high` | `todo` | `wow-two-platform.wheelhouse` | Added `2026-10-14` by the user: encrypted backups of both Wheelhouse databases, cookie keys, runner state and host config, with a tested restore; OVH's daily backup is the only copy today. Multi-cloud replication is on the table. Breakdown in the Wheelhouse backlog § Hosting |
 | `app-t-004` | Buy a second VPS for Ocharo (Contabo or OVH) | `-` | `high` | `todo` | `-` | Added `2026-10-17` by the user: Ocharo is the first product to deploy and gets its own host. The purchase is the user's; Wheelhouse registers it as a server. Deploying waits for `app-t-005` |
 | `app-t-005` | Build Wheelhouse's essential modules before the first Ocharo deploy | `-` | `high` | `todo` | `wow-two-platform.wheelhouse` | Added `2026-10-17` by the user: logs and the other important modules land before Ocharo goes live. Module list and breakdown in the Wheelhouse backlog |
-| `app-t-006` | Build the 10x OS first slice: calendar, tasks, focus timer, live brief, MCP; Almanac folds in as its Calendar module | `2026-12-14` | `-` | `todo` | `-` | **2026-10-29:** the user chose one 10x OS dashboard over separate apps, deadline end of November; domains and open decisions in [10x-os-domains-analysis.md](../../ideas/10x-os-domains-analysis.md), repository shape undecided. Added `2026-10-23` by the user: a readable read-only calendar for the built-in browser pane, run in Docker locally, deployed through Wheelhouse later. Google Calendar stays in use until then. Adds the calendar vector to the fe sdk. [Spec](../../ideas/calendar-spec.md); pushed 2026-11-20: two-week focus (Ocharo, pose coach, EBSCO, Claude cert) until the exam 2026-12-06 |
+| `app-t-006` | Build the 10x OS first slice: calendar, tasks, focus timer, live brief, MCP; Almanac folds in as its Calendar module | `2027-01-31` | `-` | `todo` | `-` | **2026-10-29:** the user chose one 10x OS dashboard over separate apps, deadline end of November; domains and open decisions in [10x-os-domains-analysis.md](../../ideas/10x-os-domains-analysis.md), repository shape undecided. Added `2026-10-23` by the user: a readable read-only calendar for the built-in browser pane, run in Docker locally, deployed through Wheelhouse later. Google Calendar stays in use until then. Adds the calendar vector to the fe sdk. [Spec](../../ideas/calendar-spec.md); pushed 2026-11-20: two-week focus (Ocharo, pose coach, EBSCO, Claude cert) until the exam 2026-12-06. Deadline moved `2026-12-07` by the user's focus order. |
 | `app-t-007` | Brainstorm the capabilities wow2 needs as its own operating system | `-` | `high` | `todo` | `-` | Added `2026-10-27` by the user: a full brainstorm and improvement pass over the wow2 platform — the whole infra the ecosystem runs on — before bringing up its other components. Inputs: [platform apps](../../docs/platform-apps.md), [platform roadmap](../../docs/platform-roadmap.md), [server governance](../../docs/server-governance.md) |
 | `app-t-008` | Rename the brand-named platform apps to functional names | `-` | normal | `todo` | `-` | Added `2026-10-27` by the user: Wheelhouse → `deployments`, Secrets Vault → `secrets`, Docs site → `wiki`, FlowDeck → `flows`, AI Gateway → `ai`, Harvest → `captures`; Wheelhouse not before its burn-in ends `2026-10-31`. Rule and identifiers in [platform apps § Naming](../../docs/platform-apps.md#naming) |
-| `app-t-009` | Analyze the wheelhouse layout and improve it | `2026-11-15` | `-` | `todo` | `wow-two-platform.wheelhouse` | Added `2026-11-10` by the user, after closing `app-t-001` |
-| `app-t-010` | Build SCFD's entity layer: entity types over the basic collector, events first as one record per recurring event | `2026-11-30` | `high` | `todo` | `wow-two-sdk-beta.harvest` | Added `2026-11-18` by the user: "we need entity type based architecture and we'll break it down as such later". Events link recurring editions, posts and articles into one event entity with its history by year and a predicted next edition; marketplace and news get their own entity modules later. Design: [scfd-entity-model.md](../../ideas/scfd-entity-model.md); backlog rows in the harvest repo |
+| `app-t-009` | Analyze the wheelhouse layout and improve it | `2027-01-08` | `-` | `todo` | `wow-two-platform.wheelhouse` | Added `2026-11-10` by the user, after closing `app-t-001`. Deadline moved `2026-12-07` by the user's focus order. |
+| `app-t-010` | Build SCFD's entity layer: entity types over the basic collector, events first as one record per recurring event | `2026-12-31` | `high` | `todo` | `wow-two-sdk-beta.harvest` | Added `2026-11-18` by the user: "we need entity type based architecture and we'll break it down as such later". Events link recurring editions, posts and articles into one event entity with its history by year and a predicted next edition; marketplace and news get their own entity modules later. Design: [scfd-entity-model.md](../../ideas/scfd-entity-model.md); backlog rows in the harvest repo Re-dated `2026-11-30` by the user: tomorrow. Deadline moved `2026-12-07` by the user's focus order. |
 
 ---
 
@@ -202,6 +210,7 @@ Not started, ordered, top = next. Pulling one promotes it above and mints its ID
 | Item | Type | Notes |
 |---|---|---|
 | Register a WoW2 domain and set up operations email | chore | Added `2026-11-17`. Proposed `wowtwo.dev` through Cloudflare Registrar, a Zoho mailbox at `ops@wowtwo.dev`, and `scfd-meta@wowtwo.dev` as SCFD's permanent Meta signup and recovery alias. The Instagram pilot can use an available account while domain and mail setup are pending. |
+| Review the platform name `WoD` (Way of Development) | decision | Proposed `2026-12-07` for the full platform and SDKs serving web, mobile and other targets. Revisit in March 2027. Tentative rename window is April–May 2027, after the startup milestones. |
 
 ---
 

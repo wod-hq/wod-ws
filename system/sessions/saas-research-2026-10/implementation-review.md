@@ -6,7 +6,7 @@ Updated: 2026-10-06. User-authorized scope: sweep Pose Coach, Transcript Forge a
 
 **Latest increment complete for local review:** 15-language globalization for both consumer products, Pose Coach live observations/voice/hands-free controls, and Transcript Forge persistent project queue controls. [Scope and store evidence](../../../ideas/saas-research-2026-10/globalization-and-live-coaching.md). This report includes the earlier reliability/host-workflow sweep and the expanded increment. Hands-on device, language-quality and provider acceptance remain open.
 
-The scoped implementation increment is complete and ready for human review. The product directions and release priority remain those in the [central venture order](../../planning/pln-tasks.md#venture-product-order). This report records local changes and executed checks; each repository's planning files own its remaining release work. No product was published or enabled to charge, and no commits were made.
+The scoped implementation increment is complete and ready for human review. The product directions and release priority remain those in the [central venture order](../../planning/planning-board.md#venture-product-order). This report records local changes and executed checks; each repository's planning files own its remaining release work. No product was published or enabled to charge, and no commits were made.
 
 | Product | Review target | First workflow to inspect |
 |---|---|---|

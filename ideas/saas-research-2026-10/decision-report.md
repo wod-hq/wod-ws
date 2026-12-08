@@ -4,7 +4,7 @@ Research date: 2026-10-05. Decision: which complete software business should rec
 
 ## Execution decision
 
-The user has since selected the existing venture work sequence, including consumer and entertainment products. The [canonical venture product order](../../system/planning/pln-tasks.md#venture-product-order) owns that sequence and its current product. This report's B2B ranking remains research; it is not the active build queue. The follow-up [subscription-speed comparison](subscription-speed.md) compares the ten finalists with the existing ventures.
+The user has since selected the existing venture work sequence, including consumer and entertainment products. The [canonical venture product order](../../system/planning/planning-board.md#venture-product-order) owns that sequence and its current product. This report's B2B ranking remains research; it is not the active build queue. The follow-up [subscription-speed comparison](subscription-speed.md) compares the ten finalists with the existing ventures.
 
 ## Recommendation
 

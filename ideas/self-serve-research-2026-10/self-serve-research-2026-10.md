@@ -13,7 +13,7 @@ The four additional research priorities are **Formula Drill Gym, Fiction Scene a
 Surface-Pattern Studio, and Hifz Revision Companion**. These are comparative product experiments,
 not five approved simultaneous builds or predictions of commercial success.
 
-The [central roadmap](../../system/planning/pln-tasks.md#venture-product-order) records Kids Curiosity
+The [central roadmap](../../system/planning/planning-board.md#venture-product-order) records Kids Curiosity
 after the four active products. ForeverPin, Pose Coach, Transcript Forge and Hijinx retain their existing
 execution lanes. This report changes the research pool and preparation priorities, not their release order.
 

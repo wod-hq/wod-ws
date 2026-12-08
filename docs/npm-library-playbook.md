@@ -1,6 +1,6 @@
 # WoW 2.0 — npm Library Playbook
 
-*Last updated: 2026-04-20*
+*Last updated: 2026-11-29*
 
 > **Scope:** All npm-published libraries under `wow-two-sdk` (UI components, TS utilities, design tokens). Distinct from the .NET/NuGet strategy in `branching-strategy.md` which keeps `dev` + `main` and dual-publishes to GitHub Packages + NuGet.org.
 > **Status:** Living document. Pin decisions here first, restructure into a dedicated `wow-two.handbook` repo later.
@@ -148,7 +148,7 @@ For PR previews: `pnpm changeset version --snapshot pr-42 && pnpm changeset publ
 - **GitHub Projects v2** — one board `WoW 2.0 UI` aggregating issues across all `wow-two-sdk.ui.*` repos. Single inbox despite multi-repo layout.
 - **Labels** (applied in every repo): `area:{package}`, `type:bug|feat|docs|chore|refactor`, `priority:high|med|low`, `good-first-issue`, `skip-changeset`, `breaking`.
 - High-level roadmap/vision lives in `wow-two.refinement` + `wow-two.roadmap`; concrete tasks live as issues.
-- Personal OS tasks (`10x-ws/system/planning/pln-tasks.md`) only track *your* next actions — not project backlog.
+- Personal OS tasks (`10x-ws/system/planning/planning-board.md`) only track *your* next actions — not project backlog.
 
 ---
 

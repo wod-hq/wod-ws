@@ -1,6 +1,6 @@
 # 10x OS — Domain Analysis
 
-*Last updated: 2026-11-23 10:40 PM*
+*Last updated: 2026-11-29 01:45 PM*
 
 > One dashboard that runs the developer's day: calendar, tasks, planning, focus, logs, briefing, music, and
 > the life areas behind them. It is built on WoW2 and meant to sit beside the Claude chat.
@@ -20,7 +20,7 @@ The 10x OS already runs today as a markdown repository, Google Calendar and Clau
 | Part | Where it lives | Run by |
 |---|---|---|
 | Rules and conventions | `.claude/rules/`, `system/conventions/` (shared by 4 workspaces) | auto-loaded into every chat |
-| Tasks | 4 task lists: 10x `system/planning/pln-tasks.md` · eis `~/Projects/Company/EPAM/eis/eis-ws/system/planning/pln-tasks.md` · w2 `wow-two-ws/system/planning/pln-tasks.md` · mft `workbench/fam/mft-10x-ws/system/planning/pln-tasks.md` | chats edit the tables |
+| Tasks | 4 task lists: 10x `system/planning/planning-board.md` · eis `~/Projects/Company/EPAM/eis/eis-ws/system/planning/planning-board.md` · w2 `wow-two-ws/system/planning/planning-board.md` · mft `workbench/fam/mft-10x-ws/system/planning/planning-board.md` | chats edit the tables |
 | Calendar | Google Calendar, primary calendar; titles read `{Activity} - {Tag}`, and the colour sets the category | chat, through the Google Calendar connector |
 | Day logs | `context/chronicle/monthly/YYYY-MM/days/log-*.md`, written from the calendar, `planned` → `final` | `parse-day` skill |
 | Goals and reviews | `context/chronicle/quarterly/`, monthly review sessions | sessions in `system/sessions/` |
@@ -63,7 +63,7 @@ The core loop is **plan → schedule → focus → log → review**. Signals fee
 | # | Domain | Owns | Source today | First slice |
 |---|---|---|---|---|
 | 1 | **Calendar** | events and blocks, recurring instances, overlaps, prayers, moved-instance detection | Google Calendar | read sync and day view ([Almanac spec](calendar-spec.md)) |
-| 2 | **Tasks** | tasks across the 4 vectors, scoring, status, recurring tasks; completed, archived and backlog | 4 `pln-tasks.md` tables | unified read model with ranking (the brief's `tasks` command) |
+| 2 | **Tasks** | tasks across the 4 vectors, scoring, status, recurring tasks; completed, archived and backlog | 4 `planning-board.md` tables | unified read model with ranking (the brief's `tasks` command) |
 | 3 | **Planning** | daily multi-vector plan, ventures plan, push and re-anchor rules, allocation blocks | session runbooks plus chat | proposed calendar moves; the user approves them in chat |
 | 4 | **Focus** *(new)* | a timer bound to a task or calendar block; recording what actually happened | — | start and stop a session on a block; the record feeds Chronicle |
 | 5 | **Chronicle** | day logs (`planned` → `final`), hours per category, planned vs actual | `log-*.md` | read the logs, then write a draft from calendar plus Focus |

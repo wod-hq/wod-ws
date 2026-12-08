@@ -1,6 +1,6 @@
 # Identity analysis — hub tracks
 
-*Last updated: 2026-10-27*
+*Last updated: 2026-11-29*
 
 > The part of the Identity analysis batch that stays in the hub: T5, T8 and T9 cover domain repos and release
 > automation in general. The Identity-specific batch — index, decision queue, T1–T4, T6, T7, T10 — moved into the
@@ -41,7 +41,7 @@ The hub's share of the decision queue; queues A–F and I are in the repo's inde
   OFF; `gh repo create` reads the flag of the folder it clones into (P2) (T9)
 - [x] Q42 (developer 2026-10-26: confirmed; the agent edits the guard) one flag directive per folder, `workbench/wow-two-sdk-beta/*`, covering repos created later (P1) (T9)
 - [x] Q43 (developer 2026-10-26: confirmed) clone counts as safe; a push must name a configured remote, never a URL (P3) (T9)
-- [ ] Q44 [parked 2026-10-26, low priority → `system/planning/pln-tasks.md` § Backlog] uninstall the Codex GitHub App: write access on 3 orgs, Codex dropped 2026-10-23 → developer, once (T9)
+- [ ] Q44 [parked 2026-10-26, low priority → `system/planning/planning-board.md` § Backlog] uninstall the Codex GitHub App: write access on 3 orgs, Codex dropped 2026-10-23 → developer, once (T9)
 - [ ] Q45 consumer re-pins: an agent sweep (`repin.py`), since no wow2 org has Renovate installed → sweep (T9)
 
 ### Self-served
