@@ -1,6 +1,6 @@
 # Repositories
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-12-07*
 
 > A data-access seam over rows, documents, blobs, caches or files, independent of its storage engine.
 
@@ -48,6 +48,17 @@ public sealed class UnenrichedListingsQuery
 ---
 
 ## Content
+
+### Method names
+
+- must name plain storage operations as the backend SDK's repository contracts do. Use `GetByIdAsync`,
+  `GetAllAsync`, `ExistsAsync`, `CountAsync`, `CreateAsync`, `UpdateAsync` and `DeleteAsync` for their
+  corresponding operations.
+- may qualify a storage operation by its selection or guarantee, such as `GetByKeyAsync`,
+  `GetByIdForUpdateAsync`, `AddIfAbsentAsync` or `UpsertAsync`.
+- must name an application operation for what the caller does, such as `ListPostPublishersAsync` or
+  `DeclarePostPublisherAsync`. Its repository can fulfill it through a storage operation.
+- must use `Add` for staging a new entity in the current unit of work. `CreateAsync` persists it.
 
 - failure modes and carrier selection → [results](../../components/result.md).
 - storage access → [persistence](../../domains/persistence/persistence.md).

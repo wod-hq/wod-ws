@@ -20,6 +20,9 @@
 | [handler](handler.md) | receives one dispatched message |
 | [controller](controller.md) | dispatches at the HTTP edge |
 | [validator](validator.md) | checks supplied data against input or integrity rules |
+| [detector](detector.md) | checks whether one known condition is present in an input and names it |
+| [lease](lease.md) | holds one acquired resource for one holder until disposal or expiry |
+| [scope](scope.md) | runs one unit of work under an acquired resource, then disposes |
 | [mapper](mapper.md) | transforms an input it is handed |
 | [parser](parser.md) | decodes format syntax into structured data |
 | [exporter](exporter.md) | writes structured data as a data exchange document |

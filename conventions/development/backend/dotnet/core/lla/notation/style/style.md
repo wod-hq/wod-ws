@@ -1,6 +1,6 @@
 # Style
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-08*
 
 > What the text inside a file looks like — its order, its wrapping, its width.
 > Purpose — remove every per-file judgment call about layout so a diff shows meaning, not formatting.
@@ -13,6 +13,10 @@ What a file declares before any type appears.
 ### Namespaces
 
 - must derive each namespace from the owning project's effective `RootNamespace` and the file's physical folder path relative to the project. A file at the project root uses `RootNamespace` alone.
+- must keep a host's `Program` in the global namespace. Top-level statements generate a global `Program`, so a
+  `partial class Program` that declares its members stays global too; wrapping it in a namespace creates a second
+  `Program` class. Put `// ReSharper disable once CheckNamespace` above it so a namespace adjustment skips it
+  (developer, 2026-12-08).
 - must update `RootNamespace` when a project's namespace root changes. Update affected namespace declarations, imports, and fully qualified references in the same change as a project rename or source file move.
 - must check namespace alignment and build the solution after a rename or move.
 - namespace form → [constructs](../../constructs/constructs.md) § *The constructs*.

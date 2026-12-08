@@ -1,6 +1,6 @@
 # Specs
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-12-07*
 
 > A declarative input shape consumed by a behavior component.
 
@@ -32,3 +32,5 @@
 
 - must allow an abstract record root for a closed family of specs; concrete cases use the data-carrier default.
 - must keep operations in the behavior component that consumes the spec.
+- must keep reusable registry specs portable across hosts. Resolve the owning resource's stored identifier and attach
+  host policy at the registration boundary. A registry can group its dependent specs with their owner's declaration.

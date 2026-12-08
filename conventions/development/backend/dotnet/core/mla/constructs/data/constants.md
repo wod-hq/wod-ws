@@ -40,6 +40,7 @@
 - must suffix with `Constants` — `CodeConstants`, `BillingConstants`.
 - must drop the suffix only when the noun already reads as a set — `HttpHeaders`, `PostgresColumnTypes`.
 - must name the domain, never the layer — no `ApplicationConstants`.
+- constant type identifiers follow the [shared naming convention](../../../lla/notation/naming/naming.md#classification-names).
 
 ---
 

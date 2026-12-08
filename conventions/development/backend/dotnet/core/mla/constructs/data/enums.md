@@ -42,6 +42,7 @@
 - must be singular — `ChannelType`, never `ChannelTypes`.
 - must carry the domain noun and nothing else — never an `Enum` suffix.
 - must not name the storage — `CodeStatus`, never `CodeStatusColumn`.
+- classification names follow the [shared naming convention](../../../lla/notation/naming/naming.md#classification-names).
 
 ---
 

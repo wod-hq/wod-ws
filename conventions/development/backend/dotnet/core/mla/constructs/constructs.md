@@ -70,6 +70,15 @@ Split by what the type is for — [data](data/data.md) holds, [behavior](behavio
 - `Validator`
   - role: supplied data checked against rules, returning validity or failures
   - authority: [validator](behavior/validator.md)
+- `Detector`
+  - role: checks whether one known condition is present in an input and names it — pure, chained
+  - authority: [detector](behavior/detector.md)
+- `Lease`
+  - role: holds one acquired resource for one holder until disposal or expiry — holds, does no work
+  - authority: [lease](behavior/lease.md)
+- `Scope`
+  - role: one unit of work run under an acquired resource, saved or completed, then disposed
+  - authority: [scope](behavior/scope.md)
 - `Controller`
   - role: the HTTP delivery surface — a thin dispatcher
   - authority: [controller](behavior/controller.md)

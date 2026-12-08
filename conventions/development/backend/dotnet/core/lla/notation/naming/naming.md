@@ -26,6 +26,17 @@
 
 ---
 
+## Classification names
+
+- must use `Type` for a generic classification member, `{Subject}Type` for its enum, and
+  `{Subject}TypeConstants` for a class of constant type identifiers. `RequestFailure.Type` uses
+  `RequestFailureType` values such as `Timeout`.
+- must retain a specific dimension name when it describes the value directly, such as `Status`, `Stage` or `Outcome`.
+- must preserve identifiers required by frameworks and external contracts. A local enum follows the local convention
+  even when it represents values from an external system.
+
+---
+
 ## `using static` is banned
 
 - **never `using static`** on an extensions class or any other type — it strips the class name off the call site

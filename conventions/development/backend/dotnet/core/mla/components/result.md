@@ -44,7 +44,7 @@
 ### Error
 
 - must author errors through the SDK or owning domain's catalogue, never construct an `AppError` at a call site.
-- must choose the failure kind by the caller's recovery, not by the layer that detected it.
+- must choose the failure type based on how the caller can recover.
 - must keep HTTP status out of domain errors; the delivery boundary maps it.
 - must not subclass `AppError` merely to model a closed set of typed failure alternatives.
 - must attach useful diagnostic values as metadata without exposing secrets.
