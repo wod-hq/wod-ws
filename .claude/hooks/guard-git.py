@@ -41,6 +41,8 @@ Only the CONFIG block differs between workspaces; DOC names the prose policy it 
              category stays forbidden.
   store      the flag store and its change log (`.claude/git-flags.json|log|lock`) are never edited by a
              tool: a Write / Edit / MultiEdit / NotebookEdit on them, or a shell command naming them, blocks.
+  index      a commit-creating call (`commit`, `merge`, `rebase`, `cherry-pick`, `revert`, `am`, `commit-tree`)
+             with `GIT_INDEX_FILE` set in the same shell string never runs, flags ON included.
   forbidden  risky commands that are rarely needed, whatever the flags: `git push` outside the ordinary
              form (forcing, deleting, mirror, pruning, hook-skipping) · worktree discards (`restore` to
              the worktree, path / `.` / forced `checkout`, forced `switch`, `reset --hard|--merge|--keep`,
@@ -987,6 +989,98 @@ def already_asked(sdir, family, strays):
     return False
 
 
+# ----------------------------------------------------------- temporary index
+# A commit through `GIT_INDEX_FILE` skips what is staged in the real index and leaves that index behind the new
+# HEAD, so it never runs, whatever the flags.
+
+COMMIT_MAKERS = {"commit", "merge", "rebase", "cherry-pick", "revert", "am", "commit-tree"}
+INDEX_ASSIGNMENT = re.compile(r"GIT_INDEX_FILE\+?=")
+ASSIGNMENT = re.compile(r"[A-Za-z_]\w*\+?=")
+DECLARATIONS = {"export", "declare", "typeset", "readonly", "local"}
+# `GIT_INDEX_FILE=$(...)` or backticks, folded to a plain value so the assignment stays one word.
+INDEX_SUBSTITUTION = re.compile(r"(GIT_INDEX_FILE\+?=)(?:\$\((?:[^()]|\([^()]*\))*\)|`[^`]*`)")
+HEREDOC = re.compile(r"(?<!<)<<(?!<)-?[ \t]*\\?[\"']?([A-Za-z_]\w*)")
+PUNCTUATION = "();<>|&\n"
+OPERATORS = re.compile(r"\(|\)|&>|[<>]+[&|]?|&&|\|\||[;|&\n]")
+
+
+def shell_tokens(text):
+    """Tokens of a shell string, newlines kept as operators, heredoc bodies and comment lines left out."""
+    lines, kept, i = text.replace("\\\n", " ").split("\n"), [], 0
+    while i < len(lines):
+        kept.append(lines[i])
+        i += 1
+        for word in HEREDOC.findall(kept[-1]):
+            i = next((n + 1 for n in range(i, len(lines)) if lines[n].strip() == word), i)
+    text = re.sub(r"(?m)^[ \t]*#.*$", "", "\n".join(kept))
+    try:
+        lex = shlex.shlex(text, posix=True, punctuation_chars=PUNCTUATION)
+        lex.whitespace, lex.whitespace_split, lex.commenters = " \t\r", True, ""
+        return list(lex)
+    except ValueError:  # unbalanced quotes — degrade to a permissive split
+        return re.findall(r"[();<>|&\n]|[^\s();<>|&]+", text)
+
+
+def index_command(words, exported):
+    """(label of a refused call or None, whether `GIT_INDEX_FILE` stays set) for one simple command."""
+    for word in words:
+        inner = re.search(r"\$\((.*)\)", word, re.S)  # a quoted `"$(...)"` runs too
+        found = inner and temp_index_commit(inner.group(1), exported)
+        if found:
+            return found, exported
+    at = next((i for i, word in enumerate(words)
+               if not ASSIGNMENT.match(word) and word.rsplit("/", 1)[-1] == "git"), None)
+    if at is not None and (exported or any(map(INDEX_ASSIGNMENT.match, words[:at]))):
+        for _, sub, args, *_ in invocations(shlex.join(words[at:]), {"git"})[:1]:
+            if sub in COMMIT_MAKERS:
+                return label("git", sub, args), exported
+    rest = words
+    while rest and rest[0] in CMD_PREFIXES - {"env"}:  # `then export ...`
+        rest = rest[1:]
+    if rest and (rest[0] in DECLARATIONS or all(map(ASSIGNMENT.match, rest))):
+        exported = exported or any(map(INDEX_ASSIGNMENT.match, rest))
+    elif rest[:1] == ["unset"] and "GIT_INDEX_FILE" in rest:
+        exported = False
+    return None, exported
+
+
+def temp_index_commit(text, exported=False):
+    """Label of the first commit-creating git call that `text` runs with `GIT_INDEX_FILE` set, or None.
+
+    An assignment in front of a call (`env` included) holds for that call; a bare or declared one holds for
+    every later call, until `unset` or the end of its subshell."""
+    words, outer = [], []
+    for token in shell_tokens(INDEX_SUBSTITUTION.sub(r"\1_", text)) + [";"]:
+        if token not in ("{", "}") and (not token or token.strip(PUNCTUATION)):
+            words.append(token)
+            continue
+        for operator in OPERATORS.findall(token) or [token]:
+            if "<" in operator or ">" in operator:
+                continue  # a redirection does not end the command
+            if operator == "(" and words and words[-1].endswith("$"):
+                outer.append((exported, words))  # `$(`: the outer command goes on after its `)`
+                words = []
+                continue
+            found, exported = index_command(words, exported)
+            if found:
+                return found
+            words = []
+            if operator == "(":
+                outer.append((exported, []))
+            elif operator == ")" and outer:
+                exported, words = outer.pop()
+    return None
+
+
+def index_message(op):
+    return (
+        "BLOCKED — {ws} git policy ({doc}).\n"
+        "Operation: `{op}` with `GIT_INDEX_FILE` set — no flag permits a commit through a temporary index.\n"
+        "Commit from the real index: unstage each file that is not on your list with\n"
+        "`git -C <repo> restore --staged -- <path>`, commit, then stage it back with `git -C <repo> add -- <path>`.\n"
+    ).format(ws=WORKSPACE, doc=DOC, op=op)
+
+
 # ------------------------------------------------------------------ messages
 
 def hard_message(op, sub=""):
@@ -1094,6 +1188,10 @@ def main():
         named = STORE_FILES.search(cmd)
         if named:
             sys.stderr.write(store_message(named.group(0)))
+            return 2
+        refused = temp_index_commit(cmd) if "GIT_INDEX_FILE" in cmd else None
+        if refused:  # ahead of the switch, since no flag permits it
+            sys.stderr.write(index_message(refused))
             return 2
         decision = switch_verdict(data, cmd)
         if decision is not None:
