@@ -34,6 +34,27 @@ export const Angles = [/* … */] as const;
 
 ---
 
+## Literals
+
+- must not write a value literal — string, number, regex — inside a function body, a `computed` or a template;
+  declare it once at module level and read it by name.
+- must declare a matching pattern as a named constant. A regular expression stored as a string ends in
+  `Pattern`. A `RegExp` used for matching can end in `Regex` to distinguish it from that string.
+- must reach for an enum member when the literal is one of a closed set ([enums](enums.md) § *Use*).
+- may write inline: `''`, `0`, `1`, `-1`, booleans, Tailwind class lists, test and demo fixture data, SVG geometry
+  attributes, and UI copy ([ui copy](../../../../../design/content/ui-copy.md)).
+- may compare `import.meta.env.MODE` to a literal — the bundler folds only a literal, so the dead branch drops.
+- must name an external value — a DOM, `Intl` or URL key, another package's value — as a constant or enum member.
+
+```typescript
+const ExhibitionTopicRegex = /exhibit|gallery|museum|art\b/; // ✅ named once
+if (ExhibitionTopicRegex.test(topic)) return Glyph.Exhibition;
+
+if (/exhibit|gallery/.test(topic)) return 'exhibition';      // ❌ inline pattern, magic string
+```
+
+---
+
 ## Comments
 
 - must JSDoc every exported constant with a one-liner `/** … */` — include units / range when not obvious, `(px)`,

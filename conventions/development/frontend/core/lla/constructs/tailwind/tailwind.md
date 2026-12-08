@@ -30,6 +30,7 @@
 | box | `use` | [box](box.md) |
 | tables | `use` | [tables](tables.md) |
 | variants | `use` | [variants](variants.md) |
+| styles | `use` — named SDK styles, tuned by knobs | [styles](styles.md) |
 | authoring | see the doc | [authoring](authoring.md) |
 
 ---

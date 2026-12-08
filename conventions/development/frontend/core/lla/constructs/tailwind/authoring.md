@@ -29,7 +29,8 @@
 
 - must add a token to `@theme` rather than a utility, whenever the new thing is a value
   ([custom properties](../css/custom-properties.md)).
-- must reserve `@utility` for a new property shorthand, not a bundle of existing utilities.
+- must reserve `@utility` for a new property shorthand or a named SDK style ([styles](styles.md)), never an ad-hoc
+  bundle of existing utilities.
 - must configure and test the merger's class groups for an overridable custom utility; `@utility` does not do this.
 - must define a variant with `@custom-variant` when it is used in more than one component.
 - stylesheet placement → [CSS](../css/css.md) § *The four jobs*.

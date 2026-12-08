@@ -48,7 +48,7 @@
 
 ```vue
 <!-- ✅ a bounded frosted backdrop, and a disabled state the pointer can read -->
-<div class="fixed inset-0 z-overlay bg-black/45 backdrop-blur-sm" />
+<div class="fixed inset-0 z-overlay bg-shade-45 surface-blur-sm" />
 <button type="button" disabled class="opacity-50 disabled:cursor-not-allowed">Save</button>
 
 <!-- ❌ blurred text is still selectable and still read aloud; grayscale disables nothing -->

@@ -23,7 +23,8 @@
 | a soft pair — `bg-success-soft text-success-soft-foreground` | the low-emphasis form of a severity | `use` |
 | an alpha modifier — `bg-muted/40`, `text-foreground/70` | a token at partial opacity | `use` |
 | `bg-transparent` · `text-current` · `text-inherit` | the keyword colours | `use` |
-| `bg-black/45` · `text-white/60` over media | a scrim that must not flip with the theme | `use with care` |
+| a palette step over media — `bg-shade-45` · `text-frost-60` | a tint that must not flip with the theme | `use` |
+| `bg-black/45` · `text-white/60` | an alpha no knob can tune ([styles](styles.md) § *Palette*) | `banned` |
 | a raw scale — `bg-brand-500`, `text-accent-300` | a specific shade, behind the semantic layer | `use with care` |
 | a stock palette class — `bg-slate-900`, `text-zinc-500` | a colour outside the theme entirely | `banned` |
 | `bg-white` · `text-black` on a themed surface | a colour that is wrong in one of the two themes | `banned` |
@@ -34,7 +35,7 @@
 - must pair every surface token with its `-foreground` partner, and never mix pairs across roles.
 - must express a tint through the alpha modifier — `bg-primary/10` — rather than a lighter palette step.
 - must let `.dark` do the flipping; a class that names light or dark explicitly is a token that is missing.
-- must reserve `text-white` / `bg-black` for a scrim over media, where the surface below is not themed.
+- must draw colour over media from the `frost-N` / `shade-N` steps, where the surface below is not themed.
 - must declare a new colour as a token before using it ([custom properties](../css/custom-properties.md)).
 
 ---

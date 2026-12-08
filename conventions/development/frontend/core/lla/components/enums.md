@@ -71,6 +71,9 @@ export type ModuleShape = (typeof ModuleShape)[keyof typeof ModuleShape];
 - must not declare a domain or UI value set as a bare string union (`type X = "a" | "b"`) — a union has no
   value source, so every use site falls back to a magic string literal.
 - must compare by member (`X.A`), never by the literal.
+- must type a parameter or field that carries a closed set as its enum, never `string` — a `string` hides the set.
+- must write the member wherever a value of the set is written — returns, ternaries, assignments, `ref` initials,
+  prop defaults (`withDefaults`) and template props (`:variant="InertPillVariant.Outline"`, never `variant="outline"`).
 - must model a value that is one of an enum's members as the **enum**, never a family of derived booleans
   (`isSolid` + `isGradient`) — each added member then needs a new flag at every branch, and a fall-through
   `if/else` silently mishandles it.
