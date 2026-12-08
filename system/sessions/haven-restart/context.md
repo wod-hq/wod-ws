@@ -1,6 +1,6 @@
 # Haven restart — context
 
-*Last updated: 2026-11-26*
+*Last updated: 2026-11-29*
 
 Shared state for the haven restart chats: `otto` (Sonnet entrance, this doc's first writer) and `ana` (Opus analyzer).
 Each chat writes what it learns here. Goal from the developer (2026-11-26): "full haven restart analysis", then the
@@ -16,7 +16,7 @@ developer works with `ana` directly, and `ana` starts `ian` for the build.
 | Haven repo `workbench/maxs-projects/ventures/saas/10x-ven-haven` | `CLAUDE.md`, `product/product.md`, `product/context.md`, `engineering/` (architecture, deployment, planning, research) |
 | SCFD repo `workbench/wow-two-sdk-beta/wow-two-sdk-beta.harvest` | marketplace setup, OLX/Joymee/BirBir/Domtut readers, `extract-listing` prompts |
 | `.claude/repo-registry.md:148` | Haven: "Active; v1.1 and v1.2 in progress" |
-| `system/planning/pln-tasks.md:58`, `:184` | Haven queue position (after $2K MRR, 2026-10-08) · "Move Haven to shared delivery and descriptor 2" row |
+| `system/planning/planning-board.md:58`, `:184` | Haven queue position (after $2K MRR, 2026-10-08) · "Move Haven to shared delivery and descriptor 2" row |
 
 ## State on 2026-11-26 (otto's read, unverified beyond git)
 
@@ -34,7 +34,7 @@ developer works with `ana` directly, and `ana` starts `ian` for the build.
 
 - What "full restart" covers: product scope, code state, production upgrade, SCFD cutover, launch order
 - Who owns the uncommitted Haven tree changes
-- Whether `pln-tasks.md:58` (Haven after $2K MRR) still holds
+- Whether `planning-board.md:58` (Haven after $2K MRR) still holds
 ## ana re-check (2026-11-26)
 
 Corrections and additions to otto's read, from the sources:
@@ -62,12 +62,12 @@ Corrections and additions to otto's read, from the sources:
 Parent first; the developer settles each in the `ana` chat.
 
 - [ ] P1 Business model for the relaunch: 35% commission (needs a realtor organization) vs realtor subscription
-- [ ] P2 Queue gate `pln-tasks.md:58` ($2K MRR) lifted by the restart
+- [ ] P2 Queue gate `planning-board.md:58` ($2K MRR) lifted by the restart
 - [ ] P3 Supply: Haven reads `harvest-prod` (reverses #10); OLX waits on D1, Joymee first
 - [ ] P4 Group B code: finish and commit, or drop
 - [ ] P5 Classification: Haven's own classifier vs SCFD's `extract-listing` answers (one paid pass, not two)
 - [ ] P6 Production: v1.0 → current upgrade runbook (`upgrade-v1.0.md`), bot-token rotation first
-- [ ] P7 Delivery: shared delivery + descriptor 2 (`pln-tasks.md:184`)
+- [ ] P7 Delivery: shared delivery + descriptor 2 (`planning-board.md:184`)
 
 ## Restructure analysis -- points (ana, 2026-11-26)
 
@@ -143,7 +143,7 @@ Diagram: `diagrams/haven-platform.html` (+ `.png`).
   haven doesn't do location matching too"); the component's design is under review in `ian`
 - [ ] D7 v1.0 production: replaced, and which data carries over (triage, leads, users, Telegram groups)
 - [ ] D8 Deploy: one backend + four frontends, domains per site
-- [ ] D9 Queue gate `pln-tasks.md:58` ($2K MRR) lifted by the restart (= P2)
+- [ ] D9 Queue gate `planning-board.md:58` ($2K MRR) lifted by the restart (= P2)
 - [ ] D10 Entity layer enabled on the listings SCFD (was `harvest-prod`; config only once D13 settles)
 - [x] D13 Where the listings SCFD runs → a new SCFD instance on the same VPS, one shared database, Wheelhouse
   deploys both together (developer, 2026-11-26: "confirmed"; "exactly one database, same tables that both sides can
@@ -187,6 +187,11 @@ Diagram: `diagrams/haven-platform.html` (+ `.png`).
   moves one org whole; a shared org lets members read every venture by default); this platform's sites repo waits for
   the brand and starts in its org -- ian starts with the listings SCFD and REMI, so nothing waits on it
 
+- [x] D17 Product apps → two apps on one REMI backend (developer, 2026-11-30): Realtors (B2B) and one consumer app;
+  "consumer app will have both ordinary and premium apartments in separate subscriptions actually"; the admin app stays
+  its own. Rejected: one app for everyone (a role bug shows realtor data to tenants), three apps (premium and ordinary
+  share the job, screens and filters). Supersedes the three-site wording in `remi-build.md`
+
 ## Build (2026-11-26)
 
 - Spec: [remi-build.md](remi-build.md) -- phases 0-6, settled decisions, defaults for D2-D10, rules
@@ -226,3 +231,12 @@ Diagram: `diagrams/haven-platform.html` (+ `.png`).
   BirBir 0, Domtut not registered
 - The 10 listing sources (developer, 2026-11-27: "great"): OLX · Joymee · Hata · BirBir · Domtut · Uybor · Realting ·
   Etagi · Immo · Realt24; the five new ones from a scan (Uybor via its ad pages unless the developer OKs `api.uybor.uz`)
+- Local Haven stack (developer, 2026-11-30): "run the haven service locally in docker - for every build you'll push it
+  there". Compose project `haven-local` from the Haven repo's `engineering/deployment` (edge `localhost:7530`, CRM
+  `crm.localhost:7530`, local hosts set in `.env` since `.env.example` holds the production ones, no `backup` service), opened in the `mft-ven` Chrome tab group. Same day: "skip the browser
+  responsive tests for now"; 20% of the weekly window left, "I want to build things faster"
+- Haven bot (developer, 2026-11-30): the two Haven bots merge into one that answers everything; local
+  `@haven_real_estate_local_bot` (token in the Haven repo's gitignored `engineering/deployment/.env`), production
+  `@haven_real_estate_bot` created and wired through Wheelhouse later. Local sign-in moves to our Identity server
+  (hosted sign-in, OIDC); Identity's validator gets http on `*.localhost` for local runs only. Phone mask `+998 99 966
+  32 58` comes from the fe SDK `PhoneInput` (Uzbek mask switched from dashes to spaces)

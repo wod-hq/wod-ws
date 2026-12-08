@@ -125,6 +125,9 @@ Distinguish it from the version-track's **transient iteration plan** (`v{X.Y}/{i
   holding both.
 - must report foreign staged paths and preserve them; the lane check and the unstaging rules are
   [git](../development/repo/version-control/git.md) § *Discipline*.
+- must run the empty-index check as its own call and read it before `git add` -- a check chained into the add staged
+  docs on top of another lane's 5 staged files, and auto mode then refused the agent's `restore --staged`, so both
+  lanes' commits waited for the developer (2026-11-30, SCFD audit docs).
 - must flag large uncommitted work in a shared tree for a commit — a later agent or a careless revert can lose it.
 - must push a green commit under an ON push flag without holding it for the developer's code review — he reviews
   code, architecture and docs together only once the product runs stable in prod (developer, 2026-11-30: "we'll get
