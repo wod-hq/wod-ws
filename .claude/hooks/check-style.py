@@ -14,6 +14,12 @@ second reply the user also has to read -- the opposite of what the ruleset is
 for -- and risks a correction loop. The verdict instead lands before the next
 reply is written, which is the only place a style rule can still change anything.
 
+Sizing (`compact` finding, advisory like the bullet cap): the turn-start user row is the
+question the reply answers. When its own words -- pasted blocks and system reminders cut --
+run COMPACT_WORDS or fewer, hold no DEPTH_CUES substring, and the reply runs past
+COMPACT_LINES readable lines, the verdict says so. An event-opened turn, or a question that
+cannot be found, skips the check silently; it never reaches the compose backstop.
+
 The one exception is the compose backstop (`Consolidated answer` in the ruleset).
 When text written before a tool call this turn was reply-shaped (a `### Queue` /
 `### Plan` block, or more than MIDTURN_LINES lines), the user saw -- or, in the
@@ -74,6 +80,13 @@ ASK_TOTAL_CHARS = 500         # an ask plus its children, in total
 ASK_WORD_MIN = 4              # only words this long count toward "carried"
 ASK_CARRIED_SHARE = 0.6       # share of an ask's distinct words the final reply must hold
 HUMAN_HEAD = 400              # characters of a prompt searched for event markers
+COMPACT_WORDS = 25            # a question this short, asking for no depth, wants a compact reply
+COMPACT_LINES = 5             # readable reply lines past this answer such a question too long
+# Case-insensitive substrings of the developer's own words that ask for depth.
+DEPTH_CUES = ("-how", "-leaves", "-dump", "-plan", "-compose", "explain", "analy", "expand",
+              "deep", "walk me through", "go over", "all of it", "full list", "in detail", "why")
+# A turn-start text opened by one of these was injected by the app, not typed.
+INJECTED_HEADS = ("<command-name>", "<local-command", "[Request interrupted", "[Image:")
 # A prompt opened by one of these is an event turn, not the developer typing. Used only
 # for rows that carry no `origin` tag (older transcripts).
 EVENT_MARKERS = ("<task-notification", "[SYSTEM NOTIFICATION", "<side-sessions-event",
@@ -89,6 +102,9 @@ HEADING = re.compile(r"^\s*#{1,6}\s")
 PLAN_HDR = re.compile(r"^\s*#{2,4}\s*Plan\s*$", re.I)
 QUEUE_HDR = re.compile(r"^\s*#{2,4}\s*Queue\s*$", re.I)
 COUNTER = re.compile(r"^(\d+) / (\d+)(?: \(\+\d+\))? from \S")
+# Text the developer pasted or the app injected into a prompt is not his own words.
+PASTED = re.compile(r"<pasted_content\b[^>]*>.*?</pasted_content\b[^>]*>", re.S | re.I)
+REMINDER = re.compile(r"<system-reminder\b[^>]*>.*?</system-reminder\s*>", re.S | re.I)
 ROW_KIND = re.compile(rb'"type"\s*:\s*"(?:user|assistant)"')
 ASK_BULLET = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+(.*)$")
 ASK_WORD = re.compile(r"[^\W_]{%d,}" % ASK_WORD_MIN)
@@ -262,9 +278,38 @@ def unbulleted_lines(lines, flags):
     return hits
 
 
+def nested_lines(lines, flags):
+    """1-based numbers of indented bullets outside fences, tables and quotes."""
+    hits = []
+    for i, (line, (fence, table, quote)) in enumerate(zip(lines, flags), start=1):
+        m = BULLET.match(line)
+        if m and m.group(1) and not (fence or table or quote):
+            hits.append(i)
+    return hits
+
+
 # ---------------------------------------------------------------- verdict
 
-def measure(reply, cfg):
+def compact_finding(question, line_count):
+    """The `compact` finding, or "" when the reply fits the question.
+
+    `question` is the developer's own text (pasted and injected blocks already out). The
+    finding is advisory like every other one here: it only joins the verdict file.
+    """
+    words = len(question.split())
+    if words > COMPACT_WORDS or line_count <= COMPACT_LINES:
+        return ""
+    low = question.lower()
+    if any(cue in low for cue in DEPTH_CUES):
+        return ""
+    return ("compact: the question ran %d words and asked for no depth; the reply ran %d lines "
+            "-- default 1-3" % (words, line_count))
+
+
+def measure(reply, cfg, question=None):
+    """Findings for one reply. `question` is a callable returning the developer's own
+    words the reply answers, or None to skip the compact check; it is called only
+    when the reply is long enough for the check to matter."""
     lines = reply.split("\n")
     flags = classify(lines)
     # A table row is denser than the bullets it replaces, and a `---` rule is free.
@@ -315,10 +360,23 @@ def measure(reply, cfg):
         findings.append("reply length: %d lines, tables and fences already excluded (aim %d, cap %d)"
                         % (len(readable), LINE_TARGET, LINE_CAP))
 
+    # Sizing to the question: advisory only, never a compose finding. A walkthrough turn is
+    # exempt from the line cap by name, so it is exempt here too.
+    if question is not None and not walkthrough and len(readable) > COMPACT_LINES:
+        text = question()
+        found = compact_finding(text, len(readable)) if text else ""
+        if found:
+            findings.append(found)
+
     plain = unbulleted_lines(lines, flags)
     if plain and not walkthrough:
         findings.append("chat text outside bullets at line(s): %s" %
                         ', '.join(str(i) for i, _ in plain[:MAX_SHOWN]))
+
+    nested = nested_lines(lines, flags)
+    if nested and not walkthrough:
+        findings.append("nested bullet(s) at line(s): %s -- name the group with a ### header "
+                        "and keep bullets one level" % ', '.join(map(str, nested[:MAX_SHOWN])))
 
     return findings
 
@@ -460,6 +518,26 @@ def is_human_prompt(row):
         return kind == "human"
     head = row_text(row)[:HUMAN_HEAD]
     return not any(marker in head for marker in EVENT_MARKERS)
+
+
+def turn_question(transcript_path):
+    """The developer's own words that this turn's reply answers, or None to skip the check.
+
+    The turn-start row is the last real user entry: tool results, meta rows and subagent
+    rows never start a turn. A turn opened by an event (task notification, agent message,
+    session note) is skipped, as is one whose text the app injected or that holds no
+    words of his own once pasted blocks and system reminders are cut. Never raises.
+    """
+    try:
+        start = next((r for r in reverse_rows(transcript_path) if is_turn_start(r)), None)
+        if start is None or not is_human_prompt(start):
+            return None
+        text = REMINDER.sub(" ", PASTED.sub(" ", row_text(start))).strip()
+        if not text or text.startswith(INJECTED_HEADS):
+            return None
+        return text
+    except Exception:   # noqa: BLE001 -- an unreadable transcript just skips the check
+        return None
 
 
 class Ask(str):
@@ -636,7 +714,9 @@ def write_verdict(payload, cfg):
         reply = reply_from_transcript(payload.get("transcript_path") or "")
     if not reply.strip():
         return ""
-    findings = measure(reply, cfg)
+    transcript = payload.get("transcript_path")
+    findings = measure(reply, cfg, (lambda: turn_question(transcript))
+                       if isinstance(transcript, str) and transcript else None)
     path = verdict_path(payload.get("session_id") or "global")
     if not findings:
         try:

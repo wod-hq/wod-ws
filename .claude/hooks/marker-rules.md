@@ -72,7 +72,7 @@ explains from reading, `-verify` requires an observation made this turn.
 
 `-how` — mechanism, not verdict. Explain how the thing works: the causal chain in order, the
 condition that triggers it, what breaks when that condition does not hold. Withhold the
-recommendation and the pick. Depth is more bullets and sub-bullets, never more prose. Not
+recommendation and the pick. Depth is more bullets and groups, never more prose. Not
 `-leaves`: `-how` explains one mechanism, `-leaves` inventories many changes.
 
 ## @@quiz

@@ -159,6 +159,18 @@ class StyleHookTests(unittest.TestCase):
         self.assertIn('bullet cap 15 words: 1 bullet(s) over', verdict)
         self.assertIn('16 words', verdict)
 
+    def test_nested_bullet_is_flagged_with_its_line(self):
+        verdict = self.cap_verdict('- Verdict.\n- Group.\n  - Child.')
+        self.assertIn('nested bullet(s) at line(s): 3 -- name the group with a ### header', verdict)
+
+    def test_headers_with_flat_bullets_pass(self):
+        reply = '- Verdict.\n\n### Hooks\n\n- One.\n- Two.\n\n### Tests\n\n- Three.'
+        self.assertNotIn('STYLE CHECK', self.cap_verdict(reply))
+
+    def test_indented_bullet_in_code_fence_passes(self):
+        reply = '- Verdict.\n\n```\n- item\n  - child\n```'
+        self.assertNotIn('nested bullet', self.cap_verdict(reply))
+
     def test_opening_queue_passes_with_long_counter_line(self):
         reply = ('### Queue\n\n'
                  '- 5 / 15 from ui re-design · 2 open · open: which breakpoint owns the overflow\n'
@@ -561,6 +573,144 @@ class StyleHookTests(unittest.TestCase):
             'additionalContext']
         self.assertIn('missing from the final block: Write two rules into the file?', context)
         self.assertNotIn('zebra', context)
+
+    # ------------------------------------------------------------ compact sizing
+
+    QUESTION = 'does the build still pass on main after the merge'   # 10 words, no depth cue
+    FLAG = 'compact: the question ran %d words and asked for no depth; the reply ran %d lines -- default 1-3'
+
+    def lines(self, count):
+        return '\n'.join('- line %d' % n for n in range(count))
+
+    def compact(self, question, reply, rows=None, origin='human'):
+        """Stop on a transcript whose turn starts with `question`; return (stop stdout, next verdict)."""
+        rows = rows if rows is not None else [prompt_row(question, origin), text_row(reply)]
+        stdout = self.check('Stop', transcript_path=self.transcript(rows), last_assistant_message=reply)
+        return stdout, self.check('UserPromptSubmit', prompt='continue')
+
+    def test_pulse_opens_with_the_size_line(self):
+        text = self.prompt('continue')
+        body = [l for l in text.splitlines() if l.strip() and not l.startswith('#')]
+        self.assertTrue(body[0].startswith('SIZE (enforce): Read the room: super compact by default'))
+        self.assertIn('A deep answer aims for 15 lines or fewer, hard cap 20;', text)
+        self.assertNotIn('BROKEN', text)
+
+    def test_short_question_with_long_reply_is_flagged_as_advisory(self):
+        stdout, verdict = self.compact(self.QUESTION, self.lines(8))
+        self.assertIn(self.FLAG % (10, 8), verdict)
+        self.assertIn('STYLE CHECK', verdict)
+        # Advisory: the Stop run prints nothing, so it neither blocks nor continues the turn.
+        self.assertEqual('', stdout)
+
+    def test_compact_goes_beside_the_cap_findings(self):
+        reply = 'Prose line.\n' + '\n'.join('- ' + ' '.join(['word'] * 16) for _ in range(7))
+        _stdout, verdict = self.compact(self.QUESTION, reply)
+        self.assertIn('bullet cap 15 words', verdict)
+        self.assertIn(self.FLAG % (10, 8), verdict)
+
+    def test_every_depth_cue_clears_the_flag(self):
+        cues = ('-how', '-leaves', '-dump', '-plan', '-compose', 'explain', 'analy', 'expand',
+                'deep', 'walk me through', 'go over', 'all of it', 'full list', 'in detail', 'why')
+        for cue in cues:
+            with self.subTest(cue=cue):
+                _stdout, verdict = self.compact('does the build pass on main %s please' % cue.upper(),
+                                                self.lines(8))
+                self.assertNotIn('compact:', verdict)
+        _stdout, verdict = self.compact('explain how the build still passes on main after merge',
+                                        self.lines(8))
+        self.assertNotIn('compact:', verdict)
+
+    def test_long_question_is_not_flagged(self):
+        thirty = ' '.join(['word'] * 30)
+        self.assertNotIn('compact:', self.compact(thirty, self.lines(8))[1])
+        # The edge: 25 words are still short, 26 are not.
+        self.assertIn(self.FLAG % (25, 8), self.compact(' '.join(['word'] * 25), self.lines(8))[1])
+        self.assertNotIn('compact:', self.compact(' '.join(['word'] * 26), self.lines(8))[1])
+
+    def test_short_reply_is_not_flagged(self):
+        for count in (1, 4, 5):
+            with self.subTest(count=count):
+                self.assertNotIn('compact:', self.compact(self.QUESTION, self.lines(count))[1])
+        self.assertIn(self.FLAG % (10, 6), self.compact(self.QUESTION, self.lines(6))[1])
+
+    def test_reply_lines_are_counted_like_the_line_cap(self):
+        # Fenced lines, table rows, `---` rules and blank lines are not readable lines.
+        reply = ('- One.\n- Two.\n\n---\n\n```\na\nb\nc\n```\n| h | h |\n| - | - |\n| 1 | 2 |\n'
+                 '- Three.\n- Four.\n- Five.')
+        self.assertNotIn('compact:', self.compact(self.QUESTION, reply)[1])
+        self.assertIn(self.FLAG % (10, 6), self.compact(self.QUESTION, reply + '\n- Six.')[1])
+
+    def test_only_the_developers_own_words_count(self):
+        pasted = '<pasted_content id="a">\n%s\n</pasted_content id="a">' % ' '.join(['word'] * 200)
+        question = 'fix the typo in this line please ' + pasted
+        self.assertIn(self.FLAG % (7, 8), self.compact(question, self.lines(8))[1])
+        # A depth cue inside the pasted block is not the developer asking for depth.
+        cued = '<pasted_content id="b">\nexplain why, analyze in detail -how\n</pasted_content id="b">'
+        self.assertIn(self.FLAG % (7, 8), self.compact('fix the typo in this line please ' + cued,
+                                                       self.lines(8))[1])
+        # The same goes for reminders the app adds to the prompt.
+        reminder = '<system-reminder>\n%s\n</system-reminder>\n' % ' '.join(['word'] * 90)
+        self.assertIn(self.FLAG % (10, 8), self.compact(reminder + self.QUESTION, self.lines(8))[1])
+        # The developer's own words past 25 clear it, whatever surrounds them.
+        own = ' '.join(['word'] * 30)
+        self.assertNotIn('compact:', self.compact(pasted + ' ' + own, self.lines(8))[1])
+
+    def test_event_turn_is_skipped(self):
+        for origin in ('task-notification', 'peer'):
+            with self.subTest(origin=origin):
+                _stdout, verdict = self.compact('', self.lines(8), rows=[
+                    prompt_row('<task-notification>\n<status>completed</status>\n</task-notification>',
+                               origin), text_row(self.lines(8))])
+                self.assertNotIn('compact:', verdict)
+        untagged = prompt_row('[Subagent hand-back]\ndone: 4 files changed', None)
+        self.assertNotIn('compact:', self.compact('', self.lines(8), rows=[untagged, text_row(self.lines(8))])[1])
+        # An event turn after a human one is judged by the event, not the earlier question.
+        rows = [prompt_row(self.QUESTION), text_row('- Done.'), self.event_row(), text_row(self.lines(8))]
+        self.assertNotIn('compact:', self.compact('', self.lines(8), rows=rows)[1])
+
+    def test_question_is_the_last_real_user_row(self):
+        meta = dict(prompt_row('[Image: original 10x10]', None), isMeta=True)
+        reply = self.lines(8)
+        rows = [prompt_row(' '.join(['word'] * 30)), text_row('- Old.'), prompt_row(self.QUESTION),
+                meta, text_row('- Checking.'), *tool_rows(), text_row(reply)]
+        self.assertIn(self.FLAG % (10, 8), self.compact('', reply, rows=rows)[1])
+        # The latest prompt decides: an earlier short one does not.
+        rows = [prompt_row(self.QUESTION), text_row('- Old.'), prompt_row(' '.join(['word'] * 30)),
+                *tool_rows(), text_row(reply)]
+        self.assertNotIn('compact:', self.compact('', reply, rows=rows)[1])
+
+    def test_unfindable_question_is_skipped_silently(self):
+        reply = self.lines(8)
+        # No transcript, an absent one, garbage, a transcript with no user row, an empty prompt,
+        # a prompt of only pasted text, a slash-command row.
+        self.assertEqual('', self.check('Stop', last_assistant_message=reply))
+        self.assertNotIn('STYLE CHECK', self.check('UserPromptSubmit', prompt='continue'))
+        self.assertEqual('', self.check('Stop', transcript_path=str(Path(self.temp.name) / 'absent.jsonl'),
+                                        last_assistant_message=reply))
+        self.assertNotIn('STYLE CHECK', self.check('UserPromptSubmit', prompt='continue'))
+        cases =[[text_row(reply)], [prompt_row(''), text_row(reply)],
+                 [prompt_row('<pasted_content id="a">\nsome words\n</pasted_content id="a">'), text_row(reply)],
+                 [prompt_row('<command-name>/model</command-name>', None), text_row(reply)]]
+        for rows in cases:
+            with self.subTest(rows=rows[0]):
+                stdout, verdict = self.compact('', reply, rows=rows)
+                self.assertEqual('', stdout)
+                self.assertNotIn('STYLE CHECK', verdict)
+        garbage = Path(self.temp.name) / 'garbage.jsonl'
+        garbage.write_text('not json\n[1, 2]\n"x"\n', encoding='utf-8')
+        self.check('Stop', transcript_path=str(garbage), last_assistant_message=reply)
+        self.assertNotIn('STYLE CHECK', self.check('UserPromptSubmit', prompt='continue'))
+
+    def test_walkthrough_turn_is_exempt(self):
+        # The markers are per-workspace config, so the test brings its own.
+        module = self.module()
+        reply = '- [walkthrough] #1: missing row\n' + self.lines(8)
+        ask = lambda: 'match'   # noqa: E731
+        marked = {'walkthrough-markers': [r'\[walkthrough\]']}
+        self.assertEqual([], [f for f in module.measure(reply, marked, ask) if f.startswith('compact:')])
+        self.assertEqual([self.FLAG % (1, 9)],
+                         [f for f in module.measure(reply, {}, ask) if f.startswith('compact:')])
+        self.assertEqual([], module.measure(reply, {}, None))
 
 
 if __name__ == '__main__':
