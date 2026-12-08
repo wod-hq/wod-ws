@@ -78,6 +78,7 @@ entries:
     workspace: wow2-backbone
     kind: core
     deploy: none
+    stage: Prototype
     status: "Active"
     purpose: "Refinement doc, vision, current state"
     repositories: [wow-two/wow-two.refinement]
@@ -86,6 +87,7 @@ entries:
     workspace: wow2-backbone
     kind: core
     deploy: none
+    stage: Prototype
     status: "Active"
     purpose: "Project roadmap and milestones"
     repositories: [wow-two/wow-two.roadmap]
@@ -94,6 +96,7 @@ entries:
     workspace: wow2-backbone
     kind: core
     deploy: none
+    stage: Prototype
     status: "Active"
     purpose: "Ecosystem-wide enforceable standards + ADRs"
     repositories: [wow-two/wow-two.standards]
@@ -102,6 +105,7 @@ entries:
     workspace: wow2-backbone
     kind: core
     deploy: none
+    stage: Prototype
     status: "Active"
     purpose: "Org-wide GitHub config (templates, profiles)"
     repositories: [wow-two/.github]
@@ -112,6 +116,7 @@ entries:
     workspace: personal
     kind: meta
     deploy: none
+    stage: Prototype
     status: "Active"
     purpose: "Career strategy docs (personal, not ecosystem)"
     repositories: [wow-two-meta/wow-two-meta.career-strategies]
@@ -120,6 +125,7 @@ entries:
     workspace: wow2-backbone
     kind: meta
     deploy: none
+    stage: Prototype
     status: "Archive"
     purpose: "Legacy core code (pre-migration)"
     repositories: [wow-two-meta/wow-two-meta.legacy.core]
@@ -128,6 +134,7 @@ entries:
     workspace: wow2-backbone
     kind: meta
     deploy: none
+    stage: Prototype
     status: "Archive"
     purpose: "Old core, formerly `WOW2.Core---Old`"
     repositories: [wow-two-meta/wow-two-meta.legacy.old-core]
@@ -138,6 +145,7 @@ entries:
     workspace: wow2-backbone
     kind: backbone
     deploy: none
+    stage: Prototype
     status: "Active"
     purpose: "Shared GitHub Actions: every product's reusable build-and-publish workflow and the release generator ([delivery pipeline](../docs/delivery-pipeline.md) D7)"
     repositories: [wow-two-platform/wow-two-platform.pipelines]
@@ -146,6 +154,7 @@ entries:
     workspace: wow2-backbone
     kind: backbone
     deploy: none
+    stage: Prototype
     status: "Active"
     purpose: "DI configuration helpers"
     repositories: [wow-two-platform/wow-two-platform.core.di]
@@ -154,6 +163,7 @@ entries:
     workspace: wow2-backbone
     kind: backbone
     deploy: none
+    stage: Prototype
     status: "Active"
     purpose: "Base application setup"
     repositories: [wow-two-platform/wow-two-platform.core.app]
@@ -162,6 +172,7 @@ entries:
     workspace: wow2-backbone
     kind: backbone
     deploy: none
+    stage: Prototype
     status: "Active"
     purpose: "Exception handling patterns"
     repositories: [wow-two-platform/wow-two-platform.core.exceptions]
@@ -170,6 +181,7 @@ entries:
     workspace: wow2-backbone
     kind: backbone
     deploy: none
+    stage: Prototype
     status: "Active"
     purpose: "Validation utilities"
     repositories: [wow-two-platform/wow-two-platform.core.validations]
@@ -178,6 +190,7 @@ entries:
     workspace: wow2-backbone
     kind: backbone
     deploy: none
+    stage: Prototype
     status: "Active"
     purpose: "MediatR (in-process) + MassTransit (distributed) — don't confuse them"
     repositories: [wow-two-platform/wow-two-platform.comms.infra]
@@ -186,6 +199,7 @@ entries:
     workspace: wow2-backbone
     kind: backbone
     deploy: none
+    stage: Prototype
     status: "Active"
     purpose: "Relational DB patterns (EF Core)"
     repositories: [wow-two-platform/wow-two-platform.data.relational]
@@ -194,6 +208,7 @@ entries:
     workspace: wow2-backbone
     kind: backbone
     deploy: none
+    stage: Prototype
     status: "Draft"
     purpose: "Data transportation"
     repositories: [wow-two-platform/wow-two-platform.data.transport]
@@ -202,6 +217,7 @@ entries:
     workspace: wow2-backbone
     kind: backbone
     deploy: none
+    stage: Prototype
     status: "Active"
     purpose: "Caching abstractions"
     repositories: [wow-two-platform/wow-two-platform.storage.cache]
@@ -210,6 +226,7 @@ entries:
     workspace: wow2-backbone
     kind: backbone
     deploy: none
+    stage: Prototype
     status: "Draft"
     purpose: "API documentation generation"
     repositories: [wow-two-platform/wow-two-platform.docs.api]
@@ -218,6 +235,7 @@ entries:
     workspace: wow2-backbone
     kind: backbone
     deploy: none
+    stage: Prototype
     status: "Draft"
     purpose: "AI capability templates"
     repositories: [wow-two-platform/wow-two-platform.templates.ai]
@@ -226,6 +244,7 @@ entries:
     workspace: wow2-backbone
     kind: backbone
     deploy: none
+    stage: Prototype
     status: "Active"
     purpose: "Main platform assembly"
     repositories: [wow-two-platform/wow-two-platform.main]
@@ -234,6 +253,7 @@ entries:
     workspace: wow2-backbone
     kind: backbone
     deploy: none
+    stage: Prototype
     status: "Active"
     purpose: "Common design patterns"
     repositories: [wow-two-platform/wow-two-platform.design-patterns]
@@ -242,6 +262,7 @@ entries:
     workspace: wow2-backbone
     kind: backbone
     deploy: none
+    stage: Prototype
     status: "POC"
     purpose: "POCO mapping"
     repositories: [wow-two-platform/wow-two-platform.contrimap]
@@ -250,6 +271,7 @@ entries:
     workspace: wow2-platform
     kind: platform
     deploy: wheelhouse
+    stage: Prototype
     status: "Active"
     purpose: "Product ops & deploy control plane (Clean-Arch .NET 10 + Vue)"
     repositories: [wow-two-platform/wow-two-platform.wheelhouse]
@@ -259,6 +281,7 @@ entries:
     workspace: wow2-platform
     kind: platform
     deploy: wheelhouse
+    stage: Prototype
     status: "v0.1 built; awaiting first deploy"
     purpose: "Sample Vue + .NET + PostgreSQL app Wheelhouse deploys to dev and prod to prove every deployment flow"
     repositories: [wow-two-platform/wow-two-platform.wheelhouse-canary]
@@ -267,6 +290,7 @@ entries:
     workspace: wow2-platform
     kind: platform
     deploy: wheelhouse
+    stage: Prototype
     status: "Active (beta): dev deploys through Wheelhouse since 2026-11-09; the empty `wow-two-platform/wow-two-platform.storage.file` goes to the archive"
     purpose: "File Storage and Sharing for every product: store, upload, transform, share and serve its files under one contract."
     repositories: [wow-two-sdk-beta/wow-two-sdk-beta.files]
@@ -275,6 +299,7 @@ entries:
     workspace: wow2-platform
     kind: platform
     deploy: wheelhouse
+    stage: Prototype
     status: "In progress: image v0.1.8 runs on events-dev, NuGet 10.0.3-beta, npm 0.0.3; Desk reads it (system/sessions/events-integration)"
     purpose: "Shared event catalog fed by SCFD and curated in review, with private tracking per organization"
     repositories: [wow-two-sdk-beta/wow-two-sdk-beta.events]
@@ -283,6 +308,7 @@ entries:
     workspace: wow2-platform
     kind: platform
     deploy: wheelhouse
+    stage: Prototype
     status: "In progress: v0.2, one product with its source readers (system/sessions/events-integration #63)"
     purpose: "Source Collection and Feed Delivery. Scheduled pipelines capture, normalize and deliver records to connected products; its source readers ship in the same repo."
     repositories: [wow-two-sdk-beta/wow-two-sdk-beta.scfd]
@@ -292,6 +318,7 @@ entries:
     workspace: wow2-platform
     kind: platform
     deploy: none
+    stage: Prototype
     status: "In progress (beta): v0.1, not published"
     purpose: "Engine-independent browser contract and its Chromium adapters: sessions, pages, frames, cookies, stealth and navigation guards for products that read the rendered web."
     repositories: [wow-two-sdk-beta/wow-two-sdk-beta.browser]
@@ -300,6 +327,7 @@ entries:
     workspace: wow2-platform
     kind: platform
     deploy: none
+    stage: Prototype
     status: "In progress (beta): v0.1, not published"
     purpose: "Outbound Request Execution. Sends HTTP requests and fetches pages under host policy, with typed outcomes over direct, proxy, IP-lease or browser routes."
     repositories: [wow-two-sdk-beta/wow-two-sdk-beta.ore]
@@ -308,6 +336,7 @@ entries:
     workspace: wow2-backbone
     kind: backbone
     deploy: none
+    stage: Prototype
     status: "Active"
     purpose: "Org-wide GitHub config"
     repositories: [wow-two-platform/.github]
@@ -318,6 +347,7 @@ entries:
     workspace: wow2-backbone
     kind: sdk
     deploy: none
+    stage: Prototype
     status: "Published"
     purpose: "Time providers, enum extensions, type abstractions"
     repositories: [wow-two-sdk/wow-two-sdk.language.core]
@@ -326,6 +356,7 @@ entries:
     workspace: wow2-backbone
     kind: sdk
     deploy: none
+    stage: Prototype
     status: "Published"
     purpose: "LINQ extensions"
     repositories: [wow-two-sdk/wow-two-sdk.language.linq]
@@ -334,6 +365,7 @@ entries:
     workspace: wow2-backbone
     kind: sdk
     deploy: none
+    stage: Prototype
     status: "Published"
     purpose: "JSON/object serialization"
     repositories: [wow-two-sdk/wow-two-sdk.language.serialization]
@@ -342,6 +374,7 @@ entries:
     workspace: wow2-backbone
     kind: sdk
     deploy: none
+    stage: Prototype
     status: "Active"
     purpose: "Semantic Kernel integration"
     repositories: [wow-two-sdk/wow-two-sdk.ai.semantic-kernel]
@@ -350,6 +383,7 @@ entries:
     workspace: wow2-backbone
     kind: sdk
     deploy: none
+    stage: Prototype
     status: "Active"
     purpose: "NLP utilities"
     repositories: [wow-two-sdk/wow-two-sdk.ai.nlp]
@@ -358,6 +392,7 @@ entries:
     workspace: wow2-backbone
     kind: sdk
     deploy: none
+    stage: Prototype
     status: "v1.0"
     purpose: "Batch repo/package management across orgs"
     repositories: [wow-two-sdk/wow-two-sdk.package-analyzer]
@@ -366,6 +401,7 @@ entries:
     workspace: wow2-backbone
     kind: sdk
     deploy: none
+    stage: Prototype
     status: "Active"
     purpose: "Resilience and retry patterns"
     repositories: [wow-two-sdk/wow-two-sdk.resilience-patterns]
@@ -376,6 +412,7 @@ entries:
     workspace: wow2-backbone
     kind: sdk
     deploy: none
+    stage: Prototype
     status: "Active (beta)"
     purpose: "be sdk — `WoW2.Sdk.Beta.Be[.X]` (nuget.org), namespace `WoW.Two.Sdk.Beta.Be[.X]`; mono-lib: hosting, observability, web, mediator, identity, data. Code: `engineering/codebase/wow-two-sdk-beta-be/`"
     repositories: [wow-two-sdk-beta/wow-two-sdk-beta.be]
@@ -384,6 +421,7 @@ entries:
     workspace: wow2-backbone
     kind: sdk
     deploy: none
+    stage: Prototype
     status: "Active (beta)"
     purpose: "fe sdk — `@wow-two-beta/fe` (npm), Vue 3 components, application adapters, browser capabilities. Code: `engineering/codebase/wow-two-sdk-beta-fe/`; the parked React `@wow-two-beta/ui` sits in `engineering/codebase/wow-two-front-beta-sdk/`"
     repositories: [wow-two-sdk-beta/wow-two-sdk-beta.fe]
@@ -392,6 +430,7 @@ entries:
     workspace: wow2-backbone
     kind: sdk
     deploy: none
+    stage: Prototype
     status: "Active (beta)"
     purpose: "ios sdk — `WoW2SdkBetaIos` (SwiftPM, resolved by git tag), modules `WoW2Ios[{Layer}]`: themed SwiftUI components, theme tokens, API client, config, logging. Code: `engineering/codebase/wow-two-sdk-beta-ios/`"
     repositories: [wow-two-sdk-beta/wow-two-sdk-beta.ios]
@@ -400,6 +439,7 @@ entries:
     workspace: wow2-backbone
     kind: template
     deploy: none
+    stage: Prototype
     status: "Active"
     purpose: "Copyable product-repo template — the canonical conformant structure `create-repo` stamps out (a template, not a package)"
     repositories: [wow-two-sdk-beta/wow-two-sdk-beta.product-template]
@@ -408,6 +448,7 @@ entries:
     workspace: wow2-backbone
     kind: template
     deploy: none
+    stage: Prototype
     status: "Active"
     purpose: "Copyable domain-repo template — one SDK domain's NuGet family, npm package, service and image with tag-derived releases; `create-repo` stamps it with `SHAPE=domain` (a template, not a package)"
     repositories: []
@@ -417,6 +458,7 @@ entries:
     workspace: wow2-platform
     kind: platform
     deploy: wheelhouse
+    stage: Prototype
     status: "In progress: first Wheelhouse target `identity-prod` (Haven's instance on ocharo-vps), 2026-11-21"
     purpose: "Our own identity: user store, OIDC provider, hosted sign-in and admin console, shipped as an SDK library, a self-hosted image or a provided service."
     repositories: [wow-two-sdk-beta/wow-two-sdk-beta.identity]
@@ -425,6 +467,7 @@ entries:
     workspace: wow2-platform
     kind: platform
     deploy: none
+    stage: Prototype
     status: "Planned"
     purpose: "Provider routing with fallback, versioned prompts, an inference log with prices, and model evals."
     repositories: [wow-two-sdk-beta/wow-two-sdk-beta.ai]
@@ -435,6 +478,7 @@ entries:
     workspace: wow2-backbone
     kind: kb
     deploy: none
+    stage: Prototype
     status: "Stub"
     purpose: "Welcome page / index"
     repositories: [wow-two-kb/wow-two-kb.welcome]
@@ -443,6 +487,7 @@ entries:
     workspace: wow2-backbone
     kind: kb
     deploy: none
+    stage: Prototype
     status: "Has code"
     purpose: "EF Core ORM patterns"
     repositories: [wow-two-kb/wow-two-kb.dotnet.efcore]
@@ -451,6 +496,7 @@ entries:
     workspace: wow2-backbone
     kind: kb
     deploy: none
+    stage: Prototype
     status: "Has docs"
     purpose: "EF Core common issues & solutions"
     repositories: [wow-two-kb/wow-two-kb.dotnet.efcore.issues]
@@ -459,6 +505,7 @@ entries:
     workspace: wow2-backbone
     kind: kb
     deploy: none
+    stage: Prototype
     status: "Has code"
     purpose: "MediatR examples (Messages, Streams, PipelineBehavior)"
     repositories: [wow-two-kb/wow-two-kb.dotnet.mediatr]
@@ -467,6 +514,7 @@ entries:
     workspace: wow2-backbone
     kind: kb
     deploy: none
+    stage: Prototype
     status: "Has docs"
     purpose: "HttpClient REST docs"
     repositories: [wow-two-kb/wow-two-kb.dotnet.httpclient]
@@ -475,6 +523,7 @@ entries:
     workspace: wow2-backbone
     kind: kb
     deploy: none
+    stage: Prototype
     status: "Has code"
     purpose: "Async/concurrent patterns"
     repositories: [wow-two-kb/wow-two-kb.dotnet.concurrency]
@@ -483,6 +532,7 @@ entries:
     workspace: wow2-backbone
     kind: kb
     deploy: none
+    stage: Prototype
     status: "Has code"
     purpose: "Generic programming"
     repositories: [wow-two-kb/wow-two-kb.dotnet.generics]
@@ -491,6 +541,7 @@ entries:
     workspace: wow2-backbone
     kind: kb
     deploy: none
+    stage: Prototype
     status: "Has code"
     purpose: "IoC/DI container patterns"
     repositories: [wow-two-kb/wow-two-kb.dotnet.di]
@@ -499,6 +550,7 @@ entries:
     workspace: wow2-backbone
     kind: kb
     deploy: none
+    stage: Prototype
     status: "Has code"
     purpose: "Identity & auth"
     repositories: [wow-two-kb/wow-two-kb.dotnet.security.identity]
@@ -507,6 +559,7 @@ entries:
     workspace: wow2-backbone
     kind: kb
     deploy: none
+    stage: Prototype
     status: "Has code"
     purpose: "Base security framework"
     repositories: [wow-two-kb/wow-two-kb.dotnet.security.base]
@@ -515,6 +568,7 @@ entries:
     workspace: wow2-backbone
     kind: kb
     deploy: none
+    stage: Prototype
     status: "Has code"
     purpose: "ASP.NET Core Web API helpers"
     repositories: [wow-two-kb/wow-two-kb.dotnet.webapi]
@@ -523,6 +577,7 @@ entries:
     workspace: wow2-backbone
     kind: kb
     deploy: none
+    stage: Prototype
     status: "Has code"
     purpose: "HTTP/REST communication patterns"
     repositories: [wow-two-kb/wow-two-kb.dotnet.api.rest]
@@ -531,6 +586,7 @@ entries:
     workspace: wow2-backbone
     kind: kb
     deploy: none
+    stage: Prototype
     status: "Has code"
     purpose: "Event-based notifications"
     repositories: [wow-two-kb/wow-two-kb.dotnet.notifications]
@@ -539,6 +595,7 @@ entries:
     workspace: wow2-backbone
     kind: kb
     deploy: none
+    stage: Prototype
     status: "Has code"
     purpose: "Notifications framework"
     repositories: [wow-two-kb/wow-two-kb.dotnet.notifications.framework]
@@ -547,6 +604,7 @@ entries:
     workspace: wow2-backbone
     kind: kb
     deploy: none
+    stage: Prototype
     status: "Has code"
     purpose: "Performance optimization"
     repositories: [wow-two-kb/wow-two-kb.dotnet.optimization.general]
@@ -555,6 +613,7 @@ entries:
     workspace: wow2-backbone
     kind: kb
     deploy: none
+    stage: Prototype
     status: "Has code"
     purpose: "DB & memory optimization"
     repositories: [wow-two-kb/wow-two-kb.dotnet.optimization.db]
@@ -563,6 +622,7 @@ entries:
     workspace: wow2-backbone
     kind: kb
     deploy: none
+    stage: Prototype
     status: "Has code"
     purpose: "AutoMapper patterns"
     repositories: [wow-two-kb/wow-two-kb.dotnet.mapping]
@@ -571,6 +631,7 @@ entries:
     workspace: wow2-backbone
     kind: kb
     deploy: none
+    stage: Prototype
     status: "Has code"
     purpose: "File I/O"
     repositories: [wow-two-kb/wow-two-kb.dotnet.files]
@@ -579,6 +640,7 @@ entries:
     workspace: wow2-backbone
     kind: kb
     deploy: none
+    stage: Prototype
     status: "Has code"
     purpose: "Data access abstractions"
     repositories: [wow-two-kb/wow-two-kb.dotnet.data.abstractions]
@@ -587,6 +649,7 @@ entries:
     workspace: wow2-backbone
     kind: kb
     deploy: none
+    stage: Prototype
     status: "Has code"
     purpose: "Background jobs & scheduling"
     repositories: [wow-two-kb/wow-two-kb.dotnet.jobs]
@@ -595,6 +658,7 @@ entries:
     workspace: wow2-backbone
     kind: kb
     deploy: none
+    stage: Prototype
     status: "Has code"
     purpose: ".NET framework patterns"
     repositories: [wow-two-kb/wow-two-kb.dotnet.framework]
@@ -605,6 +669,7 @@ entries:
     workspace: wow2-apps
     kind: app
     deploy: none
+    stage: Prototype
     status: "Local repository; uncalibrated model; no version track"
     purpose: "DS3-150 bandage machine parameter analysis and Vue/.NET educational 3D simulator"
     repositories: []
@@ -614,6 +679,7 @@ entries:
     workspace: wow2-apps
     kind: app
     deploy: none
+    stage: Prototype
     status: "Local repository; mapping under review; no version track"
     purpose: "Private home reference mapping and layered Vue/.NET 3D renovation workbench"
     repositories: []
@@ -625,6 +691,7 @@ entries:
     workspace: wow2-games
     kind: sdk
     deploy: none
+    stage: Prototype
     status: "v0.1 open; linked, not published"
     purpose: "Browser 3D game engine on three.js WebGPU: `@wow-two-games/engine`, its studio and character tools. Code: `engineering/codebase/wow-two-games-engine/`"
     repositories: [wow-two-games/wow-two-games.engine]
@@ -633,6 +700,7 @@ entries:
     workspace: wow2-games
     kind: app
     deploy: none
+    stage: Prototype
     status: "v0.1 open; the co-op sniper prototype; links the engine checkout"
     purpose: "The player-facing client: the Vue web app over the engine today, a room server and game modes later. Code: `engineering/codebase/play.frontend-services/`"
     repositories: [wow-two-games/wow-two-games.play]
@@ -642,6 +710,7 @@ entries:
     workspace: wow2-games
     kind: app
     deploy: none
+    stage: Prototype
     status: "Rooms service v0.1: rooms by code, signed join tickets; in memory, not deployed"
     purpose: "The platform's backend services: Rooms now, Content next"
     repositories: [wow-two-games/wow-two-games.services]

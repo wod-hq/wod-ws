@@ -90,7 +90,7 @@
     "entry": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["slug", "name", "workspace", "kind", "deploy", "status", "purpose", "repositories"],
+      "required": ["slug", "name", "workspace", "kind", "deploy", "stage", "status", "purpose", "repositories"],
       "properties": {
         "slug": {
           "$ref": "#/$defs/slug",
@@ -102,6 +102,10 @@
         "deploy": {
           "enum": ["wheelhouse", "ci", "none"],
           "description": "wheelhouse: Wheelhouse deploys it; ci: CI deploys it; none: nothing runs."
+        },
+        "stage": {
+          "enum": ["Prototype", "Internal", "Pilot", "Stable"],
+          "description": "Product stage; every product starts at Prototype, only the developer moves it on."
         },
         "status": { "$ref": "#/$defs/text" },
         "purpose": { "$ref": "#/$defs/text" },

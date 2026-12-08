@@ -260,10 +260,10 @@ def repo_name(entry):
 
 def table(rows, wide):
     if wide:
-        lines = ["| Repo / local folder | Purpose | Status |", "|---|---|---|"]
+        lines = ["| Repo / local folder | Purpose | Status | Stage |", "|---|---|---|---|"]
     else:
-        lines = ["| Repo | Purpose | Status |", "|------|---------|--------|"]
-    return "\n".join(lines + ["| %s | %s | %s |" % row for row in rows])
+        lines = ["| Repo | Purpose | Status | Stage |", "|------|---------|--------|-------|"]
+    return "\n".join(lines + ["| %s | %s | %s | %s |" % row for row in rows])
 
 
 def org_section(org, entries):
@@ -275,7 +275,7 @@ def org_section(org, entries):
         if local and local != "workbench/%s/%s" % (org["slug"], name):
             cell += " · `%s`" % local
             wide = True
-        rows.append((cell, entry["purpose"], entry["status"]))
+        rows.append((cell, entry["purpose"], entry["status"], entry["stage"]))
     host = org["url"].split("://", 1)[1]
     heading = org["slug"] + (" (%s)" % org["label"] if org.get("label") else "")
     blocks = ["## " + heading, "Org: [%s](%s) — %s." % (host, org["url"], org["description"])]
@@ -290,7 +290,7 @@ def hub_section(hub, entries):
     for entry in entries:
         repository = entry["repositories"][0] if entry["repositories"] else repo_name(entry)
         cell = "`%s`" % repository + (" · `%s`" % entry["local"] if entry.get("local") else "")
-        rows.append((cell, entry["purpose"], entry["status"]))
+        rows.append((cell, entry["purpose"], entry["status"], entry["stage"]))
     url = "https://github.com/" + hub["repository"]
     line = "Hub: [%s](%s) — %s." % (hub["repository"], url, hub["description"])
     return "\n\n".join(["## " + hub["name"], line, table(rows, True)])

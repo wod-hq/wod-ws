@@ -1,6 +1,6 @@
 # Breaking changes
 
-*Last updated: 2026-10-26*
+*Last updated: 2026-12-08*
 
 > When an infrastructure change may break the SDKs, domain repos, products, their data or their deployments.
 > Use case — a redesign that improves structure, governance or safety and breaks its consumers on the way.
@@ -17,10 +17,11 @@
 
 ## Scope
 
-- applies to every product with no external users — all of them on 2026-10-26.
+- applies to every product in the `Prototype` and `Internal` [stages](product-stages.md), read from its catalog
+  `stage` (developer, 2026-12-08).
 - must give a product with external users a data migration and a cut-over for each breaking change; its consumers
   in the SDKs stay free to break.
-- must record a product's first external users in its `catalog.yml` status, so this scope can be read off the hub.
+- must move a product to `Pilot` when its first external users arrive, so this scope can be read off the hub.
 
 ---
 

@@ -1,6 +1,6 @@
 # Catalog
 
-*Last updated: 2026-10-29*
+*Last updated: 2026-12-08*
 
 > `catalog.yml` at the root of each hub repository: every repository and app the hub owns, one entry per product.
 > Purpose — one machine-readable source per owner: Wheelhouse imports from every hub; `.claude/repo-registry.md` renders them all.
@@ -108,7 +108,9 @@ entries:
 | `workspace` | one the same hub declares — see [Hubs](#hubs) |
 | `kind` | `core` · `meta` · `platform` · `backbone` · `sdk` · `kb` · `app` · `venture` · `template` |
 | `deploy` | `wheelhouse` · `ci` · `none` |
+| `stage` | `Prototype` · `Internal` · `Pilot` · `Stable` — [product stages](../../product-stages.md) |
 
+- must give every entry a `stage`; a new entry starts at `Prototype`, and only the developer's word moves it on.
 - must take a deployable's slug from its [deploy descriptor](../../../deployment/descriptor/deploy-descriptor.md#rules).
 - must pick `local` by the [workbench layout](../layout/workbench-layout.md#catalog-mapping).
 - must check out an entry's other repositories beside the primary, each under its own name.
