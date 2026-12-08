@@ -287,6 +287,22 @@ entries:
     purpose: "Source Collection and Feed Delivery. Scheduled pipelines capture, normalize and deliver records to connected products; its source readers ship in the same repo."
     repositories: [wow-two-sdk-beta/wow-two-sdk-beta.scfd]
     local: workbench/wow-two-sdk-beta/wow-two-sdk-beta.scfd
+  - slug: browser
+    name: Browser
+    workspace: wow2-platform
+    kind: platform
+    deploy: none
+    status: "In progress (beta): v0.1, not published"
+    purpose: "Engine-independent browser contract and its Chromium adapters: sessions, pages, frames, cookies, stealth and navigation guards for products that read the rendered web."
+    repositories: [wow-two-sdk-beta/wow-two-sdk-beta.browser]
+  - slug: ore
+    name: ORE
+    workspace: wow2-platform
+    kind: platform
+    deploy: none
+    status: "In progress (beta): v0.1, not published"
+    purpose: "Outbound Request Execution. Sends HTTP requests and fetches pages under host policy, with typed outcomes over direct, proxy, IP-lease or browser routes."
+    repositories: [wow-two-sdk-beta/wow-two-sdk-beta.ore]
   - slug: wow-two-platform-github
     name: wow-two-platform/.github
     workspace: wow2-backbone

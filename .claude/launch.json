@@ -824,7 +824,7 @@
         "-C",
         "workbench/wow-two-sdk-beta/wow-two-sdk-beta.scfd/engineering/codebase/scfd.frontend-services",
         "--filter",
-        "@harvest/web",
+        "@scfd/web",
         "dev:demo",
         "--port",
         "8399",
@@ -839,7 +839,7 @@
         "-C",
         "workbench/wow-two-sdk-beta/wow-two-sdk-beta.scfd/engineering/codebase/scfd.frontend-services",
         "--filter",
-        "@harvest/web",
+        "@scfd/web",
         "dev:http",
         "--host",
         "127.0.0.1",
@@ -859,7 +859,7 @@
         "-C",
         "workbench/wow-two-sdk-beta/wow-two-sdk-beta.scfd/engineering/codebase/scfd.frontend-services",
         "--filter",
-        "@harvest/web",
+        "@scfd/web",
         "dev:demo",
         "--host",
         "127.0.0.1",
@@ -898,6 +898,18 @@
         "ROOM_SERVER": "http://127.0.0.1:8426"
       },
       "port": 5185
+    },
+    {
+      "name": "ore-playground",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": [
+        "run",
+        "--project",
+        "workbench/wow-two-sdk-beta/wow-two-sdk-beta.ore/engineering/codebase/ore.backend-services/tools/Ore.Playground",
+        "--launch-profile",
+        "https"
+      ],
+      "port": 8425
     }
   ]
 }

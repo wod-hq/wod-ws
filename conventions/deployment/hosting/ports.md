@@ -1,9 +1,9 @@
 # Port Ledger
 
-*Last updated: 2026-11-17*
+*Last updated: 2026-12-05*
 
 > Single source of truth for allocated dev ports — **check here before picking one** to avoid collisions.
-> Backend rule: a **single `https` profile** binds two ports per service — **HTTPS on the even port, HTTP on the adjacent odd port** (`even`, `even + 1`); TLS terminated upstream in prod — see [backend/launch-profiles.md](../../development/backend/dotnet/shapes/service/platform/startup/launch-profiles.md). Frontend (Vite) = an **even** port (HTTPS via mkcert).
+> Backend rule: a **single `https` profile** binds two ports per service — **HTTPS on the even port, HTTP on the adjacent odd port** (`even`, `even + 1`); TLS terminated upstream in prod — see [backend/launch-profiles.md](../../development/backend/dotnet/shapes/service/platform/startup/launch-profiles.md). Frontend (Vite) = an **even** port (HTTPS via mkcert). A compose stack serves HTTPS on its allocated port at `{name}.dev.localhost` — see [local-tls.md](local-tls.md).
 
 ## Allocated
 
@@ -67,6 +67,7 @@
 | harvest-adapters | API · Vite | 8400 https / 8401 http · 8402 |
 | events | API · Vite · local PostgreSQL | 8410 https / 8411 http · 8412 · 8414 |
 | ai | API · Vite · local PostgreSQL | 8420 https / 8421 http · 8396 · 8422 |
+| wow-two-sdk-beta.ore | playground (`tools/Ore.Playground`) | 8424 https / 8425 http |
 
 | transportbrain (hackathon Track 2 submission) | API | 8246 https / 8247 http |
 | tbs.demo | demo — jury-facing solution page, own repo + Vercel (Vite) | 8248 |
@@ -92,8 +93,9 @@
 | ocharo-marketing | Catalogue publication preview (static, loopback) | 8775 |
 | ocharo-platform image worker review | private loopback HTTP worker | 8360 |
 | ocharo-identity (Ocharo's local Identity instance, compose) | Identity · PostgreSQL · mailpit UI / SMTP | 8404 https / 8405 http · 8406 · 8408 / 8409 |
+| scfd | design database (loopback PostgreSQL for DataGrip) | 8428 |
 
-**Next free backend even port: 8424.** Append a row whenever you allocate, and move this number past every port the row takes, its Vite port included.
+**Next free backend even port: 8430.** Append a row whenever you allocate, and move this number past every port the row takes, its Vite port included.
 
 Ocharo Marketing Vite moved from the duplicate `8242` allocation to `8358` on 2026-09-29.
 Ocharo Desk Vite moved from `8266` (home-atlas) to `8378`, and its Compose API from `8268`/`8269` (surface-pattern) to `8376` https / `8377` http, on 2026-10-17.

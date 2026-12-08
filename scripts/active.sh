@@ -86,6 +86,8 @@ PROJECTS=(
   "harvest|wow-two-sdk-beta/wow-two-sdk-beta.scfd/engineering/codebase/scfd.backend-services/SCFD.BackendServices.slnx|wow-two-sdk-beta/wow-two-sdk-beta.scfd/engineering/codebase/scfd.frontend-services"
   "events|wow-two-sdk-beta/wow-two-sdk-beta.events/engineering/codebase/events.backend-services/Events.BackendServices.slnx|wow-two-sdk-beta/wow-two-sdk-beta.events/engineering/codebase/events.frontend-services"
   "ai|wow-two-sdk-beta/wow-two-sdk-beta.ai/engineering/codebase/ai.backend-services/Ai.BackendServices.slnx|wow-two-sdk-beta/wow-two-sdk-beta.ai/engineering/codebase/ai.frontend-services"
+  "browser|wow-two-sdk-beta/wow-two-sdk-beta.browser/engineering/codebase/browser.backend-services/Browser.BackendServices.slnx|-"
+  "ore|wow-two-sdk-beta/wow-two-sdk-beta.ore/engineering/codebase/ore.backend-services/Ore.BackendServices.slnx|-"
 )
 
 MODE="both"     # both | backend | frontend
