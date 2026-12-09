@@ -1,6 +1,6 @@
 # Domain structure
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-09*
 
 > Shape of a domain repo — one SDK domain's be packages, fe package, service and image in one repo: when a domain
 > earns one, naming, layout, layers, docs and releases.
@@ -219,6 +219,26 @@ packages (2026-12-06, 15 search queries, so biased toward those words).
   ([architecture tests](../../backend/dotnet/core/mla/constructs/architecture-tests.md)).
 - must name a family's test projects `{Domain}.{Family}.Tests.{Tier}`, such as `Scfd.Sources.Tests.Unit`.
 - may move a family to its own repo by moving its folder; its name already carries the domain.
+
+---
+
+## To extract
+
+Packages bound for a repo that does not exist yet live in the host's backend solution, shaped as that repo will be,
+so extraction moves one folder and renames nothing (developer, 2026-12-09: SCFD's social media pieces go to their own
+repo, and SCFD keeps using them).
+
+- must place them in `to-extract/{target-slug}/` beside `packages/`, mirroring the target repo's backend layout --
+  `packages/{Layer}/`, and `service/{Target}.Api/` once it has a host.
+- must group them in the solution as `ToExtract/{Target}/Packages/` and `ToExtract/{Target}/Services/`.
+- must name them for the target repo from the first commit -- `WoW2.Sdk.Beta.Be.{Target}.{Layer}`, namespace root
+  `WoW.Two.Sdk.Beta.Be.{Target}` -- never the host's domain.
+- must keep them free of the host: they reference the SDK and their own target's packages only, and the host
+  references them.
+- must pack and publish them with the host's family until the target repo exists; the target repo's first release
+  starts above the host's last one.
+- may start a target as bare constants and refine it at extraction (developer, 2026-12-09: Telegram and Instagram
+  hosts open `SocialMedia.Abstractions`).
 
 ---
 
