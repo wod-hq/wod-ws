@@ -37,6 +37,94 @@ class CommandBoundaryTests(unittest.TestCase):
             with self.subTest(command=command):
                 self.assertEqual(self.verdict(command), 2)
 
+    REPO = str(GUARD.parents[2])
+    WRITES = ["git reset --hard", "git push --force origin main", f"git -C {REPO} reset --hard"]
+
+    def test_a_newline_separates_commands_like_a_semicolon(self):
+        for write in self.WRITES:
+            for command in [f"ls\n{write}", f"{write}\nls", f"echo hi\n\n{write}", f"ls\r\n{write}\r\n",
+                            f"ls &&\n{write}", f"ls;\n{write}", f"(\n{write}\n)", f"cd sub\n{write}"]:
+                with self.subTest(command=command):
+                    self.assertEqual(self.verdict(command), 2)
+
+    def test_a_directory_change_still_hides_the_repository_on_a_later_line(self):
+        self.assertEqual(self.verdict("cd sub\ngit status"), 0)
+        self.assertEqual(self.verdict("cd sub\ngit reset --hard"), 2)
+
+    def test_a_line_continuation_is_not_a_separator(self):
+        self.assertEqual(self.verdict("ls \\\n -la"), 0)
+        self.assertEqual(self.verdict("ls \\\r\n -la"), 0)
+        for command in ["git \\\n reset --hard", f"git -C {self.REPO} \\\n  reset --hard",
+                        "git push \\\n --force origin main", "gi\\\nt reset --hard"]:
+            with self.subTest(command=command):
+                self.assertEqual(self.verdict(command), 2)
+
+    def test_multi_line_reads_stay_allowed(self):
+        for command in ["ls\ngit status", "git status\n", "ls\r\ngit log --oneline\r\n", "git status\n\n\ngit diff",
+                        'echo "ls\ngit reset --hard"', "echo 'ls\ngit reset --hard'", 'git log --format="a\nb"']:
+            with self.subTest(command=command):
+                self.assertEqual(self.verdict(command), 0)
+
+    def test_a_quoted_newline_keeps_the_verdict_of_one_line(self):
+        for multi, single in [('git commit -m "line1\nline2"', 'git commit -m "line1 line2"'),
+                              ("git commit -m 'line1\nline2'", "git commit -m 'line1 line2'"),
+                              ('git tag -a v1 -m "a\nb"', 'git tag -a v1 -m "a b"')]:
+            with self.subTest(command=multi):
+                self.assertEqual(self.verdict(multi), self.verdict(single))
+
+    def test_an_unbalanced_quote_still_splits_on_newlines(self):
+        for command in ["echo 'x\ngit reset --hard", "# don't\ngit reset --hard"]:
+            with self.subTest(command=command):
+                self.assertEqual(self.verdict(command), 2)
+
+    def test_the_body_of_a_quoted_heredoc_is_scanned_like_any_line(self):
+        # Fail-safe: the guard cannot tell a heredoc body from code, so a quoted body that holds a git command
+        # is refused too (an accepted over-refusal); a body without one keeps its verdict.
+        for opener in ["cat <<'EOF' > f", 'cat <<"EOF" > f', "cat <<\\EOF > f", "cat <<-'EOF' > f", "cat > f <<'EOF'"]:
+            for write in self.WRITES:
+                with self.subTest(opener=opener, write=write):
+                    body = f"{opener}\nnote\n{write}\nEOF"
+                    self.assertEqual(self.verdict(body), 2)
+                    self.assertEqual(self.verdict(body + "\nls"), 2)
+                    self.assertEqual(self.verdict(body + f"\n{write}"), 2)
+        self.assertEqual(self.verdict("cat <<-'EOF' > f\n\tgit reset --hard\n\tEOF\nls"), 2)
+        self.assertEqual(self.verdict("x=$(cat <<'EOF'\ngit reset --hard\nEOF\n)\nls"), 2)
+        self.assertEqual(self.verdict("cat <<'EOF' > f\nnote\nEOF\nls"), 0)
+
+    def test_a_commit_message_heredoc_keeps_the_verdict_of_a_plain_message(self):
+        for message in ["fix: a thing", "fix: don't break it\n\nsecond line"]:
+            with self.subTest(message=message):
+                heredoc = f"git commit -m \"$(cat <<'EOF'\n{message}\nEOF\n)\""
+                self.assertEqual(self.verdict(heredoc), self.verdict("git commit -m msg"))
+
+    def test_a_delimiter_with_text_after_its_quote_hides_nothing(self):
+        self.assertEqual(self.verdict("cat <<'E'F\nEF\ngit reset --hard\nE"), 2)
+
+    def test_a_heredoc_marker_in_a_default_value_hides_nothing(self):
+        self.assertEqual(self.verdict("echo ${x:-<<'EOF'}\ngit reset --hard\nEOF"), 2)
+
+    def test_a_heredoc_marker_in_a_substitution_pattern_hides_nothing(self):
+        self.assertEqual(self.verdict("echo ${x/<<'EOF'/}\ngit reset --hard\nEOF"), 2)
+
+    def test_a_shift_in_an_arithmetic_command_hides_nothing(self):
+        self.assertEqual(self.verdict("(( x=1<<'2' ))\ngit reset --hard\n2"), 2)
+
+    def test_a_shift_in_an_arithmetic_expansion_hides_nothing(self):
+        self.assertEqual(self.verdict('echo $((1<<"2"))\ngit reset --hard\n2'), 2)
+
+    def test_a_heredoc_marker_in_an_array_assignment_hides_nothing(self):
+        self.assertEqual(self.verdict("a=(<<'EOF')\ngit reset --hard\nEOF"), 2)
+
+    def test_an_unquoted_heredoc_body_is_still_scanned(self):
+        for write in self.WRITES:
+            for command in [f"cat <<EOF > f\n{write}\nEOF", f"cat <<-EOF > f\n{write}\nEOF\nls",
+                            f"cat <<EOF\ndon't\nEOF\n{write}\necho can't",
+                            f"cat <<'EOF'\n{write}", f"cat <<'EOF'\nnote\nEOF2\n{write}",
+                            f"# a heredoc <<'EOF' in a comment\n{write}\ncat <<'EOF' > f\nbody\nEOF"]:
+                with self.subTest(command=command):
+                    self.assertEqual(self.verdict(command), 2)
+        self.assertEqual(self.verdict("cat <<EOF > f\nnote\nEOF\nls"), 0)
+
 
 class TemporaryIndexTests(SwitchHarness):
     """A commit-creating call with `GIT_INDEX_FILE` set never runs, the repository's commit flag being ON."""
@@ -76,12 +164,12 @@ class TemporaryIndexTests(SwitchHarness):
             "GIT_INDEX_FILE=/tmp/i git diff --cached",
             "export GIT_INDEX_FILE=/tmp/i; git status; git diff",
             "echo 'GIT_INDEX_FILE=/tmp/i git commit'",
-            "cat <<'EOF'\nGIT_INDEX_FILE=/tmp/i git commit -m x\nEOF",
             self.commit.replace("added a thing", "refused GIT_INDEX_FILE=x"),
         ]:
             with self.subTest(command=command):
                 self.assertEqual(0, self.guard(command).returncode)
-        for command in [  # blocked as a chained commit, not by the temporary-index rule
+        for command in [  # blocked as a chained commit (a heredoc body line included), not by the temporary-index rule
+            "cat <<'EOF'\nGIT_INDEX_FILE=/tmp/i git commit -m x\nEOF",
             "GIT_INDEX_FILE=/tmp/i git diff; git commit -m x",
             "(export GIT_INDEX_FILE=/tmp/i; git status); git commit -m x",
             "export GIT_INDEX_FILE=/tmp/i; git status; unset GIT_INDEX_FILE; git commit -m x",

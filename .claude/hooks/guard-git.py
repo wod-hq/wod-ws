@@ -236,15 +236,63 @@ CMD_PREFIXES = {"sudo", "env", "command", "nohup", "time", "exec", "builtin", "t
 # ------------------------------------------------------------------ parsing
 
 
+def command_lines(cmd):
+    """Split a shell string at each newline outside quotes and comments, as the shell reads its lines.
+
+    `\\<newline>` joins two lines and a quoted newline stays in its line. No line is skipped: a heredoc body is
+    scanned like any other line, so a quoted one that holds a git command may be refused. A `'` inside a word
+    is most likely an apostrophe in prose (`don't` in a heredoc body), so the lines it spans are scanned too."""
+    lines, extra, cur, quote, i = [], [], [], None, 0
+    while i < len(cmd):
+        c = cmd[i]
+        if quote:
+            step = 2 if c == "\\" and quote == '"' else 1
+            cur.append(cmd[i:i + step])
+            quote = None if c == quote else quote
+            i += step
+        elif c == "\\":
+            if cmd.startswith(("\n", "\r\n"), i + 1):  # a continuation: the shell drops both characters
+                i += 3 if cmd[i + 1] == "\r" else 2
+            else:
+                cur.append(cmd[i:i + 2])
+                i += 2
+        elif c in "'\"":
+            if c == "'" and cmd[i - 1:i].isalnum():
+                end = cmd.find("'", i + 1)
+                span = cmd[i + 1:len(cmd) if end < 0 else end]
+                extra += span.split("\n") if "\n" in span else []
+            quote = c
+            cur.append(c)
+            i += 1
+        elif c == "#" and (not cur or cur[-1][-1] in " \t\r;&|()"):  # a comment: a quote in it opens nothing
+            end = cmd.find("\n", i)
+            end = len(cmd) if end < 0 else end
+            cur.append(cmd[i:end])
+            i = end
+        elif c == "\n":
+            lines.append("".join(cur))
+            cur, i = [], i + 1
+        else:
+            cur.append(c)
+            i += 1
+    return lines + ["".join(cur)] + extra
+
+
 def tokenize(cmd):
-    """Split a shell string into tokens, keeping `&&` / `;` / `|` as their own token."""
-    try:
-        lex = shlex.shlex(cmd, posix=True, punctuation_chars=True)
-        lex.whitespace_split = True
-        lex.commenters = ""
-        return list(lex)
-    except ValueError:  # unbalanced quotes — degrade to a permissive split
-        return re.sub(r"(&&|\|\||;|\||&|\(|\))", r" \1 ", cmd).split()
+    """Split a shell string into tokens, keeping `&&` / `;` / `|` as their own token and each line break as "\\n"."""
+    out = []
+    for number, line in enumerate(command_lines(cmd)):
+        out += ["\n"] if number else []
+        try:
+            lex = shlex.shlex(line, posix=True, punctuation_chars=True)
+            lex.whitespace_split = True
+            lex.commenters = ""
+            out += list(lex)
+        except ValueError:  # unbalanced quotes — degrade to a permissive split, line breaks included
+            for part, text in enumerate(re.sub(r"\\\r?\n", "", line).split("\n")):
+                out += ["\n"] if part else []
+                out += re.sub(r"(&&|\|\||;|\||&|\(|\))", r" \1 ", text).split()
+    return out
 
 
 def invocations(cmd, binaries):
