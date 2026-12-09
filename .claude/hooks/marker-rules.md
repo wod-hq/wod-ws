@@ -124,6 +124,13 @@ and never work started only to use up the window. Sent with no task, propose up 
 from this workspace's `system/planning/planning-board.md` and start none. The next message without
 `-surplus` routes normally.
 
+## @@lego
+
+`-lego` -- check the design against [Lego grain](conventions/development/lego-grain.md). Read the doc, run its
+four-question test on every type, model, file or package the work in front of you touches, and report what to split,
+what to fold back and what needs a scale or defaults, one bullet each with `file:line`. Not `-verify`: `-lego` judges
+a design, it does not observe a run.
+
 ## @@commit_on
 
 `~commit_on <repo>` — enable the repository's commit flag (ordinary commits and rewrites of unpushed commits); it

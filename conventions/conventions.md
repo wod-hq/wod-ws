@@ -154,6 +154,7 @@ Rules every product obeys, whatever the stack. A convention that touches one lin
 
 ## development — index: [development/development-conventions.md](development/development-conventions.md)
 
+**Cross-area:** [lego-grain.md](development/lego-grain.md) -- the default design lens: split what a second consumer could take alone, never below one choice; key `-lego`.
 Cross-area: **[dev-cycle.md](development/dev-cycle.md)** — 2-cycle app↔SDK maturation (implement in-app → extract to SDK + conventions → adopt across the named active apps).
 Cross-area: **[breaking-changes.md](development/breaking-changes.md)** — any infrastructure change may break the SDKs, products and their data when it improves something, while a product has no external users.
 Cross-area: **[product-stages.md](development/product-stages.md)** — `Prototype` until every module is reviewed once, then `Internal` · `Pilot` · `Stable` by who relies on it; a later stage only on the developer's word.

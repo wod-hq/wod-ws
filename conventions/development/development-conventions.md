@@ -11,6 +11,8 @@
 | [backend/](backend/dotnet/dotnet-conventions.md) | .NET code style — documentation, code-org, entities, enums, services, architecture, db, API, launch-profiles |
 | [frontend/](frontend/frontend-conventions.md) | TypeScript, cut twice — `core/` by scope · `shapes/` by shape |
 
+**Cross-area:** [lego-grain.md](lego-grain.md) -- the default design lens: split what a second consumer could take alone, never below one choice; key `-lego`.
+
 **Cross-area:** [dev-cycle.md](dev-cycle.md) — the 2-cycle app↔SDK maturation rhythm: implement a version in-app → extract stable blocks to the SDK + conventions → adopt across the active apps.
 
 **Cross-area:** [swappable-modules.md](swappable-modules.md) — engine-wrapping SDK modules: contract-first, adapter subpaths with optional peers, one conformance suite, one-line app engine pin.

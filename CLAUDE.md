@@ -4,6 +4,7 @@ Full-stack .NET + Vue developer ecosystem. `wow-two-ws` is a meta-repo (workspac
 
 ## Conventions
 
+- Designing anything -- a type, model, module, package or UI piece -> think in [Lego grain](conventions/development/lego-grain.md) first: split what a second consumer could take alone, never below one choice; `-lego` runs its test
 - Touching code, repo structure, naming or versioning → read **`conventions/conventions.md` first** (the index to every convention), then open only the file you need -- never pre-read, never skip
 - A convention applies to every repo; a repo's own `CLAUDE.md` / `.claude/rules/` overrides it for that repo
 - Frontend selection, React migration and exceptions → [frontend standard](conventions/development/repo/repo-conventions.md#frontend-standard)
