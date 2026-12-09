@@ -1,6 +1,6 @@
 # Architecture
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-09*
 
 > Arrangement selection and solution organization for backend services.
 
@@ -30,6 +30,7 @@
 | `Packages/` | packable projects of a domain repo |
 | `Services/` | hosts and their product layers |
 | `Platform/` | SDK-bound extractables |
+| `ToExtract/` | projects bound for a repo that does not exist yet, one folder per target repo |
 | `Libraries/` | product shared libraries outside service code |
 | `Tools/` | CLIs and developer utilities |
 | `Tests/` | test projects |
@@ -57,6 +58,23 @@
 <Folder Name="/Packages/Sources/">…</Folder>
 <Folder Name="/Packages/Sources/Tests/">…</Folder>
 <Folder Name="/Services/Scfd/Tests/">…</Folder>
+```
+
+### To extract
+
+Code bound for a repo that does not exist yet sits in the solution as that repo will hold it, so extraction moves one
+folder and renames nothing (developer, 2026-12-09: SCFD's social media packages).
+
+- must nest it as `ToExtract/{Target}/Packages/` and `ToExtract/{Target}/Services/`, each with its own `Tests/`
+  sub-folder, in PascalCase (`ToExtract/SocialMedia/Packages/`).
+- must keep the physical `to-extract/{target-slug}/` directory beside `packages/`, mirroring the target's `packages/`,
+  `service/` and `tests/` (`scfd.backend-services/to-extract/social-media/packages/Abstractions/`).
+- must allow the host's projects to reference `ToExtract/`, never the reverse.
+- must name, pack and publish it per [domain structure § To extract](../../../../../repo/structure/domain-structure.md#to-extract).
+
+```xml
+<Folder Name="/ToExtract/SocialMedia/Packages/">…</Folder>
+<Folder Name="/ToExtract/SocialMedia/Packages/Tests/">…</Folder>
 ```
 
 ---

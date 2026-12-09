@@ -228,9 +228,8 @@ Packages bound for a repo that does not exist yet live in the host's backend sol
 so extraction moves one folder and renames nothing (developer, 2026-12-09: SCFD's social media pieces go to their own
 repo, and SCFD keeps using them).
 
-- must place them in `to-extract/{target-slug}/` beside `packages/`, mirroring the target repo's backend layout --
-  `packages/{Layer}/`, and `service/{Target}.Api/` once it has a host.
-- must group them in the solution as `ToExtract/{Target}/Packages/` and `ToExtract/{Target}/Services/`.
+- must place and group them per [solution organization § To extract](../../backend/dotnet/shapes/service/architecture/architecture.md#to-extract)
+  -- `to-extract/{target-slug}/` on disk, `ToExtract/{Target}/` in the solution.
 - must name them for the target repo from the first commit -- `WoW2.Sdk.Beta.Be.{Target}.{Layer}`, namespace root
   `WoW.Two.Sdk.Beta.Be.{Target}` -- never the host's domain.
 - must keep them free of the host: they reference the SDK and their own target's packages only, and the host
