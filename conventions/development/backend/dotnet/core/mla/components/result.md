@@ -1,6 +1,6 @@
 # Result
 
-*Last updated: 2026-11-20*
+*Last updated: 2026-12-09*
 
 > Choosing and consuming the [result construct](../constructs/data/result.md) for recoverable failure.
 
@@ -34,6 +34,7 @@
 - must use `Result` for success without a value and failure with an `AppError`.
 - must use `Result<T>` for a non-null success value and failure with an `AppError`.
 - must use `Result<TSuccess, TFailure>` when callers branch on distinct typed failures.
+- must name a typed failure payload `{Subject}FailureModel` -- a [model](../constructs/data/model.md) inside the carrier, its closed kinds in a `{Subject}FailureType` enum.
 - must use a closed failure vocabulary for typed failures; handle every declared case.
 - must not assume an enum or class hierarchy alone makes every possible runtime value exhaustively checked.
 - must map a typed failure to the receiving boundary's error catalogue when crossing that boundary.
