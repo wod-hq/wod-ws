@@ -31,7 +31,10 @@ Developer, 2026-12-09: "validators for primitive types is a bad thing" -- the SD
   carries: a post source key and a publisher key are both `IValidator<string>` to the container.
 - must put a rule set for a primitive concept in a static `{Concept}ValidationExtensions` class in the validation
   package's `Extensions/` -- `KeyValidationExtensions.MustBeAPostSourceKey()` -- once two or more validators apply it;
-  a rule set one validator uses stays inline.
+  a domain rule set one validator uses stays inline.
+- must move a generic rule -- one that names no domain concept: trimmed text, an address's form -- out of the domain's
+  package even with one consumer: into the SDK, or a `to-extract` package bound for it; the caller keeps its own
+  message with `.WithMessage(...)` (developer, 2026-12-09: "scfd shouldn't own abstract url validations").
 - must let the parent decide cascade: each validator sets `RuleLevelCascadeMode` in its constructor, and a validation
   extension never calls `.Cascade()` -- it takes `IRuleBuilder<T, TProperty>`, so it can follow the parent's own rules
   (developer, 2026-12-09: "shouldn't the parent decide whether cascade or not").
