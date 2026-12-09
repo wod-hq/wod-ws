@@ -1,6 +1,6 @@
 # Version Track
 
-*Last updated: 2026-12-03*
+*Last updated: 2026-12-09*
 
 The only planning convention: a repository plans with one backlog and one folder per version, the iterations and
 capabilities a product ships in that version.
@@ -100,6 +100,18 @@ A repository plans with exactly two things, both under `engineering/planning/`:
 - must close with a `### Verification` iteration — always last, bare noun, ordered `[ ] {action} → {expected}`
   checks the agent runs itself (below)
 - must carry meta `**Status:** … · **Type:** … · **Started:** … · **Completed:** …` (those four only); declare a `Type`; title is a plain noun phrase
+
+## Confirmed files [REQUIRED]
+
+A file the developer confirmed in review is frozen for the rest of the version (developer, 2026-12-09: "don't edit
+confirmed files unless explicitly confirmed").
+
+- must list each file the developer confirms in the active version doc's `### Confirmed files`, right under the meta
+  line -- `File · Vector · Confirmed`, the path from the repository root; the one place a version doc names files
+- must keep the list until the version closes; where it moves then is decided at the close
+- must not edit a listed file unless the developer explicitly confirms that edit -- a caller that breaks against it is
+  fixed in the caller or recorded as a task
+- must name the listed files in the `Never:` line of every agent brief whose allowlist could reach them
 
 ---
 

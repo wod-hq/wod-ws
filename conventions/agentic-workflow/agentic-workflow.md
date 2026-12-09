@@ -41,6 +41,8 @@ me seeing confirmed code not updated yet confuses me"). Stage rule: [product sta
 This workspace only; eis-ws works differently.
 
 - must re-read this section and apply it to the open change when the developer types `-confirmed-first`.
+- must not edit a file the active version doc lists under `### Confirmed files` unless the developer explicitly
+  confirms that edit → [version track](../planning/version-track/version-track.md#confirmed-files-required).
 - must apply a confirmed change to its source in one step -- adds, renames, retypes and removals together, with no
   `[Obsolete]` shim, alias, or expand → switch callers → contract phases; the developer reviews the next component
   against the final shape, never a half-migrated one.
