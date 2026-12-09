@@ -32,8 +32,9 @@ Developer, 2026-12-09: "validators for primitive types is a bad thing" -- the SD
 - must put a rule set for a primitive concept in a static `{Concept}ValidationExtensions` class in the validation
   package's `Extensions/` -- `KeyValidationExtensions.MustBeAPostSourceKey()` -- once two or more validators apply it;
   a rule set one validator uses stays inline.
-- must start a chained rule set with `.Cascade(CascadeMode.Stop)` on an `IRuleBuilderInitial<T, TProperty>`, so it stops
-  at its first failure under any parent.
+- must let the parent decide cascade: each validator sets `RuleLevelCascadeMode` in its constructor, and a validation
+  extension never calls `.Cascade()` -- it takes `IRuleBuilder<T, TProperty>`, so it can follow the parent's own rules
+  (developer, 2026-12-09: "shouldn't the parent decide whether cascade or not").
 - must not wrap a single provider rule (`Matches(pattern)`, `MaximumLength(n)`) in an extension -- the constant it
   reads is the reusable piece ([Lego grain](../../../../../../../lego-grain.md) § *Floor*).
 - may give a primitive concept its own type (`PostSourceKey`) and then an `AbstractValidator` of that type.
