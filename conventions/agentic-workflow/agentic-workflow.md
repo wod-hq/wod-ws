@@ -28,17 +28,19 @@
 
 - An agent edits **only its assigned files** — state the allowlist in its brief; everything else is read-only to it.
 - A build / test failure rooted **outside your lane** → **STOP and report it** as a hand-off; don't "fix" it by editing or deleting another lane's files. A blocked `Api` build because a *library* changed is someone's hand-off, not your repair job.
-  - A break on a member an apply-at-source pass's manifest lists is expected, not a hand-off: wait for the pass, never repair it → § *Apply at source in Prototype*.
+  - A break on a member a `confirmed-first` pass's manifest lists is expected, not a hand-off: wait for the pass, never repair it → § *Confirmed first*.
 - Deleting a project, editing a `.sln` / `.csproj`, or rewiring DI is almost never a presentation / frontend lane's job — if your task seems to need it, it's the wrong lane: stop and flag.
 
 ---
 
-## Apply at source in Prototype
+## Confirmed first
 
-In a `Prototype` product a confirmed change lands in its source file at once, and its callers follow in a recorded
-order; the build may stay red in between (developer, 2026-12-09: "time is the most valuable thing, me seeing confirmed
-code not updated yet confuses me"). Stage rule: [product stages](../development/product-stages.md).
+`confirmed-first`: in a `Prototype` product a confirmed change lands in its source file at once, and its callers
+follow in a recorded order; the build may stay red in between (developer, 2026-12-09: "time is the most valuable thing,
+me seeing confirmed code not updated yet confuses me"). Stage rule: [product stages](../development/product-stages.md).
+This workspace only; eis-ws works differently.
 
+- must re-read this section and apply it to the open change when the developer types `-confirmed-first`.
 - must apply a confirmed change to its source in one step -- adds, renames, retypes and removals together, with no
   `[Obsolete]` shim, alias, or expand → switch callers → contract phases; the developer reviews the next component
   against the final shape, never a half-migrated one.

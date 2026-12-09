@@ -18,8 +18,8 @@
   consumers never move it out (developer, 2026-12-08).
   - A module confirmed once is not reworked without a review, so a full rewrite is affordable only in `Prototype`.
 - must apply a confirmed change at its source at once in `Prototype`, even while the build breaks, and have agents
-  update its callers in a recorded order -> [agentic workflow](../agentic-workflow/agentic-workflow.md#apply-at-source-in-prototype)
-  (developer, 2026-12-09).
+  update its callers in a recorded order -- `confirmed-first`, the developer's reminder `-confirmed-first` ->
+  [agentic workflow](../agentic-workflow/agentic-workflow.md#confirmed-first) (developer, 2026-12-09).
   - Confirmed code then shows its final shape, so the developer reviews the next component without tracking the
     pending adds, renames and removals.
 - must place a reviewed product by who relies on it, never by its age, version or deploy state.
