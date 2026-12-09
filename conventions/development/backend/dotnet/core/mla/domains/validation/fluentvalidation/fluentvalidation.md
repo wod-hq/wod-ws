@@ -1,6 +1,6 @@
 # FluentValidation
 
-*Last updated: 2026-11-25*
+*Last updated: 2026-12-09*
 
 > FluentValidation rule authoring behind the SDK [validation contract](../validation.md).
 
@@ -15,8 +15,28 @@
 - may supply a message when a format or domain constraint would otherwise be unclear.
 - must use `nameof` for referenced member names.
 - must extract a repeated pure check rather than repeat the same predicate across validators.
-- must document nested validator dependencies outer-to-inner through `seealso` or a single branch-table remark.
-- must document that extending a nested shape requires updating its validator.
+- must list nested validators outer-to-inner -- in a library its package `README.md`, elsewhere one `seealso` per
+  nested validator -- and note there that extending a nested shape requires updating its validator.
+
+### Nesting and primitives
+
+Developer, 2026-12-09: "validators for primitive types is a bad thing" -- the SDK's assembly scan registers every
+`AbstractValidator<T>`, internal ones included, so a validator of a primitive claims every value of that type.
+
+- must validate an object member through its own `AbstractValidator<TChild>`, attached with `SetValidator` or
+  `RuleForEach(...).SetValidator(...)`; the parent adds `NotNull()` on a required member, since a child validator
+  skips `null`.
+- must keep a check across a whole collection -- repeats, missing parents -- in the validator that owns the collection.
+- must never write an `AbstractValidator<T>` for a primitive -- `string`, a number, a `Guid` -- whatever concept it
+  carries: a post source key and a publisher key are both `IValidator<string>` to the container.
+- must put a rule set for a primitive concept in a static `{Concept}ValidationExtensions` class in the validation
+  package's `Extensions/` -- `KeyValidationExtensions.MustBeAPostSourceKey()` -- once two or more validators apply it;
+  a rule set one validator uses stays inline.
+- must start a chained rule set with `.Cascade(CascadeMode.Stop)` on an `IRuleBuilderInitial<T, TProperty>`, so it stops
+  at its first failure under any parent.
+- must not wrap a single provider rule (`Matches(pattern)`, `MaximumLength(n)`) in an extension -- the constant it
+  reads is the reusable piece ([Lego grain](../../../../../../../lego-grain.md) § *Floor*).
+- may give a primitive concept its own type (`PostSourceKey`) and then an `AbstractValidator` of that type.
 
 ---
 

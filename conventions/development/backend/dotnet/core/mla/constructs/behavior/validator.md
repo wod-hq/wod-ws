@@ -47,6 +47,8 @@
 - input-validation consumption and the `Validate` / `ValidateAndThrow` bridge →
   [validation](../../domains/validation/validation.md) § *Consumption*.
 - must not inherit a model's role suffix; renaming `ProductEntity` must not force a validator rename.
+- must not name a primitive's rule set a `Validator` -- it is a `{Concept}ValidationExtensions` class →
+  [FluentValidation](../../domains/validation/fluentvalidation/fluentvalidation.md) § *Nesting and primitives*.
 
 ```csharp
 // ✅ one wifi-content model, so the concept names it
