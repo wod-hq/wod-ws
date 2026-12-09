@@ -509,14 +509,12 @@ class StyleHookTests(unittest.TestCase):
 
     # ------------------------------------------------------------ ask children
 
-    def test_ask_children_are_printed_indented(self):
+    def test_ask_children_are_not_printed(self):
         reply = ('- Verdict.\n- Write two rules into `agentic-workflow.md`?\n'
                  '  - rule one: carry the ask\n  * rule two: list its values\n'
                  '    plain wrapped line\n  3. numbered value\n- Next ask?')
         out = self.asks(self.transcript([prompt_row(), text_row(reply), self.event_row()]))
-        self.assertEqual(['- Write two rules into `agentic-workflow.md`?',
-                          '  - rule one: carry the ask', '  - rule two: list its values',
-                          '  - plain wrapped line', '  - numbered value', '- Next ask?'],
+        self.assertEqual(['- Write two rules into `agentic-workflow.md`?', '- Next ask?'],
                          out.splitlines()[1:])
 
     def test_nested_question_is_a_child_not_a_second_ask(self):

@@ -38,8 +38,7 @@ reads the transcript backwards to the nearest HUMAN prompt and returns the asks 
 the newest reply that held any. Two uses:
   `check-style.py asks`  -- CLI mode, called by style-pulse.sh on an event turn;
                             prints the config's `asks` section plus one `- <ask>` line
-                            per open ask, each followed by its indented `  - <child>`
-                            lines (the values the ask needs), and nothing when none.
+                            per open ask (no child lines), and nothing when none.
   Stop safety net        -- on a turn that did not start from a human prompt, an ask
                             the final reply does not carry (carried()) is one more
                             compose finding, so the same once-per-turn continuation
@@ -858,7 +857,6 @@ def do_asks(raw, cfg):
         body = []
         for ask in asks:
             body.append("- " + ask)
-            body.extend("  - " + child for child in ask.children)
         print("\n".join(heading + body))
     except Exception as exc:   # noqa: BLE001 -- a bug here must never wedge a prompt
         print("STYLE CHECK BROKEN: open-asks scan: %s: %s -- open-asks list OFF this turn."
