@@ -1,6 +1,6 @@
 # Naming
 
-*Last updated: 2026-12-08*
+*Last updated: 2026-12-09*
 
 > Cross-cutting naming for backend types, members, and extension methods — the symbol name,
 > never its file, namespace, or project.
@@ -39,7 +39,7 @@
 - must keep any other dimension word and add `Type` after it: `LinkRole` becomes `LinkRoleType`, `ListingCurrency`
   `ListingCurrencyType`.
 - must name the member after its enum without the subject: `PostSourceReadMethod` gives `ReadMethod`, `LinkRoleType`
-  `RoleType`, `PostSourceType` `Type`, `PostStatus` `Status`. `RequestFailure.Type` uses `RequestFailureType` values
+  `RoleType`, `PostSourceType` `Type`, `PostStatus` `Status`. `RequestFailureModel.Type` uses `RequestFailureType` values
   such as `Timeout`.
 - must use `{Subject}TypeConstants` for a class of constant type identifiers.
 - must preserve identifiers required by frameworks and external contracts. A local enum follows the local convention
