@@ -1,6 +1,6 @@
 # Remarks
 
-*Last updated: 2026-12-07*
+*Last updated: 2026-12-09*
 
 > The `<remarks>` block — the detail a one-sentence `<summary>` cannot carry.
 > Optional by default; required only for the explicit consumer-contract cases below.
@@ -66,7 +66,10 @@ Everything else is cut:
 
 ### Representation and format
 
-- must document accepted syntax, regexes and normalization at the operation or validator that enforces them.
+- must enforce accepted syntax, regexes and normalization in the operation or validator that owns them.
+- must state them for consumers in the package `README.md` when the code ships as a library, never in a
+  `<remarks>` -- a validator's or a spec's XML doc keeps its `<summary>` (developer, 2026-12-09).
+- must not carry a rule list or a catalogue of shapes in any XML doc -- one line per rule belongs in the README.
 - must document wire and storage representations with their serializer or persistence contract.
 - must keep a shared format in one owning contract. A spec, entity and read model can all describe the same key
   through their property summaries.

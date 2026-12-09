@@ -1,6 +1,6 @@
 # Documentation
 
-*Last updated: 2026-12-07*
+*Last updated: 2026-12-09*
 
 > XML-doc index — the cross-cutting format and the per-block table; each block's rules live in `documentation/`.
 
@@ -61,6 +61,9 @@ Most bad doc comments are true sentences filed in the wrong place. Route by **au
 - what a caller must do to use it correctly → consumer → `<remarks>`, imperative
 - what input an operation accepts and how it handles it → accepting operation → its contract, with rules
   owned by the validator or persistence constraint that enforces them
+- a library's rule reference -- accepted syntax, rule lists, shape catalogues, allowed pairs, what each validator
+  checks → consumer → the package `README.md` (its `PackageReadmeFile`), never an XML doc; the XML doc keeps only
+  what the type or member is (developer, 2026-12-09: "xml docs must show only what's essential")
 - why the code is written this way; a format's or a literal's provenance → maintainer → `//` beside the code
 - a policy binding many types (naming, layering) → team → a convention doc in `conventions/`, never a member's doc
 
