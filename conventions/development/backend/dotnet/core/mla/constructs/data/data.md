@@ -1,6 +1,6 @@
 # Data components
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-09*
 
 > The component kinds that carry data, with value or entity identity defined by their role.
 > Purpose — a data component is inert until something reads it, which is why it is MLA rather than LLA.
@@ -22,7 +22,7 @@
 | [enums](enums.md) | a closed set of named options we own |
 | [reference data](reference-data.md) | a set a third party owns, kept as a data file |
 | [settings](settings.md) | the record a configuration section binds into |
-| [options](options.md) | the record a caller fills in code, defaults already set |
+| [options](options.md) | the record code fills -- defaults set for a caller's delegate, none for a module's build |
 | [spec](spec.md) | declarative input consumed by behavior |
 | [capabilities](capabilities.md) | supported operations, a kind of model |
 | [entity configuration](../../domains/persistence/access/ef/entity-configuration.md) | an EF mapping for one entity |

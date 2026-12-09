@@ -1,6 +1,6 @@
 # Options
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-12-09*
 
 > The class a caller fills in code to steer a component's behavior; it binds to no configuration section.
 > Purpose — an `Add*` extension ships working defaults, so the caller overrides only what differs.
@@ -41,6 +41,8 @@
   settable members without losing `with` or its value equality.
 - defaults → [constructs](../constructs.md) § *`Settings` vs `Options`*.
 - required-member enforcement → [constructs](../constructs.md) § *`Settings` vs `Options`*.
+- module options: every member required, no initialiser, built by code from the module's Settings
+  -> [constructs](../constructs.md#module-configuration)
 
 ### Type name
 - must suffix with `Options` — `SqlNamingOptions`, `DbUpOptions`.

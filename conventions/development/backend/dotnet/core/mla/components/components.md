@@ -1,6 +1,6 @@
 # Components
 
-*Last updated: 2026-10-16*
+*Last updated: 2026-12-09*
 
 > The things that are complete on their own — declared, and immediately doing their whole job.
 > Purpose — a component needs no service, no domain and no collaborator present to mean something.
@@ -44,7 +44,7 @@ thing a doc owns.
 | [enums](enums.md) | the member names an option, and naming it is the whole contract |
 | [extensions](extensions.md) | the method runs on the receiver, with no collaborator to inject |
 | [settings](settings.md) | the record binds and validates without another type existing |
-| [options](options.md) | the delegate fills the class, and its defaults hold when none runs |
+| [options](options.md) | the delegate fills the class; a module's options are built by its code from its settings |
 | [time](time.md) | the seam answers the clock question on its own |
 | [result](result.md) | the value carries its own success or failure, with nothing else present |
 | [value-object](value-object.md) | the type is valid on its values alone, needing no store |

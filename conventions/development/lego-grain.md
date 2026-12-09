@@ -3,9 +3,15 @@
 *Last updated: 2026-12-09*
 
 > Split anything a second consumer could take on its own into its own piece; never split below one choice a consumer would make.
-> The default lens for designing anything under wow2 -- a type, a model, a module, a package, a UI piece, a doc.
-> Key: `-lego` -- type it in any wow-two chat to check a design against this doc.
-> Model: Tailwind -- one purpose per utility, values from a curated scale, tokens any code can read ([theme](https://tailwindcss.com/docs/theme)).
+
+---
+
+## Use
+
+- default lens for designing anything under wow2 -- a type, a model, a module, a package, a UI piece, a doc
+- key: `-lego` -- type it in any wow-two chat to check a design against this doc
+- model: Tailwind -- one purpose per utility, values from a curated scale, tokens any code can read
+  ([theme](https://tailwindcss.com/docs/theme))
 
 ---
 

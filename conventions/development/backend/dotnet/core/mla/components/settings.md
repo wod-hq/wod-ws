@@ -1,6 +1,6 @@
 # Settings
 
-*Last updated: 2026-11-01*
+*Last updated: 2026-12-09*
 
 > Configuration-section values, applied through the [settings construct](../constructs/data/settings.md).
 
@@ -33,6 +33,8 @@
 - must let the helper apply data annotations, startup validation and the projection to `T`.
 - must register source-generated validation when a complex record uses `[OptionsValidator]`.
 - must not read `IConfiguration` inside a consuming service.
+- must bind a module's section into its `{Module}Settings` through `AddModuleOptions<TOptions, TSettings>`, never
+  `AddValidatedSettings` -> [constructs](../constructs/constructs.md#module-configuration)
 - must use [options registration](options.md#registration) for composition and pipeline-construction constraints.
 
 - helper signatures → [validated registration](../../../../../../../workbench/wow-two-sdk-beta/wow-two-sdk-beta.be/engineering/codebase/wow-two-sdk-beta-be/src/Foundation/Options/OptionsRegistrationExtensions.cs).

@@ -1,6 +1,6 @@
 # Constructs
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-09*
 
 > The canonical suffix→role vocabulary for backend types — one name per role,
 > the suffix declaring the responsibility.
@@ -281,7 +281,8 @@ Both reach an external system. The line is whose vocabulary the type exposes.
 
 Both carry their defaults the same way, and the origin only changes what enforces the rule.
 
-- must give every omittable member a default on the type — the caller states what differs, nothing else.
+- must give every omittable member a default on the type -- outside module
+  configuration, below — the caller states what differs, nothing else.
 - must declare a member that has to be supplied as `required`, with no default — a placeholder value that
   never runs is worse than an absent one, because it runs.
 - must not ban defaults to keep configuration honest — `required` is what marks a value the caller owns,
@@ -289,6 +290,29 @@ Both carry their defaults the same way, and the origin only changes what enforce
 - must validate required members when reflection constructs the value — the binder and `Activator` bypass `required`.
 - must let object initializers enforce `required` at compile time when the caller writes `new T { … }`.
 - registration and validation → [options](../components/options.md) · [settings](../components/settings.md).
+
+### Module configuration
+
+A module a host can configure keeps what the section said and what the code decided in two records ->
+[lego grain](../../../../../lego-grain.md).
+
+- must bind the module's section into `{Module}Settings` as given -- `{ get; init; }`, every member nullable,
+  no initialiser; `null` means the section left it unset
+- must build `{Module}Options` from the settings in code, in one place -- each member taken from the settings,
+  computed, or set by code
+- must treat every value the code sets as an override, never a default -- code runs after the settings and has
+  the final word
+- must write a fallback as code when config should win -- `Timeout = settings.Timeout ?? FetchConstants.Timeout` --
+  and keep the fallback value in `Constants`
+- must declare every `{Module}Options` member `required` with no initialiser, so a build that misses one fails
+  to compile
+- must apply the host's code `configure` after the module's build -- the later code wins
+- may build more than one `Options` from one `Settings`, each with its own code -- one section, many consumers;
+  today each module has one
+- must let a component inject `{Module}Settings` when it needs the value the section gave, never derive it back
+  from `Options`
+- must register the pair through `AddModuleOptions<TOptions, TSettings>(section, build, configure)`; a section
+  reload rebuilds the options through the same steps
 
 ---
 

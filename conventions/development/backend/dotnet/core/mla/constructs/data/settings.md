@@ -1,6 +1,6 @@
 # Settings
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-12-09*
 
 > The record a configuration section binds into — one typed shape per section.
 > Purpose — configuration read as strings fails at the point of use; bound as a record it fails at boot.
@@ -40,6 +40,8 @@
 - declaration baseline → [data](data.md) § *Shared rules*.
 - must declare `{ get; init; }` — the binder writes once, at startup.
 - defaults → [constructs](../constructs.md) § *`Settings` vs `Options`*.
+- module settings: every member nullable, no initialiser -- null means the section left it unset
+  -> [constructs](../constructs.md#module-configuration)
 - must not rely on `required` alone to fail a boot — the binder leaves a `required` member `null` instead of
   throwing, so only validation catches an absent value.
 
