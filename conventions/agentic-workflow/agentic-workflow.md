@@ -1,6 +1,6 @@
 # Agentic workflow
 
-*Last updated: 2026-11-28*
+*Last updated: 2026-12-09*
 
 > Adds to the main workflow, the shared `~/.claude/conventions/agentic-workflow.md` (agents, forks, lanes, models), loaded in every chat; on a conflict the shared file wins.
 > How parallel Claude chats / agents share one repo without clobbering each other — lane discipline, no-revert, scope containment.
@@ -28,7 +28,34 @@
 
 - An agent edits **only its assigned files** — state the allowlist in its brief; everything else is read-only to it.
 - A build / test failure rooted **outside your lane** → **STOP and report it** as a hand-off; don't "fix" it by editing or deleting another lane's files. A blocked `Api` build because a *library* changed is someone's hand-off, not your repair job.
+  - A break on a member an apply-at-source pass's manifest lists is expected, not a hand-off: wait for the pass, never repair it → § *Apply at source in Prototype*.
 - Deleting a project, editing a `.sln` / `.csproj`, or rewiring DI is almost never a presentation / frontend lane's job — if your task seems to need it, it's the wrong lane: stop and flag.
+
+---
+
+## Apply at source in Prototype
+
+In a `Prototype` product a confirmed change lands in its source file at once, and its callers follow in a recorded
+order; the build may stay red in between (developer, 2026-12-09: "time is the most valuable thing, me seeing confirmed
+code not updated yet confuses me"). Stage rule: [product stages](../development/product-stages.md).
+
+- must apply a confirmed change to its source in one step -- adds, renames, retypes and removals together, with no
+  `[Obsolete]` shim, alias, or expand → switch callers → contract phases; the developer reviews the next component
+  against the final shape, never a half-migrated one.
+- must index every caller into a change manifest in the work's scratchpad before the source edit -- one row per
+  change (`old → new`, `added` or `removed`) with its callers by file; after the edit the compiler's error list
+  completes the index for typed code, and a grep covers strings (JSON keys, SQL columns, routes, fe fields, docs).
+- must order the manifest by dependency layer, inner first -- the source's own project, the modules that reference
+  it, hosts, tests, wire and fe, docs -- and cut each layer into slices with disjoint file allowlists.
+- must hand each slice to an agent with the manifest path and its slice; a layer's slices run at once, and the next
+  layer starts only after every agent of the layer before it reported.
+- may leave the tree red between slices -- a slice ends when its own projects build; the full suite runs once, after
+  the last slice.
+- must commit only the green whole -- the source edit and every slice in one commit, never a red intermediate; rows
+  close as slices land, and the manifest is deleted after the commit.
+- must check `list_sessions` for other lanes on the product before the source edit and send them the manifest path.
+- must put a data change in the same pass -- one migration that renames or drops at once, since `Prototype` data is
+  disposable.
 
 ---
 
