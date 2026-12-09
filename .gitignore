@@ -22,3 +22,6 @@ __pycache__/
 # Stray local output: app smoke logs written to the workspace root and a local pnpm store
 /logs/
 /.pnpm-store/
+
+# CodeMie CLI per-session analytics reports, written on exit of a bare codemie-claude run
+docs/codemie/
