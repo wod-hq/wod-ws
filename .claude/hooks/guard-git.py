@@ -231,7 +231,7 @@ GLOBAL_OPTS_WITH_VALUE = {"-c", "-C", "--git-dir", "--work-tree", "--namespace",
                           "--exec-path", "--super-prefix", "--config-env"}
 SEPARATORS = {"&&", "||", ";", "|", "&", "(", ")", "{", "}", "\n", "!"}
 CMD_PREFIXES = {"sudo", "env", "command", "nohup", "time", "exec", "builtin", "then",
-                "do", "else", "elif"}
+                "do", "else", "elif", "if", "while", "until"}
 
 # ------------------------------------------------------------------ parsing
 
@@ -239,20 +239,24 @@ CMD_PREFIXES = {"sudo", "env", "command", "nohup", "time", "exec", "builtin", "t
 def command_lines(cmd):
     """Split a shell string at each newline outside quotes and comments, as the shell reads its lines.
 
-    `\\<newline>` joins two lines and a quoted newline stays in its line. No line is skipped: a heredoc body is
-    scanned like any other line, so a quoted one that holds a git command may be refused. A `'` inside a word
-    is most likely an apostrophe in prose (`don't` in a heredoc body), so the lines it spans are scanned too."""
+    `\\<newline>` joins two lines, inside double quotes too, and a quoted newline stays in its line; `\\<CR>` escapes the
+    carriage return, so `\\<CR><newline>` is no continuation. No line is skipped: a heredoc body is scanned like any
+    other line, so a quoted one that holds a git command may be refused. A `'` inside a word is most likely an
+    apostrophe in prose (`don't` in a heredoc body), so the lines it spans are scanned too."""
     lines, extra, cur, quote, i = [], [], [], None, 0
     while i < len(cmd):
         c = cmd[i]
         if quote:
+            if c == "\\" and quote == '"' and cmd.startswith("\n", i + 1):  # a continuation inside double quotes
+                i += 2
+                continue
             step = 2 if c == "\\" and quote == '"' else 1
             cur.append(cmd[i:i + step])
             quote = None if c == quote else quote
             i += step
         elif c == "\\":
-            if cmd.startswith(("\n", "\r\n"), i + 1):  # a continuation: the shell drops both characters
-                i += 3 if cmd[i + 1] == "\r" else 2
+            if cmd.startswith("\n", i + 1):  # a continuation: the shell drops both characters
+                i += 2
             else:
                 cur.append(cmd[i:i + 2])
                 i += 2
@@ -278,31 +282,135 @@ def command_lines(cmd):
     return lines + ["".join(cur)] + extra
 
 
+# Redirection operators; the word after one is its target, and `2>&1` carries a descriptor in front of it.
+REDIRECT_OPERATORS = {"<", ">", ">>", "<<", "<<<", "<<-", "<>", ">|", ">&", "<&", "&>", "&>>"}
+FUSED_OPERATOR = re.compile(r"&>>|&>|<<<|<<-|<<|<>|>>|>\||[<>]&|&&|\|\||\|&|;;&|;;|;&|;\||[();<>|&]")
+OPERATOR_CHARS = re.compile(r"[();<>|&]+")
+# A clause end that is only a longer spelling of `;` or `|`.
+PLAIN_SEPARATOR = {"|&": "|", ";;": ";", ";&": ";", ";;&": ";", ";|": ";"}
+INTERPRETERS = {"bash", "sh", "zsh", "dash", "ksh", "ash", "fish", "csh", "tcsh"}
+VARIABLE_SET = re.compile(r"([A-Za-z_]\w*)=(.*)", re.S)
+VARIABLE_USE = re.compile(r"\$(?:(\w+)|\{(\w+)\})")
+DIRECTORY_WORD = re.compile(r"(?<![\w.-])(?:cd|pushd|popd)(?![\w.-])")
+# An `eval` argument that is more than one plain word, so its joined text must be read again.
+NEEDS_PARSE = re.compile(r"[\s();<>|&'\"\\`]")
+
+
+def split_operators(word):
+    """The operators of a token made only of `();<>|&` characters, which shlex fuses (`&;`, `;;`, `<(`)."""
+    return [PLAIN_SEPARATOR.get(op, op) for op in FUSED_OPERATOR.findall(word)]
+
+
 def tokenize(cmd):
     """Split a shell string into tokens, keeping `&&` / `;` / `|` as their own token and each line break as "\\n"."""
     out = []
+    if (len(cmd) - len(cmd.rstrip("\\"))) % 2:  # a lone backslash at the end escapes nothing
+        cmd = cmd[:-1]
     for number, line in enumerate(command_lines(cmd)):
         out += ["\n"] if number else []
         try:
             lex = shlex.shlex(line, posix=True, punctuation_chars=True)
             lex.whitespace_split = True
             lex.commenters = ""
-            out += list(lex)
-        except ValueError:  # unbalanced quotes — degrade to a permissive split, line breaks included
-            for part, text in enumerate(re.sub(r"\\\r?\n", "", line).split("\n")):
-                out += ["\n"] if part else []
-                out += re.sub(r"(&&|\|\||;|\||&|\(|\))", r" \1 ", text).split()
+            words = list(lex)
+        except ValueError:  # unbalanced quotes: read every quote and escape as nothing, split on every operator and break
+            words = []
+            for part, text in enumerate(re.sub(r"[\\'\"]", "", line.replace("\\\n", "")).split("\n")):
+                words += ["\n"] if part else []
+                words += re.findall(r"[();<>|&]+|[^\s();<>|&]+", text)
+        for word in words:
+            out += split_operators(word) if OPERATOR_CHARS.fullmatch(word) else [word]
     return out
 
 
-def invocations(cmd, binaries):
-    """Yield (binary, subcommand, args, directory, hidden) for each `binary ...` call in a shell string.
+def substitution_bodies(text):
+    """The text inside every `$(...)`, backtick and `<(...)` / `>(...)` of a shell string, nested ones included.
 
-    `directory` joins every `git -C <dir>` in order (None without one). `hidden` is True when the
-    repository cannot be read from the call itself: an earlier `cd` / `pushd` / `popd` in the same
-    string, or a `--git-dir` / `--work-tree` option."""
-    toks = tokenize(cmd)
-    out, i, expect_cmd, moved = [], 0, True, False
+    Nothing inside single quotes counts, `<(` and `>(` not inside double quotes either; an unclosed one runs to the end.
+    Past 24 levels of nesting a `$(` reads as plain text, which keeps the work linear."""
+    out, stack, i = [], [("sh", 0)], 0
+    while i < len(text):
+        c, (top, start), after = text[i], stack[-1], text[i + 1:i + 2]
+        if top == "'":
+            if c == "'":
+                stack.pop()
+            i += 1
+        elif c == "\\":
+            i += 2
+        elif c == "'" and top != '"':
+            stack.append(("'", i))
+            i += 1
+        elif c == '"':
+            stack.pop() if top == '"' else stack.append(('"', i))
+            i += 1
+        elif c == "`":
+            if top == "`":
+                stack.pop()
+                out.append(text[start + 1:i])
+            else:
+                stack.append(("`", i))
+            i += 1
+        elif after == "(" and len(stack) < 48 and (c == "$" or (c in "<>" and top != '"')):
+            stack.append(("(", i + 2))
+            i += 2
+        elif c == "(" and top != '"':
+            stack.append(("p", i))
+            i += 1
+        elif c == ")" and top in ("(", "p"):
+            stack.pop()
+            if top == "(":
+                out.append(text[start:i])
+            i += 1
+        else:
+            i += 1
+    return out + [text[start + 1:] if kind == "`" else text[start:] for kind, start in stack if kind in ("(", "`")]
+
+
+def skip_redirect(toks, i):
+    """The index just past the redirection that starts at toks[i] (`>out`, `<in`, `2>&1`), or i when none does."""
+    j = i + 1 if toks[i].isdigit() and toks[i + 1:i + 2] and toks[i + 1] in REDIRECT_OPERATORS else i
+    if toks[j] not in REDIRECT_OPERATORS:
+        return i
+    j += 1
+    if j < len(toks) and toks[j] not in SEPARATORS and toks[j] not in REDIRECT_OPERATORS:
+        j += 1  # its target word
+    return j
+
+
+def command_words(toks, i):
+    """The words of the simple command that continues at toks[i], up to the next separator, redirections left out."""
+    out = []
+    while i < len(toks) and toks[i] not in SEPARATORS:
+        past = skip_redirect(toks, i)
+        if past > i:
+            i = past
+            continue
+        out.append(toks[i])
+        i += 1
+    return out
+
+
+def resolve_variable(word, env):
+    """The first word of the value an earlier assignment gave the variable `word` names (`$g`, `${g}`), else `word`."""
+    match = VARIABLE_USE.fullmatch(word)
+    value = env.get((match.group(1) or match.group(2)) if match else None)
+    return (value.split() or [word])[0] if value is not None else word
+
+
+def shell_strings(words):
+    """The shell strings an interpreter's `-c` runs: each word after the flag."""
+    out, running = [], False
+    for word in words:
+        if re.fullmatch(r"-[A-Za-z]*c[A-Za-z]*", word):  # `-c`, `-lc`, `-cl`
+            running = True
+        elif running and not word.startswith("-"):
+            out.append(word)
+    return out
+
+
+def scan_calls(toks, binaries, env, moved, todo):
+    """The `binary ...` calls among the tokens of one shell string; it adds each string a call runs to `todo`."""
+    out, i, expect_cmd = [], 0, True
     while i < len(toks):
         t = toks[i]
         if t in SEPARATORS:
@@ -310,7 +418,15 @@ def invocations(cmd, binaries):
             i += 1
             continue
         if expect_cmd:
-            base = t.rsplit("/", 1)[-1]
+            past = skip_redirect(toks, i)
+            if past > i:  # `>out git push`, `2>&1 git push` — the command is still ahead
+                i = past
+                continue
+        assignment = VARIABLE_SET.fullmatch(t)
+        if assignment:
+            env[assignment.group(1)] = assignment.group(2)
+        if expect_cmd:
+            base = resolve_variable(t, env).rsplit("/", 1)[-1]
             if base in CMD_PREFIXES or (("=" in t) and not t.startswith("-")):
                 i += 1  # `sudo git push` / `VAR=x git push` — the command is still ahead
                 continue
@@ -319,6 +435,10 @@ def invocations(cmd, binaries):
             if base in binaries:
                 j, directory, hidden = i + 1, None, moved
                 while j < len(toks):  # skip global options to reach the subcommand
+                    past = skip_redirect(toks, j)
+                    if past > j:
+                        j = past
+                        continue
                     a = toks[j]
                     if a in GLOBAL_OPTS_WITH_VALUE:
                         if a == "-C" and j + 1 < len(toks):
@@ -340,9 +460,51 @@ def invocations(cmd, binaries):
                     out.append((base, toks[j].lower(), toks[j + 1:end], directory, hidden))
                 else:
                     out.append((base, "", [], directory, hidden))
+            elif base in INTERPRETERS:
+                todo += [(text, moved, True) for text in shell_strings(command_words(toks, i + 1))]
+            elif base == "eval":  # its arguments are a command line of their own, read from here on
+                words = command_words(toks, i + 1)
+                if any(NEEDS_PARSE.search(word) for word in words):  # a quoted word holds more than one word
+                    todo.append((" ".join(words), moved, True))
+                i += 1
+                continue
             expect_cmd = False
         i += 1
     return out
+
+
+def invocations(cmd, binaries):
+    """Yield (binary, subcommand, args, directory, hidden) for each `binary ...` call in a shell string.
+
+    `directory` joins every `git -C <dir>` in order (None without one). `hidden` is True when the
+    repository cannot be read from the call itself: an earlier `cd` / `pushd` / `popd` in the same
+    string, or a `--git-dir` / `--work-tree` option.
+
+    The calls inside `$(...)`, backticks, `<(...)`, `bash -c '...'` and `eval ...` count too, and so does every physical
+    line read on its own, since a quote mispaired across heredoc prose can hide a later line (fail-safe: a quoted line
+    that reads like a git call is refused)."""
+    todo = [(cmd, False, True)]
+    if "\n" in cmd:
+        moved = False
+        for line in cmd.split("\n"):
+            todo.append((line, moved, True))
+            moved = moved or bool(DIRECTORY_WORD.search(line))
+    out, seen, done, env, at = [], set(), set(), {}, 0
+    while at < len(todo):
+        text, moved, deep = todo[at]
+        at += 1
+        if (text, moved) in done:
+            continue
+        done.add((text, moved))
+        for call in scan_calls(tokenize(text), binaries, env, moved, todo):
+            if repr(call) not in seen:
+                seen.add(repr(call))
+                out.append(call)
+        if deep:  # a body found this way already lists its own nested bodies
+            inner = moved or bool(DIRECTORY_WORD.search(text))
+            todo += [(body, inner, False) for body in substitution_bodies(text)]
+    return out
+
 
 
 def positionals(args, value_flags):
@@ -1047,20 +1209,14 @@ ASSIGNMENT = re.compile(r"[A-Za-z_]\w*\+?=")
 DECLARATIONS = {"export", "declare", "typeset", "readonly", "local"}
 # `GIT_INDEX_FILE=$(...)` or backticks, folded to a plain value so the assignment stays one word.
 INDEX_SUBSTITUTION = re.compile(r"(GIT_INDEX_FILE\+?=)(?:\$\((?:[^()]|\([^()]*\))*\)|`[^`]*`)")
-HEREDOC = re.compile(r"(?<!<)<<(?!<)-?[ \t]*\\?[\"']?([A-Za-z_]\w*)")
 PUNCTUATION = "();<>|&\n"
 OPERATORS = re.compile(r"\(|\)|&>|[<>]+[&|]?|&&|\|\||[;|&\n]")
 
 
 def shell_tokens(text):
-    """Tokens of a shell string, newlines kept as operators, heredoc bodies and comment lines left out."""
-    lines, kept, i = text.replace("\\\n", " ").split("\n"), [], 0
-    while i < len(lines):
-        kept.append(lines[i])
-        i += 1
-        for word in HEREDOC.findall(kept[-1]):
-            i = next((n + 1 for n in range(i, len(lines)) if lines[n].strip() == word), i)
-    text = re.sub(r"(?m)^[ \t]*#.*$", "", "\n".join(kept))
+    """Tokens of a shell string, newlines kept as operators and comment lines left out; a heredoc body is read like any
+    other line, so a quoted one cannot hide a commit."""
+    text = re.sub(r"(?m)^[ \t]*#.*$", "", text.replace("\\\n", " "))
     try:
         lex = shlex.shlex(text, posix=True, punctuation_chars=PUNCTUATION)
         lex.whitespace, lex.whitespace_split, lex.commenters = " \t\r", True, ""

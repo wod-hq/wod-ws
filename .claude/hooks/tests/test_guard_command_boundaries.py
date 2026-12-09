@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import subprocess
+import time
 import unittest
 
 from test_commit_switch import SwitchHarness
@@ -61,7 +62,7 @@ class CommandBoundaryTests(unittest.TestCase):
 
     def test_multi_line_reads_stay_allowed(self):
         for command in ["ls\ngit status", "git status\n", "ls\r\ngit log --oneline\r\n", "git status\n\n\ngit diff",
-                        'echo "ls\ngit reset --hard"', "echo 'ls\ngit reset --hard'", 'git log --format="a\nb"']:
+                        'git log --format="a\nb"']:
             with self.subTest(command=command):
                 self.assertEqual(self.verdict(command), 0)
 
@@ -126,6 +127,108 @@ class CommandBoundaryTests(unittest.TestCase):
         self.assertEqual(self.verdict("cat <<EOF > f\nnote\nEOF\nls"), 0)
 
 
+    # Parser hardening (developer-approved 2026-12-09): every payload is only fed to the guard, never run.
+    def assertBlocked(self, commands):
+        for command in commands:
+            with self.subTest(command=command):
+                self.assertEqual(self.verdict(command), 2)
+
+    def assertAllowed(self, commands):
+        for command in commands:
+            with self.subTest(command=command):
+                self.assertEqual(self.verdict(command), 0)
+
+    def test_item01_fused_operator_runs_split_into_separators(self):
+        self.assertBlocked([
+            "ls &\\\n; git reset --hard", "ls ;\\\n; git reset --hard", "ls |\\\n; git reset --hard",
+            "ls &&\\\n; git reset --hard", "ls |&\\\n; git reset --hard", "ls (\\\n; git reset --hard",
+            ";\\\n;git reset --hard", "ls &; git reset --hard", "ls |; git reset --hard",
+            "ls &&; git reset --hard", "ls (; git reset --hard", "ls |& git reset --hard",
+            "ls ;; git reset --hard", "ls ;& git reset --hard", "ls;;git reset --hard"])
+
+    def test_item02_a_redirection_before_the_command_keeps_the_command_ahead(self):
+        self.assertBlocked([
+            ">/dev/null git reset --hard", "2>&1 git reset --hard", "<in git reset --hard",
+            ">>log 2>&1 git reset --hard", "FOO=1 >out git reset --hard", "ls; >/dev/null git reset --hard",
+            "&>/dev/null git reset --hard", "<<x git reset --hard\nx", "git >/dev/null reset --hard",
+            "git 2>&1 reset --hard", "> out git reset --hard"])
+        self.assertAllowed(["git status > out.txt", ">/dev/null git status", "2>&1 git log", "ls >out; git diff"])
+
+    def test_item03_compound_keywords_open_a_command(self):
+        self.assertBlocked([
+            "if git reset --hard; then ls; fi", "while git reset --hard; do ls; done",
+            "until git reset --hard; do ls; done", "if ! git reset --hard; then ls; fi",
+            "ls; if git reset --hard\nthen ls\nfi"])
+        self.assertAllowed(["if [ -f x ]; then ls; fi", "while read l; do echo $l; done", "if git diff --quiet; then ls; fi"])
+
+    def test_item04_a_variable_holding_git_runs_git(self):
+        self.assertBlocked([
+            "g=git; $g reset --hard", "g=/usr/bin/git; ${g} reset --hard", 'g="git"; "$g" reset --hard',
+            "export g=git; $g reset --hard", "g=git\n$g reset --hard", "g=git && $g reset --hard",
+            "g=git; ls; ${g} reset --hard"])
+        self.assertAllowed(["$g reset --hard", "x=1; echo $x", "g=ls; $g -la", "g=git; echo $g"])
+
+    def test_item05_interpreters_and_eval_run_their_string(self):
+        self.assertBlocked([
+            'bash -c "git reset --hard"', "sh -c 'git reset --hard'", 'zsh -lc "ls; git reset --hard"',
+            'eval "git reset --hard"', "eval git reset --hard", "dash -c 'git reset --hard'",
+            "ksh -c 'git reset --hard'", 'bash -o pipefail -c "git reset --hard"', 'sudo bash -c "git reset --hard"',
+            "/bin/sh -c 'git reset --hard'", "bash -c \"bash -c 'git reset --hard'\"",
+            'bash -lc "git reset --hard" >/dev/null', 'eval "ls; git reset --hard"', "ls; eval git reset --hard",
+            "env X=1 sh -c 'git reset --hard'", "eval eval eval git reset --hard", "eval " * 30 + "git reset --hard"])
+        self.assertAllowed(['bash -c "ls"', 'eval "echo hi"', "bash script.sh", "bash -c 'git status'",
+                            'sh -c "echo git reset"', "eval git status"])
+
+    def test_item06_command_and_process_substitutions_are_parsed(self):
+        self.assertBlocked([
+            'echo "$(ls\ngit reset --hard)"', "echo `ls\ngit reset --hard`", "echo $(git reset --hard)",
+            "cat <(git reset --hard)", "ls >(git reset --hard)", 'echo "$(echo "$(git reset --hard)")"',
+            'echo "`git reset --hard`"', 'echo "$(ls; git reset --hard)"', 'x="$(git reset --hard)"',
+            'echo "$(echo ")"; git reset --hard)"'])
+        self.assertAllowed(["echo $(date)", 'echo "$(date)"', "echo '$(git reset --hard)'", "echo `date`"])
+
+    def test_item07_a_trailing_backslash_is_nothing(self):
+        self.assertBlocked(["git reset --hard\\", "ls; git reset --hard\\", "git reset --hard \\"])
+
+    def test_item08_an_unbalanced_quote_still_drops_quotes_and_splits(self):
+        self.assertBlocked(["cat <<EOF\ndon't\nEOF\ng''it reset --hard", '"git" reset --hard # don\'t',
+                            "git re'set' --hard # don't", "echo don't; g\"\"it reset --hard",
+                            "cat <<EOF\ndon't\nEOF\n\"git\" reset --hard"])
+
+    def test_item09_a_backslash_before_a_carriage_return_is_not_a_continuation(self):
+        self.assertBlocked(["echo a\\\r\ngit reset --hard", "echo a\\\r\n\r\ngit reset --hard", "ls \\\r\ngit reset --hard"])
+        self.assertAllowed(["ls \\\n -la", "ls \\\r\n -la"])
+
+    def test_item10_a_continuation_inside_double_quotes_is_removed(self):
+        self.assertBlocked(['"gi\\\nt" reset --hard', 'git "re\\\nset" --hard', 'git reset "--ha\\\nrd"',
+                            'gi"\\\n"t reset --hard'])
+        self.assertAllowed(['git log "--format=a\\\nb"', "echo 'a\\\nb'"])
+
+    def test_item11_quote_pairing_across_heredoc_prose_hides_no_line(self):
+        for quote in ["'", '"']:
+            self.assertBlocked([f"cat <<A\n{quote}tis\nA\ngit reset --hard\ncat <<B\n{quote}twas\nB",
+                                f"cat <<'A'\nx {quote}y\nA\ngit reset --hard\ncat <<B\nz {quote}w\nB"])
+            self.assertAllowed([f"cat <<A\n{quote}tis\nA\ngit status\ncat <<B\n{quote}twas\nB"])
+        self.assertBlocked(["cat <<EOF\ndon't\nEOF\necho 'a.'\ngit reset --hard\necho 'b.'\ncat <<EOF\ncan't\nEOF"])
+        self.assertAllowed(["cat <<EOF\ndon't\nEOF\necho 'a.'\ngit status\necho 'b.'\ncat <<EOF\ncan't\nEOF"])
+
+    def test_deeply_nested_input_is_read_in_bounded_time(self):
+        started = time.time()
+        for command in ["$(" * 3000 + ")" * 3000, "eval " * 3000 + "ls", '"$(' * 500 + "ls" + ')"' * 500]:
+            self.assertEqual(self.verdict(command), 0)
+        self.assertLess(time.time() - started, 30)
+
+    def test_a_quoted_line_that_reads_like_a_git_call_is_refused(self):
+        # Accepted over-refusal (developer, 2026-12-09): every physical line is also scanned as its own command string.
+        self.assertBlocked(['echo "ls\ngit reset --hard"', "echo 'ls\ngit reset --hard'"])
+
+    def test_ordinary_commands_keep_their_verdict_after_the_hardening(self):
+        self.assertAllowed(["ls\ngit status", "git status > out.txt", 'bash -c "ls"', 'eval "echo hi"', "echo $(date)",
+                            "x=1; echo $x", "if [ -f x ]; then ls; fi", "git log --oneline | head", "gh pr view 1",
+                            "git status; git log -3", "ls &\ngit diff"])
+        self.assertEqual(self.verdict("git commit -m \"$(cat <<'EOF'\nmsg\nEOF\n)\""), self.verdict("git commit -m msg"))
+
+
 class TemporaryIndexTests(SwitchHarness):
     """A commit-creating call with `GIT_INDEX_FILE` set never runs, the repository's commit flag being ON."""
 
@@ -152,6 +255,10 @@ class TemporaryIndexTests(SwitchHarness):
             "GIT_INDEX_FILE=/tmp/git git commit -m x",
             "# don't touch the real index\nGIT_INDEX_FILE=/tmp/i \\\n  git commit -m x",
             'export GIT_INDEX_FILE=/tmp/i; c="$(git commit-tree HEAD -m x)"',
+            # a heredoc body is scanned like any line, so a quoted one cannot hide the commit (2026-12-09)
+            "cat <<'EOF'\nGIT_INDEX_FILE=/tmp/i git commit -m x\nEOF",
+            "cat <<'EOF' > f\nnote\nEOF\nGIT_INDEX_FILE=/tmp/i git commit -m x",
+            "cat <<'EOF'\nnote\nGIT_INDEX_FILE=/tmp/i git commit -m x\nEOF\nls",
         ] + ["GIT_INDEX_FILE=/tmp/i git {} x".format(sub)
              for sub in ("merge", "rebase", "cherry-pick", "revert", "am", "commit-tree")]
         for command in commands:
@@ -168,8 +275,7 @@ class TemporaryIndexTests(SwitchHarness):
         ]:
             with self.subTest(command=command):
                 self.assertEqual(0, self.guard(command).returncode)
-        for command in [  # blocked as a chained commit (a heredoc body line included), not by the temporary-index rule
-            "cat <<'EOF'\nGIT_INDEX_FILE=/tmp/i git commit -m x\nEOF",
+        for command in [  # blocked as a chained commit, not by the temporary-index rule
             "GIT_INDEX_FILE=/tmp/i git diff; git commit -m x",
             "(export GIT_INDEX_FILE=/tmp/i; git status); git commit -m x",
             "export GIT_INDEX_FILE=/tmp/i; git status; unset GIT_INDEX_FILE; git commit -m x",
