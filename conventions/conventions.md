@@ -162,6 +162,7 @@ Cross-area: **[product-stages.md](development/product-stages.md)** — `Prototyp
 Cross-area: **[swappable-modules.md](development/swappable-modules.md)** — engine-wrapping SDK modules: house contract + adapter subpaths (optional peers) + one shared conformance suite + app-side one-line engine pin.
 Cross-area: **[sdk-extraction.md](development/sdk-extraction.md)** — extract, keep or remove: generic goes to the SDK, app-bound stays, a wrapper for DRY alone is removed.
 Cross-area: **[keys.md](development/keys.md)** — stored identifiers code declares (publisher, source, policy keys): lowercase snake_case, no `/`, one form everywhere, a `CHECK` on the column, renamed at the source.
+Cross-area: **[test-or-validate.md](development/test-or-validate.md)** — data a package ships is tested before release; data it receives is validated at runtime; key `test-or-validate`.
 Cross-area: **[capability-forms.md](development/capability-forms.md)** — a platform capability ships as an SDK library, a self-hosted service image and a provided service under one client contract, its UI as embedded parts or hosted pages; the service hosts the library, and its hosted pages take an SDK theme by name.
 
 ### repo/ — repo shape & setup · [repo-conventions.md](development/repo/repo-conventions.md)
