@@ -1,8 +1,16 @@
 # Architecture
 
-*Last updated: 2026-10-29*
+*Last updated: 2026-12-10*
 
 > Source and dependency boundaries inside a reusable .NET SDK.
+
+## Contracts
+
+- must create a package's contracts as soon as its pieces and their names are confirmed, before any implementation
+- must give a new contract only the members its confirmed relations already define -- an empty contract is valid
+- must add a member once it is confirmed, never ahead of it → [contract first](../../../../../contract-first.md)
+
+---
 
 ## Packages
 
