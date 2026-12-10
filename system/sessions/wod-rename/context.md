@@ -15,6 +15,10 @@ Rename the platform from WoW2 ("Way of Web") to WoD ("Way of Development") acros
 - ✅ #1 Inventory, lane plan, developer checklist
 - ✅ #2 Developer step 0 (`D1`): all 75 repos and the 8 orgs renamed, `2026-12-10` ~13:45 (SCFD `ana` chat, checked with `gh api orgs/{new}`); otto checked all 72 local origins' new URLs with `gh api repos/{owner}/{repo}` -- 0 missing, 3 archived. The old org names redirect until someone claims them
 - ✅ `D2` remotes repointed by the developer, 72/72, 2026-12-10
+- ✅ `D3` nuget.org trusted publishing: 6 new `wod-sdk-beta` policies (be `publish.yml`; identity, files, events, ai, scfd `publish-packages.yml`), package owner `WoW2.0`, read back; the 6 old `wow-two-*` policies are redundant and wait for the developer's delete (native confirm boxes); `ore`, `browser`, `domain-template` never had one, 2026-12-10
+- ✅ `D5` npm org `wod-beta`, free plan, owner `sulton-max`, 2026-12-10
+- ✅ `Q1` decided by the developer, 2026-12-10: "let's analyze all repos if they have remote under wod ws and I own that repo - push it - nothing there that can break" -- ana's agents commit and push the in-flight work in every owned repo with flags ON; repos with flags OFF wait for `~git_on`
+- ✅ `L3` pipelines `v0.17.0` released (`cd9d84c`, CI green), 2026-12-10
 - 🔄 #3 Phase 1 -- core: `L1` be, `L2` fe, `L3` pipelines
 - ⬜ #4 Phase 2 -- domain SDKs: `L4`, `L5`
 - ⬜ #5 Phase 3 -- consumers: `L6` platform, `L7` games, `L8` apps and ventures, `L9` Ocharo
@@ -58,7 +62,7 @@ One lane per vector; a lane owns its repos alone. Lanes are Claude sessions star
 | `L2` core-fe | `wod-sdk-beta.fe` (parked `ui` renamed, not published), `wod-sdk-beta.ios` | 1 | plan agreed; publishes after `D5`, `D6` | Sonnet `xhigh` | `@wod-beta/fe`; `WoDSdkBetaIos` |
 | `L3` pipelines | `wod-platform.pipelines`, `wod-platform.data.transport`, `wod-hq/.github`, `wod-platform/.github` | 1 | plan agreed | Sonnet `medium` | pipelines `v0.17.0`: renovate presets with the new patterns |
 | `L4` domains-a | `wod-sdk-beta.{identity,files,events,ai}` | 2 | `L1` release | Sonnet `xhigh` | `WoD.Sdk.Beta.Be.{Identity,Files,Events,Ai}.*`, `@wod-beta/fe-{identity,files,events,ai}`, images |
-| `L5` domains-b | `wod-sdk-beta.{scfd,ore,browser,harvest-adapters,domain-template,product-template}` | 2 | `L1` release | Sonnet `xhigh` | `WoD.Sdk.Beta.Be.{Scfd,Ore,Browser,Sample}.*`, `@wod-beta/fe-{scfd,sample}`, images |
+| `L5` domains-b | `wod-sdk-beta.{ore,browser,harvest-adapters,domain-template,product-template}` -- `scfd` moved to the SCFD `ana` chat, which renames and re-pins it beside its own SCFD work once `L1` and `L2` land (developer, 2026-12-10) | 2 | `L1` release | Sonnet `xhigh` | `WoD.Sdk.Beta.Be.{Scfd,Ore,Browser,Sample}.*`, `@wod-beta/fe-{scfd,sample}`, images |
 | `L6` platform | `wod-platform.{wheelhouse,wheelhouse-canary,secrets-vault}` | 3 | `L4` release | Sonnet `xhigh` | images; Wheelhouse reads the catalog from `wod-hq/wod-ws` |
 | `L7` games | `wod-games.{engine,play,services}`, ventures `whiteout`, `10x-venture-whiteout-presets` | 3 | `L1`, `L2` releases | Sonnet `xhigh` | none (games packages are private) |
 | `L8` apps and ventures | `wod-apps.{home-atlas,med-text-fab,meme-world}`, 31 ventures under `maxs-projects/ventures/`, the `10x-ventures` hub | 3 | `L4`, `L5` releases | Sonnet `xhigh` | venture images |
@@ -86,6 +90,11 @@ Cross-lane rules every lane brief quotes by `#C`.
 - `C7` Lock files regenerate (`pnpm install`, `dotnet restore --force-evaluate`), never sed; `.claude/settings.local.json` never commits
 - `C8` In-flight work owned by other chats: open decision `Q1`
 - `C9` Each lane records what it renamed and released in each repo's active version track, in the commit that does it
+- `C10` Wire prefixes `wt-*` headers, `wt.events*` broker names, `wt:` claim types → `wod-`, `wod.`, `wod:` (`wt` = WoW Two; ana, from the no-number rule) -- identity (4 files) and wheelhouse (3 files) adopt them
+- `C11` ProblemDetails `urn:wow-two:error:*` → `urn:wod:error:*` -- identity, events, ios and transcript-forge tests assert it
+- `C12` Tool `wow-migrate` → `wod-migrate`, env `WOW_MIGRATE_*` → `WOD_MIGRATE_*`
+- `C13` Webhook scheme `wow2` → `wod` (`WebhookSchemeNameConstants.Wod`)
+- `C14` Meters and activity sources `WoW.Two.*` → `WoD.*`
 
 ## Developer checklist
 
