@@ -1,4 +1,4 @@
-*Last updated: 2026-12-08 12:25 PM*
+*Last updated: 2026-12-10*
 
 # Tasks
 
@@ -139,6 +139,7 @@ The [five-product analysis](../../ideas/self-serve-research-2026-10/self-serve-r
 | `wks-t-005` | Ask Anthropic, via `/feedback` in the Claude desktop app, for a permanent JavaScript grant in the built-in browser | `-` | low | `todo` | `-` | Added `2026-10-21` by the user: on Wheelhouse's tailnet console host the pane says site-level permissions are disabled and offers only Allow once, so every JavaScript check asks again. Agents use JavaScript there when it is more accurate than screenshots |
 | `wks-t-006` | Set up wow2 development accounts: sender and receiver mailboxes and Telegram bots for dev and test flows | `-` | `high` | `todo` | `-` | Added `2026-11-01` by the user, marked important: products verify email and Telegram flows against real accounts, never a built-in test mode; Identity's dev and local runs need a sender mailbox, receiver mailboxes and a bot per environment |
 | `wks-t-007` | Copy the compose `Stop` hook from 10x-ws into this workspace's `check-style.py` | `-` | normal | `todo` | `wow-two-ws` | Added `2026-11-02` by the user: the hook continues a turn once when mid-turn text held `### Queue`, `### Plan` or 3+ lines; 10x-ws has it, with tests. Starts after this workspace's hook lane commits its `check-style.py` edits |
+| `wks-t-008` | Rename the platform from WoW2 to WoD (Way of Development): orgs, repos, packages, namespaces and folders | `-` | `high` | `wip` | `-` | Pulled `2026-12-10` by the user from the backlog row proposed `2026-12-07`. Availability `2026-12-10`: GitHub `wod` and `wod-dev` taken, every `wod-*` sibling free; npm `@wod` taken, `@wod-beta` free; no NuGet `WoD.*` id exists. `2026-12-10` orchestrator `w2 - wod rename · otto`: inventory, 10-lane plan and developer checklist in `system/sessions/wod-rename/context.md`; waits on the developer's repo and org renames (`D1`) and the in-flight-work call (`Q1`) before lanes start |
 
 ---
 
@@ -210,7 +211,7 @@ Not started, ordered, top = next. Pulling one promotes it above and mints its ID
 | Item | Type | Notes |
 |---|---|---|
 | Register a WoW2 domain and set up operations email | chore | Added `2026-11-17`. Proposed `wowtwo.dev` through Cloudflare Registrar, a Zoho mailbox at `ops@wowtwo.dev`, and `scfd-meta@wowtwo.dev` as SCFD's permanent Meta signup and recovery alias. The Instagram pilot can use an available account while domain and mail setup are pending. |
-| Review the platform name `WoD` (Way of Development) | decision | Proposed `2026-12-07` for the full platform and SDKs serving web, mobile and other targets. Revisit in March 2027. Tentative rename window is April–May 2027, after the startup milestones. |
+| Model the real-world entity layer: companies, posts and social media as separate packages | feature | Added `2026-12-10` by the user: the whole layer of real-world entities in the platform, each vector its own package family, after SCFD's Sources base layer settles |
 
 ---
 
