@@ -68,4 +68,5 @@
 
 - [sdk-extraction](sdk-extraction.md) -- where a piece lives once it is split out
 - [swappable-modules](swappable-modules.md) -- one contract, interchangeable adapters
+- [contract-first](contract-first.md) -- every piece a consumer receives or passes goes through a contract
 - [vector completeness](dev-cycle.md#vector-completeness--build-the-whole-vector-not-the-ask) -- which capabilities a vector ships

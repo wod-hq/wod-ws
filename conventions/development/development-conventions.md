@@ -17,6 +17,8 @@
 
 **Cross-area:** [swappable-modules.md](swappable-modules.md) — engine-wrapping SDK modules: contract-first, adapter subpaths with optional peers, one conformance suite, one-line app engine pin.
 
+**Cross-area:** [contract-first.md](contract-first.md) — every service, repository, registry, validator and model a library exposes goes through a contract, replaceable by the consumer without a library change.
+
 **Cross-area:** [sdk-extraction.md](sdk-extraction.md) — extract, keep or remove: a generic piece goes to the SDK whatever its size, an app-bound one stays, and a wrapper that exists only for DRY, a prop or a restyle is removed.
 
 **Cross-area:** [capability-forms.md](capability-forms.md) — a platform capability ships as an SDK library, a self-hosted service image and a provided service under one client contract; hosted pages take an SDK theme by name.
