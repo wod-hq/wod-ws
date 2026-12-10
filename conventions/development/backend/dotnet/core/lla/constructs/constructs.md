@@ -1,6 +1,6 @@
 # Language constructs
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-10*
 
 > Every C# construct we may declare, what each one is for, and the constructs banned outright.
 > Purpose — settle the *form* once, so no role doc has to re-argue `record` vs `class`.
@@ -95,6 +95,7 @@
 - must prefer `Func<>` / `Action<>` over a named `delegate` unless the name earns itself.
 - declaration defaults → § *Data components* · § *Behavior components*.
 - expression bodies → [style](../notation/style/style.md) § *The body*.
+- attribute classes and attribute arguments → [attributes](attributes.md).
 
 ---
 
@@ -242,3 +243,4 @@ private readonly Lazy<RouteTable> routes;
 
 - [constructs](../../mla/constructs/constructs.md) — the roles these constructs carry
 - [statements](statements.md) — the forms that run inside a declaration
+- [attributes](attributes.md) — declaring an attribute, and the defaults never written
