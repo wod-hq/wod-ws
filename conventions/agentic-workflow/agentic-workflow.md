@@ -1,6 +1,6 @@
 # Agentic workflow
 
-*Last updated: 2026-12-09*
+*Last updated: 2026-12-10*
 
 > Adds to the main workflow, the shared `~/.claude/conventions/agentic-workflow.md` (agents, forks, lanes, models), loaded in every chat; on a conflict the shared file wins.
 > How parallel Claude chats / agents share one repo without clobbering each other — lane discipline, no-revert, scope containment.
@@ -29,6 +29,7 @@
 - An agent edits **only its assigned files** — state the allowlist in its brief; everything else is read-only to it.
 - A build / test failure rooted **outside your lane** → **STOP and report it** as a hand-off; don't "fix" it by editing or deleting another lane's files. A blocked `Api` build because a *library* changed is someone's hand-off, not your repair job.
   - A break on a member a `confirmed-first` pass's manifest lists is expected, not a hand-off: wait for the pass, never repair it → § *Confirmed first*.
+  - A writer under `build-gate` builds nothing, so it never meets a break mid-run → § *Build gate*.
 - Deleting a project, editing a `.sln` / `.csproj`, or rewiring DI is almost never a presentation / frontend lane's job — if your task seems to need it, it's the wrong lane: stop and flag.
 
 ---
@@ -60,6 +61,30 @@ This workspace only; eis-ws works differently.
 - must check `list_sessions` for other lanes on the product before the source edit and send them the manifest path.
 - must put a data change in the same pass -- one migration that renames or drops at once, since `Prototype` data is
   disposable.
+
+---
+
+## Build gate
+
+`build-gate`: parallel agents edit the shared tree blind, and one build runs once the last of them reports; the tree
+may stay red until then (developer, 2026-12-10: faster, more parallel work). No flag: it applies to the work a prompt
+starts only when the developer writes `use build-gate` in that prompt; without it, each agent verifies its own work.
+
+- must give each writer a disjoint file allowlist and have it edit the tree directly -- no work copy, no build, no
+  test run; it reports `edits done, unverified` with its file list.
+- must not stop on a red tree -- a writer builds nothing, so another writer's break never reaches it; § *Stay in your
+  lane*'s stop-and-report applies from the gate on.
+- must keep the gate closed while any writer is in flight; a writer dispatched meanwhile joins the same gate.
+- must open the gate once the last writer reports: that writer, resumed by `SendMessage`, or a fresh `builder` runs
+  the solution build and the full suite on the tree.
+- must route each failure to the writer that owns the failing file, resumed by `SendMessage`, and gate again after
+  its fix; the other writers wait.
+- must, on green, let each writer run its own slice's tests and fix its own files, then hand the spec review to a
+  fresh `checker` as usual.
+- must commit only after the gate is green -- one commit per slice or one for the whole, never a red tree.
+- must say in one line, when the gate starts, that the tree stays red until the last writer reports -- Rider and
+  other chats on the repo see the breaks.
+- combines with `confirmed-first`: its slices skip their per-slice build, and the gate's build replaces it.
 
 ---
 
