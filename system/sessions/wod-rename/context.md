@@ -95,6 +95,7 @@ Cross-lane rules every lane brief quotes by `#C`.
 - `C12` Tool `wow-migrate` → `wod-migrate`, env `WOW_MIGRATE_*` → `WOD_MIGRATE_*`
 - `C13` Webhook scheme `wow2` → `wod` (`WebhookSchemeNameConstants.Wod`)
 - `C14` Meters and activity sources `WoW.Two.*` → `WoD.*`
+- `C15` Wire schema ids `wow2.{name}.vN` → `wod.{name}.vN` (L4, 2026-12-10) -- `wod.event.v1` and `wod.post.v1` between Events and SCFD (SCFD `tests/Contract/wod.event.v1/`; Events' copy `Events.Tests.Unit/Intake/Contract/`, pinned in `source.json` to an SCFD commit); `wod.listing.v1`/`v2` (SCFD); `wod.events-import.v1` (Ocharo desk, `L9`); `wod.ai.eval-set.v1` (`L9`)
 
 ## Developer checklist
 
@@ -112,6 +113,7 @@ Steps only the developer can do -- accounts, registries, GitHub settings, remote
 | `D8` | Deprecate the old ids once consumers are re-pinned: every `WoW2.*` on nuget.org with its `WoD.*` alternate; `npm deprecate @wow-two-beta/<pkg> "moved to @wod-beta/<pkg>"` for the 8 packages | `#7` |
 | `D9` | Renames outside this workspace: `~/.claude/settings.json` auto-mode rule text naming `wow-two-ws` (otto hands a script); the Chrome profile `wow2`; the 27 files under `~/Projects/10x-ws/system/` (skills `browser-work`, `dev-apps`, conventions, hooks `install.py`, `title-origin.py`) and 10x-ws `CLAUDE.md`, `.claude/file-references.md` -- the SCFD `ana` chat swept 9 10x-ws files on `2026-12-10` (uncommitted), keeping live identifiers (the `wow2` CLI, `WoW2.*` ids, allow-rule names, `wow2-hook.sh`) until their lanes rename them | `#6` |
 | `D10` | Phase 5 go: every session in the renamed folders closed; run otto's folder-rename script; re-key the git-flags store with `~git_on …` directives for the new folder keys (the store is keyed by `workbench/{org}/{repo}`, so renamed folders read OFF); move the `~/.claude/projects` memory folders and `~/.claude.json` project keys with otto's script | `#8` |
+| `D11` | `~commit_on workbench/wow-two-sdk-beta/wow-two-sdk-beta.domain-template` -- the repo has no remote, so no org flag covers it (`L5`); later, to publish `ore` and `browser`: nuget.org policies for `wod-sdk-beta.browser` and `wod-sdk-beta.ore` (`publish-packages.yml`), then repo variable `PUBLISH_PACKAGES=true`, browser first since ore depends on it | commit: now; publish: when wanted |
 
 ## Open decisions
 
