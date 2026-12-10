@@ -111,11 +111,13 @@
 ## Files
 
 - must give an independently declared type its own file, named for the type, except an explicitly scoped companion exception in its role/application owner.
+- must place every type file in its role folder (`Models/`, `Registries/`, `Parsers/`, …), never loose in a project or feature folder; only `Program.cs` stays at a project root (developer, 2026-12-10).
 - must name a generic-only type by its base name, without arity or type parameters.
 - must keep a generic type and its same-named non-generic companion in that file.
 - must keep a closed union's nested cases in the root type's file.
 - must split unrelated traits or sibling types representing different concepts.
 - must keep other nested types with their enclosing declaration unless a permitted partial split places them elsewhere.
+- must place every type file in a role or subject folder ([mla constructs](../../mla/constructs/constructs.md#adding-a-component-required)), never flat at a project or area root -- `Execution/Enums/RequestFailureType.cs`, never `Execution/IRequestFailure.cs` (developer, 2026-12-10: "all files must have folders").
 
 ---
 
