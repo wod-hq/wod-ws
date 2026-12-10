@@ -16,8 +16,9 @@ Only the CONFIG block differs between workspaces; DOC names the prose policy it 
              `git -C <repo> commit -m "subject"` while that repository's commit flag is ON, and
              `git -C <repo> push [-u] [<remote> [<ref>]]` while its push flag is ON, where `<remote>` is a
              remote the repository already has, never a URL or a path. The developer flips each with a
-             whole-message `~commit_on <repo>` / `~push_on <repo>`, `<folder>/*` for every repository under a
-             folder, or `*` for the workspace default; each flag holds for every chat.
+             whole-message `~commit_on <repo>` / `~push_on <repo>`, `org:<owner>` for every repository of a GitHub
+             organization (the `origin` owner; a repository's own flag is an exclusion), or `*` for the workspace
+             default; each flag holds for every chat.
              `.claude/hooks/commit_permission.py` owns the workspace store `.claude/git-flags.json` and the
              ordinary forms, and `commit-switch.py` feeds it Claude prompts. "open": a plain commit runs after
              the lane check. "never": no commit.
@@ -32,13 +33,14 @@ Only the CONFIG block differs between workspaces; DOC names the prose policy it 
              A gated git command acts on `git -C <repo>`, else the working directory; a `cd`, `pushd`,
              `--git-dir` or `--work-tree` in the same command blocks it, since the target is unknown.
              A gh write acts on `-R owner/name`, a `repos/owner/name` API path or `repo ... owner/name`,
-             matched to the workspace repository with that origin; an unmatched one, one named through
-             `GH_REPO`, and every `gh api graphql` mutation (its target is a node ID) read OFF. A write
-             naming none, graphql queries included, reads the working repository. Repository creation
-             (`gh repo create owner/name`, `POST orgs/<owner>/repos`, template generation, forks into an
-             org) reads the flag of the path it will be cloned into (CLONE_FOLDERS), where folder overrides
-             apply; no single folder, or an unstated `owner/name`, reads OFF. Without the module each
-             category stays forbidden.
+             matched to the workspace repository with that origin; an unmatched one reads the override of its
+             owner's organization if there is one, else OFF (never the default); one named through `GH_REPO`,
+             and every `gh api graphql` mutation (its target is a node ID) read OFF. A write naming none,
+             graphql queries included, reads the working repository. Repository creation (`gh repo create
+             owner/name`, `POST orgs/<owner>/repos`, template generation, forks into an org) reads the `push`
+             override of organization `owner`, never the default; no override, an unstated `owner/name`,
+             `POST user/repos`, or a clone path (CLONE_FOLDERS) that already exists non-empty reads OFF.
+             Without the module each category stays forbidden.
   store      the flag store and its change log (`.claude/git-flags.json|log|lock`) are never edited by a
              tool: a Write / Edit / MultiEdit / NotebookEdit on them, or a shell command naming them, blocks.
   index      a commit-creating call (`commit`, `merge`, `rebase`, `cherry-pick`, `revert`, `am`, `commit-tree`)
@@ -89,10 +91,15 @@ COMMITS = "switch"      # "switch": the repository commit switch · "open": plai
 ALLOWED_HERE = "index-only staging/unstaging, unforced `git mv` / `git rm`, `git apply`, branch create/switch,\n`git stash`, `git pull`, `git fetch`, `git clone` / `gh repo clone`, read-only git + `gh`, ordinary commits and\nrewrites of unpushed commits while the repository's `commit` flag is ON, and ordinary pushes and gh writes while\nits `push` flag is ON."
 HANDOVER = "Hand it over by name in chat (`push main to origin`, `discard my edits to Program.cs`)\nand STOP; the developer runs it in GitKraken. A subject-only commit message is welcome."
 # Where a new GitHub repository will be cloned, per conventions/development/repo/layout/workbench-layout.md:
-# (owner pattern, checkout folder, folder must already exist). A repository-creating gh write reads the push flag of
-# `<folder>/<name>`; an owner matching no row, or rows naming different folders, reads OFF.
+# (owner pattern, checkout folder, folder must already exist); a named group of the pattern fills the folder too.
+# A repository-creating gh write needs `<folder>/<name>` free (missing, or an empty directory); the folder never
+# decides the flag, the push override of the owner organization does. An owner matching no row, or rows naming
+# different folders, has no path. `wod-hq` and `wod-*` (the renamed organizations) clone into the existing
+# `workbench/wow-two*` folders until the local folder rename.
 CLONE_FOLDERS = (
     (r"wow-two(?:-[a-z0-9]+)*", "workbench/{owner}", False),
+    (r"wod-hq", "workbench/wow-two", False),
+    (r"(?!wod-hq$)wod(?P<rest>(?:-[a-z0-9]+)+)", "workbench/wow-two{rest}", False),
     (r"ocharo-hq", "workbench/mfts-projects/ventures/ocharo-hq/ocharo-ws/workbench", False),
     (r"[a-z0-9-]+", "workbench/maxs-projects/clients/{owner}", True),
     (r"(?!(?:saas|consumer|labs|10x-ventures)$)[a-z0-9-]+", "workbench/maxs-projects/ventures/{owner}", True),
@@ -853,13 +860,15 @@ SLUG_PART = re.compile(r"[A-Za-z0-9._-]+")
 UNKNOWN = ("", "")  # a creation whose `owner/name` the command does not state plainly
 PLACEHOLDER = "{owner}/{repo}"  # gh fills it from the working repository
 GH_REPO_ENV = re.compile(r"\bGH_REPO=")
-UNMATCHED = ("`{slug}` matches no repository checked out in this workspace, so its push flag reads OFF.\n"
+UNMATCHED = ("`{slug}` matches no repository checked out in this workspace, so its push flag reads the override of\n"
+             "organization `{owner}` alone, never the default.\n{reason}\n"
              "Clone it first (`gh repo clone {slug} <folder>/<name>`), or hand the write to the developer.")
+UNREADABLE = ("`{slug}` is not a plain github.com `owner/name` and matches no repository checked out in this workspace,\n"
+              "so its push flag reads OFF.\n"
+              "Clone it first (`gh repo clone {slug} <folder>/<name>`), or hand the write to the developer.")
 UNSTATED = ("The command creates a repository without a plain `owner/name` the guard can map to a checkout folder,\n"
             "so its push flag reads OFF. Name it: `gh repo create <owner>/<name>` or\n"
             "`gh api -X POST orgs/<owner>/repos -f name=<name>`.")
-NO_FOLDER = ("`{slug}` has no single checkout folder in conventions/development/repo/layout/workbench-layout.md,\n"
-             "so creating it reads OFF; a new repository reads the push flag of the folder it will be cloned into.")
 GH_REPO_SET = ("The command names its repository through `GH_REPO`, which the guard cannot match, so its push flag\n"
                "reads OFF. Name the repository with `-R owner/name` instead.")
 GRAPHQL_ENDPOINT = re.compile(r"/?(?:api/)?graphql/?")
@@ -940,14 +949,16 @@ def clone_folder(owner, name):
     owner = owner.lower()
     found = set()
     for pattern, folder, existing in CLONE_FOLDERS:
-        base = folder.format(owner=owner)
-        if re.fullmatch(pattern, owner) and (not existing or (WORKSPACE_ROOT / base).is_dir()):
+        match = re.fullmatch(pattern, owner)
+        base = folder.format(owner=owner, **match.groupdict()) if match else None
+        if match and (not existing or (WORKSPACE_ROOT / base).is_dir()):
             found.add(base)
     return str(WORKSPACE_ROOT / found.pop() / name) if len(found) == 1 else None
 
 
 def gh_target(sub, args, cwd, cmd=""):
-    """The workspace directory whose flag a gh write reads, ("planned", path) for a repository it creates, or
+    """The workspace directory whose flag a gh write reads, ("creation", owner, clone path or None) for a repository
+    it creates, ("owner", owner, slug) for a repository the workspace has not checked out (its organization decides), or
     ("off", reason) when the write names a repository the workspace cannot match."""
     if GH_REPO_ENV.search(cmd):
         return ("off", GH_REPO_SET)
@@ -961,13 +972,16 @@ def gh_target(sub, args, cwd, cmd=""):
         local = local_repository(slug)
         if local:
             return local
-        planned = clone_folder(*created)
-        return ("planned", planned) if planned else ("off", NO_FOLDER.format(slug=slug))
+        return ("creation", created[0].lower(), clone_folder(*created))
     named = gh_slug(sub, args)
     if isinstance(named, tuple):
         return os.path.normpath(os.path.join(cwd or os.getcwd(), named[1]))
     if named and named != PLACEHOLDER:
-        return local_repository(named) or ("off", UNMATCHED.format(slug=named))
+        local = local_repository(named)
+        if local:
+            return local
+        owner = slug_parts(named)[0]
+        return ("owner", owner, named) if owner else ("off", UNREADABLE.format(slug=named))
     return cwd or os.getcwd()
 
 
@@ -999,10 +1013,13 @@ def flag_decision(kind, target):
         return False, ("The command changes directory or names a Git directory, so the guard cannot tell\n"
                        "which repository it acts on. Name it with `git -C <repo>` in a command of its own.")
     if isinstance(target, tuple):
-        how, value = target
-        if how == "planned" and hasattr(module, "planned"):
-            return module.planned(kind, value)
-        return False, value if how == "off" else "The flag module cannot read a repository not checked out yet."
+        how, *rest = target
+        if how == "creation" and hasattr(module, "creation"):
+            return module.creation(kind, *rest)
+        if how == "owner" and hasattr(module, "organization"):
+            allowed, reason = module.organization(kind, rest[0])
+            return allowed, reason if allowed else UNMATCHED.format(slug=rest[1], owner=rest[0], reason=reason)
+        return False, rest[0] if how == "off" else "The flag module cannot read a repository not checked out yet."
     return module.enabled(kind, target)
 
 
@@ -1309,9 +1326,9 @@ def flag_message(op, kind, reason):
         "BLOCKED — {ws} git flag `{kind}` ({doc}).\n"
         "Operation: `{op}`\n"
         "{reason}\n"
-        "The developer turns it on with a whole-message `~git_on {kind} <repo>` (`<folder>/*` for every\n"
-        "repository under a folder, `*` for the workspace default) and reads every flag with `~git_status <repo>`;\n"
-        "a tool call can never change a flag.\n"
+        "The developer turns it on with a whole-message `~git_on {kind} <repo>` (`org:<owner>` for every\n"
+        "repository of a GitHub organization, `*` for the workspace default) and reads every flag with\n"
+        "`~git_status <repo>`; a tool call can never change a flag.\n"
     ).format(ws=WORKSPACE, doc=DOC, op=op, kind=kind, reason=reason)
 
 
@@ -1328,7 +1345,8 @@ def store_message(target):
     return (
         "BLOCKED — {ws} git flag store ({doc}).\n"
         "`{target}` names the git flag store or its hash-chained change log. Only a whole-message directive\n"
-        "changes a flag (`~git_on|off <kind> <repo>`, `*` for the workspace default), and `~git_status *`\n"
+        "changes a flag (`~git_on|off <kind> <repo>`, `org:<owner>` or `*` for the workspace default, `~git_clear <target>`),\n"
+        "and `~git_status *`\n"
         "reads them all; no tool edits, moves or reads the store. Ask the developer in chat.\n"
     ).format(ws=WORKSPACE, doc=DOC, target=target)
 
@@ -1338,7 +1356,8 @@ def switch_message(reason):
         "BLOCKED — {ws} commit switch ({doc}).\n"
         "{reason}\n"
         "The developer enables a repository with a whole-message `~commit_on <repo>` (commits)\n"
-        "or `~push_on <repo>` (pushes), `*` for the workspace default, and reads each with\n"
+        "or `~push_on <repo>` (pushes), `org:<owner>` for every repository of a GitHub organization, `*` for the workspace\n"
+        "default, and reads each with\n"
         "`~commit_status` / `~push_status`; a tool call can never change them.\n"
     ).format(ws=WORKSPACE, doc=DOC, reason=reason)
 

@@ -363,7 +363,7 @@ class GitFlagTests(SwitchHarness):
     def test_repo_creation_cannot_smuggle_remote_configuration_or_push(self):
         subprocess.run(["git", "init", "--quiet", str(self.root)], check=True)
         (self.root / "workbench/wow-two-sdk-beta").mkdir(parents=True)
-        self.say("~git_on push . workbench/product workbench/wow-two-sdk-beta/*")
+        self.say("~git_on push . workbench/product org:wow-two-sdk-beta")
         for suffix in ("--source .", "--source=. --push", "--push", "--remote origin", "--remote=origin",
                        "-s .", "-s.", "-r origin", "-rorigin", "-cr origin"):
             with self.subTest(suffix=suffix):
@@ -371,7 +371,7 @@ class GitFlagTests(SwitchHarness):
                 self.assertEqual(2, blocked.returncode)
                 self.assertIn("no flag permits it", blocked.stderr)
         self.assertEqual(0, self.guard("gh repo create wow-two-sdk-beta/new --private").returncode)
-        self.say("~git_off push workbench/wow-two-sdk-beta/*")
+        self.say("~git_off push org:wow-two-sdk-beta")
         self.assertEqual(2, self.guard("gh repo create wow-two-sdk-beta/new --private").returncode)
 
     def test_a_gh_write_to_a_repository_not_checked_out_reads_off(self):
@@ -394,50 +394,6 @@ class GitFlagTests(SwitchHarness):
         for command in ["gh repo edit --description x", "gh api -X POST repos/{owner}/{repo}/dispatches -f event_type=x"]:
             with self.subTest(command=command):
                 self.assertEqual(0, self.guard(command).returncode)
-
-    def test_repository_creation_reads_the_flag_of_its_future_checkout_folder(self):
-        subprocess.run(["git", "init", "--quiet", str(self.root)], check=True)
-        (self.root / "workbench/wow-two-sdk-beta").mkdir(parents=True)
-        self.say("~git_on push .")
-        creations = ["gh repo create wow-two-sdk-beta/new-lib --public --disable-wiki -d 'A library'",
-                     "gh repo create --public wow-two-sdk-beta/new-lib",
-                     "gh api -X POST orgs/wow-two-sdk-beta/repos -f name=new-lib -F private=false",
-                     "gh api orgs/wow-two-sdk-beta/repos --raw-field=name=new-lib",
-                     "gh api --method POST /orgs/wow-two-sdk-beta/repos -fname=new-lib"]
-        for command in creations:
-            with self.subTest(command=command):
-                blocked = self.guard(command)
-                self.assertEqual(2, blocked.returncode)
-                self.assertIn("workbench/wow-two-sdk-beta/new-lib", blocked.stderr)
-        self.say("~git_on push workbench/wow-two-sdk-beta/*")
-        for command in creations:
-            with self.subTest(command=command):
-                self.assertEqual(0, self.guard(command).returncode)
-        self.assertEqual(2, self.guard("gh repo create wow-two-apps/new-app --private").returncode)
-        self.say("~git_off push workbench/wow-two-sdk-beta/*")
-        self.assertEqual(2, self.guard(creations[0]).returncode)
-
-    def test_creation_without_one_checkout_folder_reads_off(self):
-        subprocess.run(["git", "init", "--quiet", str(self.root)], check=True)
-        (self.root / "workbench/wow-two-sdk-beta/taken").mkdir(parents=True)
-        (self.root / "workbench/wow-two-sdk-beta/taken/notes.md").write_text("x\n")
-        self.say("~git_on push * .")
-        self.assertEqual(0, self.guard("gh repo create wow-two-sdk-beta/fresh --public").returncode)
-        for command in ["gh repo create owner/new --private", "gh repo create new-name --private", "gh repo create",
-                        "gh repo create wow-two-sdk-beta/taken --public", "gh repo create wow-two-sdk-beta/.. --public",
-                        "gh api -X POST user/repos -f name=new", "gh api -X POST orgs/owner/repos -f name=new",
-                        "gh api -X POST orgs/wow-two-sdk-beta/repos --input body.json",
-                        "gh api -X POST orgs/wow-two-sdk-beta/repos -F name=@name.txt",
-                        "gh api -X POST orgs/wow-two-sdk-beta/repos -f private=true",
-                        "gh api -X POST orgs/wow-two-sdk-beta/repos -f name=a -f name=b",
-                        "gh api -X POST repos/owner/template/generate -f name=new",
-                        "gh api -X POST repos/wow-two-sdk-beta/template/forks"]:
-            with self.subTest(command=command):
-                blocked = self.guard(command)
-                self.assertEqual(2, blocked.returncode)
-                self.assertIn("git flag `push`", blocked.stderr)
-        self.assertEqual(0, self.guard("gh api -X POST repos/owner/template/generate -f owner=wow-two-sdk-beta "
-                                       "-f name=fresh").returncode)
 
     def test_graphql_mutations_read_off_and_queries_read_the_working_repository(self):
         subprocess.run(["git", "init", "--quiet", str(self.root)], check=True)
@@ -465,7 +421,120 @@ class GitFlagTests(SwitchHarness):
         self.say("~git_off push .")
         self.assertEqual(2, self.guard(queries[0]).returncode)
 
-    def test_a_directive_naming_a_folder_without_star_changes_nothing(self):
+    def test_a_gh_write_to_an_owner_not_checked_out_reads_the_organization_override_alone(self):
+        subprocess.run(["git", "init", "--quiet", str(self.root)], check=True)
+        self.say("~git_on push * .")  # the default never applies to a repository that is not checked out
+        write = "gh pr create -R wod-hq/not-cloned --title t --body b"
+        blocked = self.guard(write)
+        self.assertEqual(2, blocked.returncode)
+        self.assertIn("matches no repository", blocked.stderr)
+        self.assertIn("organization `wod-hq`", blocked.stderr)
+        self.say("~git_on commit org:wod-hq")
+        self.assertEqual(2, self.guard(write).returncode)
+        self.assertIn("organization wod-hq", self.say("~git_on push org:WoD-HQ"))
+        for command in [write, "gh api -X PATCH repos/WoD-HQ/not-cloned -f private=false",
+                        "gh repo edit wod-hq/not-cloned --visibility public",
+                        "gh secret set TOKEN -R wod-hq/not-cloned --body value"]:
+            with self.subTest(command=command):
+                self.assertEqual(0, self.guard(command).returncode)
+        for command in ["gh pr create -R other/not-cloned --title t --body b",
+                        "gh pr create -R ghe.example.com/wod-hq/not-cloned --title t --body b",
+                        "GH_REPO=wod-hq/not-cloned gh repo edit --visibility public",
+                        "gh api graphql -f query='mutation { addStar(input: {starrableId: \"x\"}) { clientMutationId } }'"]:
+            with self.subTest(command=command):
+                self.assertEqual(2, self.guard(command).returncode)
+        self.assertEqual(0, self.guard("gh pr list -R other/not-cloned").returncode)
+        self.say("~git_off push org:wod-hq")
+        self.assertEqual(2, self.guard(write).returncode)
+        self.say("~git_clear org:wod-hq")
+        self.assertEqual(2, self.guard(write).returncode)
+
+    def test_a_gh_write_and_a_push_read_the_organization_through_the_origin(self):
+        self.git(self.repo, "remote", "add", "origin", "https://github.com/Acme/product.git")
+        write = "gh pr create -R acme/product --title t --body b"
+        push = "git -C {} push origin main".format(self.repo)
+        self.assertEqual(2, self.guard(write).returncode)
+        self.say("~git_on push org:acme")
+        self.assertEqual(0, self.guard(write).returncode)
+        self.assertEqual(0, self.guard(push).returncode)
+        self.assertEqual(2, self.guard(self.rebase).returncode)  # the other kind stays its own
+        self.say("~git_off push workbench/product")  # an exclusion
+        self.assertEqual(2, self.guard(write).returncode)
+        self.assertEqual(2, self.guard(push).returncode)
+        self.say("~git_clear workbench/product")
+        self.assertEqual(0, self.guard(write).returncode)
+        start = self.hook("commit-switch.py", {"hook_event_name": "SessionStart", "session_id": "chat-c",
+                                               "cwd": str(self.repo)})
+        self.assertIn("push ON (org acme)", start.stdout)
+
+    def test_repository_creation_reads_the_push_override_of_the_organization(self):
+        subprocess.run(["git", "init", "--quiet", str(self.root)], check=True)
+        (self.root / "workbench/wow-two-sdk-beta").mkdir(parents=True)
+        self.say("~git_on push * .")
+        creations = ["gh repo create wow-two-sdk-beta/new-lib --public --disable-wiki -d 'A library'",
+                     "gh repo create --public wow-two-sdk-beta/new-lib",
+                     "gh api -X POST orgs/wow-two-sdk-beta/repos -f name=new-lib -F private=false",
+                     "gh api orgs/wow-two-sdk-beta/repos --raw-field=name=new-lib",
+                     "gh api --method POST /orgs/wow-two-sdk-beta/repos -fname=new-lib"]
+        for command in creations:
+            with self.subTest(command=command):
+                blocked = self.guard(command)
+                self.assertEqual(2, blocked.returncode)
+                self.assertIn("organization wow-two-sdk-beta", blocked.stderr)
+        self.say("~git_on push org:wow-two-sdk-beta")
+        for command in creations:
+            with self.subTest(command=command):
+                self.assertEqual(0, self.guard(command).returncode)
+        self.assertEqual(2, self.guard("gh repo create wow-two-apps/new-app --private").returncode)
+        self.say("~git_off push org:wow-two-sdk-beta")
+        self.assertEqual(2, self.guard(creations[0]).returncode)
+        self.say("~git_clear org:wow-two-sdk-beta")
+        self.assertEqual(2, self.guard(creations[0]).returncode)
+
+    def test_creation_needs_a_plain_owner_and_a_free_path_and_never_reads_the_default_or_the_folder(self):
+        subprocess.run(["git", "init", "--quiet", str(self.root)], check=True)
+        for folder in ("wow-two-sdk-beta", "wow-two"):
+            (self.root / "workbench" / folder / "taken").mkdir(parents=True)
+            (self.root / "workbench" / folder / "taken/notes.md").write_text("x\n")
+        self.say("~git_on push * . org:wow-two-sdk-beta org:wod-sdk-beta org:wod-hq")
+        self.assertEqual(0, self.guard("gh repo create wow-two-sdk-beta/fresh --public").returncode)
+        for command in ["gh repo create owner/new --private", "gh repo create new-name --private", "gh repo create",
+                        "gh repo create wow-two-sdk-beta/taken --public", "gh repo create wow-two-sdk-beta/.. --public",
+                        "gh repo create wod-sdk-beta/taken --public", "gh repo create wod-hq/taken --public",
+                        "gh api -X POST user/repos -f name=new", "gh api -X POST orgs/owner/repos -f name=new",
+                        "gh api -X POST orgs/wow-two-sdk-beta/repos --input body.json",
+                        "gh api -X POST orgs/wow-two-sdk-beta/repos -F name=@name.txt",
+                        "gh api -X POST orgs/wow-two-sdk-beta/repos -f private=true",
+                        "gh api -X POST orgs/wow-two-sdk-beta/repos -f name=a -f name=b",
+                        "gh api -X POST repos/owner/template/generate -f name=new",
+                        "gh api -X POST repos/wow-two-sdk-beta/template/forks"]:
+            with self.subTest(command=command):
+                blocked = self.guard(command)
+                self.assertEqual(2, blocked.returncode)
+                self.assertIn("git flag `push`", blocked.stderr)
+        for command in ["gh api -X POST repos/owner/template/generate -f owner=wow-two-sdk-beta -f name=fresh",
+                        "gh repo create wod-sdk-beta/fresh --public", "gh repo create wod-hq/fresh --public"]:
+            with self.subTest(command=command):
+                self.assertEqual(0, self.guard(command).returncode)
+        # the folder never decides: an owner without a checkout folder reads its own override
+        self.assertEqual(2, self.guard("gh repo create elsewhere/new --private").returncode)
+        self.say("~git_on push org:elsewhere")
+        self.assertEqual(0, self.guard("gh repo create elsewhere/new --private").returncode)
+        self.assertEqual(2, self.guard("gh api -X POST user/repos -f name=new").returncode)
+
+    def test_clone_folders_map_the_renamed_organizations_to_the_existing_folders(self):
+        spec = importlib.util.spec_from_file_location("fixture_guard", self.root / ".claude/hooks/guard-git.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        for owner, folder in (("wow-two", "wow-two"), ("wow-two-sdk-beta", "wow-two-sdk-beta"), ("wod-hq", "wow-two"),
+                              ("wod-sdk-beta", "wow-two-sdk-beta"), ("WoD-Platform", "wow-two-platform")):
+            with self.subTest(owner=owner):
+                self.assertEqual(str(self.root / "workbench" / folder / "x"), module.clone_folder(owner, "x"))
+        for owner in ("wod", "wodhq", "other"):
+            with self.subTest(owner=owner):
+                self.assertIsNone(module.clone_folder(owner, "x"))
+
+    def test_a_directive_naming_a_folder_changes_nothing(self):
         subprocess.run(["git", "init", "--quiet", str(self.root)], check=True)
         (self.root / "workbench/wow-two-sdk-beta").mkdir(parents=True)
         (self.repo / "src").mkdir()
@@ -475,25 +544,38 @@ class GitFlagTests(SwitchHarness):
                 self.assertIn("not a repository root", self.say(prompt))
                 self.assertIn("commit OFF (default) · push OFF (default)", self.say("~git_status ."))
                 self.assertEqual(2, self.guard(self.commit).returncode)
+        self.assertIn("retired", self.say("~git_on push workbench/wow-two-sdk-beta/*"))
+        self.assertIn("retired", self.say("~git_status workbench/*"))
         self.assertIn("ON for", self.say("~git_on push ."))
-        self.assertIn("workbench/wow-two-sdk-beta/*", self.say("~git_on push workbench/wow-two-sdk-beta/*"))
+        self.assertIn("organization wow-two-sdk-beta", self.say("~git_on push org:wow-two-sdk-beta"))
         self.assertIn("ON for", self.say("~commit_on workbench/product"))
         self.assertEqual(0, self.guard(self.commit).returncode)
 
-    def test_a_folder_override_reaches_every_repository_under_it(self):
-        self.assertIn("workbench/*", self.say("~git_on commit,push workbench/*"))
+    def test_an_organization_flag_reaches_every_repository_of_the_owner(self):
         later = self.root / "workbench/later"
         subprocess.run(["git", "init", "--quiet", str(later)], check=True)
+        for repo in (self.repo, self.other, later):
+            self.git(repo, "remote", "add", "origin", "https://github.com/Acme/{}.git".format(repo.name))
+        self.assertIn("organization acme", self.say("~git_on commit,push org:ACME"))
         for repo in (self.repo, self.other, later):
             with self.subTest(repo=repo):
                 self.assertEqual(0, self.guard('git -C {} commit -m "feat: added"'.format(repo)).returncode)
         self.assertEqual(0, self.guard(self.rebase).returncode)
-        self.say("~git_off commit workbench/product")
+        self.say("~git_off commit workbench/product")  # an exclusion
         self.assertEqual(2, self.guard(self.rebase).returncode)
         self.assertEqual(0, self.guard("git -C {} rebase main".format(self.other)).returncode)
-        self.assertIn("commit ON (folder workbench/*)", self.say("~git_status workbench/other"))
-        self.assertIn("GIT FLAGS for workbench/*", self.say("~git_status workbench/*"))
-        self.assertEqual("", self.say("please ~git_on push workbench/*"))
+        self.assertIn("commit ON (org acme)", self.say("~git_status workbench/other"))
+        self.assertIn("commit OFF (override)", self.say("~git_status workbench/product"))
+        self.assertIn("GIT FLAGS for org:acme", self.say("~git_status org:acme"))
+        self.say("~git_clear workbench/product")
+        self.assertEqual(0, self.guard(self.rebase).returncode)
+        self.say("~git_clear org:acme")
+        self.assertEqual(2, self.guard(self.rebase).returncode)
+        self.assertEqual(2, self.guard("git -C {} rebase main".format(self.other)).returncode)
+        for prompt in ["please ~git_on push org:acme", "~git_on push org:acme\nthanks", "```\n~git_clear repos\n```"]:
+            with self.subTest(prompt=prompt):
+                self.assertEqual("", self.say(prompt))
+        self.assertIn("retired", self.say("~git_on commit workbench/*"))
 
     def test_clone_needs_no_flag(self):
         for command in ["git clone https://github.com/owner/new.git workbench/owner/new",
@@ -569,6 +651,42 @@ class StrictTests(SwitchHarness):
                 self.assertEqual(2, self.guard(command.format(self.repo)).returncode)
         self.assertEqual(0, self.guard(self.commit).returncode)
         self.assertEqual(0, self.guard("git -C {} push origin feature".format(self.repo)).returncode)
+
+
+class MarkerTests(SwitchHarness):
+    """The marker expander treats `~git_clear` as a directive exactly like `~git_on`."""
+
+    def expand(self, prompt):
+        hooks = self.root / ".claude/hooks"
+        for name in ("expand-markers.sh", "marker-rules.md"):
+            shutil.copy(HOOKS / name, hooks / name)
+        payload = {"hook_event_name": "UserPromptSubmit", "session_id": "chat-a", "prompt": prompt,
+                   "cwd": str(self.root)}
+        result = subprocess.run(["bash", str(hooks / "expand-markers.sh")], cwd=self.root, input=json.dumps(payload),
+                                capture_output=True, text=True)
+        self.assertEqual(0, result.returncode, result.stderr)
+        return result.stdout
+
+    def test_git_clear_has_its_help_text_and_is_never_unknown(self):
+        out = self.expand("~git_clear repos")
+        self.assertIn("CHAT MARKERS", out)
+        self.assertIn("`~git_clear <target>...`", out)
+        self.assertNotIn("UNKNOWN CHAT MARKER", out)
+        self.assertIn("nothing to clear", out)  # the switch answered the same prompt
+        self.assertIn("`org:<owner>`", self.expand("~git_on push org:acme"))
+        self.assertIn("organization acme", self.expand("~git_on push org:acme"))
+
+    def test_git_clear_follows_the_quoting_and_fence_rules_of_git_on(self):
+        for text in ("```\n{}\n```", "> {}", "<system-reminder>\n{}\n</system-reminder>", "run `{}` later",
+                     "x{}", "-{}"):
+            for directive in ("~git_on push org:acme", "~git_clear repos"):
+                with self.subTest(text=text, directive=directive):
+                    self.assertNotIn("CHAT MARKERS", self.expand(text.format(directive)))
+        for directive in ("~git_on push org:acme", "~git_clear repos"):
+            with self.subTest(directive=directive):
+                self.assertIn("CHAT MARKERS", self.expand("please " + directive))
+                self.assertNotIn("UNKNOWN CHAT MARKER", self.expand("please " + directive))
+        self.assertEqual("", self.say("please ~git_clear repos"))
 
 
 class StoreGuardTests(SwitchHarness):

@@ -1,6 +1,6 @@
 # Chat markers
 
-*Last updated: 2026-12-01 09:59 AM*
+*Last updated: 2026-12-10 02:18 PM*
 
 > Rule text injected by `.claude/hooks/expand-markers.sh` when a marker appears in the prompt.
 > The vocabulary **is** the set of `## @@name` headers below — add a marker by adding a section,
@@ -134,7 +134,8 @@ a design, it does not observe a run.
 ## @@commit_on
 
 `~commit_on <repo>` — enable the repository's commit flag (ordinary commits and rewrites of unpushed commits); it
-stays `ON` for every chat until `~commit_off`. `*` sets the workspace default for every repository.
+stays `ON` for every chat until `~commit_off`. `org:<owner>` sets it for every repository of a GitHub organization
+(the `origin` owner; a repository's own flag is an exclusion), `*` the workspace default for every repository.
 The entire user message must be the directive and its path; observe the native hook's effective status.
 Full protocol: `.claude/commit-permission.md`. Claude Code's `commit-switch.py` applies it; nothing else grants it.
 
@@ -151,7 +152,8 @@ Full protocol: `.claude/commit-permission.md`.
 ## @@push_on
 
 `~push_on <repo>` — enable the repository's push flag; ordinary pushes and gh writes stay allowed in every chat
-until `~push_off`. `*` sets the workspace default for every repository.
+until `~push_off`. `org:<owner>` sets it for every repository of a GitHub organization (the `origin` owner; a
+repository's own flag is an exclusion), `*` the workspace default for every repository.
 The entire user message must be the directive and its path; observe the native hook's effective status.
 Full protocol: `.claude/commit-permission.md`. Independent of the commit flag; nothing else grants it.
 
@@ -167,19 +169,29 @@ Full protocol: `.claude/commit-permission.md`.
 
 ## @@git_on
 
-`~git_on <kind>[,<kind>...] <repo>...` — enable each named git flag (`commit`, `push`) for each named repository,
+`~git_on <kind>[,<kind>...] <target>...` — enable each named git flag (`commit`, `push`) for each named repository or
+GitHub organization (`org:<owner>`: every repository whose `origin` owner it is; a repository's own flag excepts it),
 or for the workspace default with `*`; each stays `ON` for every chat until `~git_off`.
-The entire user message must be the directive; `all` never enables. Full protocol: `.claude/commit-permission.md`.
+The entire user message must be the directive; `all` never enables; `<folder>/*` targets are retired.
+Full protocol: `.claude/commit-permission.md`.
 
 ## @@git_off
 
-`~git_off <kind>[,<kind>...]|all <repo>...` — disable the named git flags through the native user-prompt hook.
+`~git_off <kind>[,<kind>...]|all <target>...` — disable the named git flags for each repository, `org:<owner>` or `*`
+through the native user-prompt hook; on a repository it records an `OFF` exclusion.
 Full protocol: `.claude/commit-permission.md`.
+
+## @@git_clear
+
+`~git_clear <target>...` — remove the override at each target (a repository, `org:<owner>`, or `repos` for every
+repository override and legacy folder key) through the native user-prompt hook; the flag falls through to the next
+level and the clear never sets a flag `ON` by itself.
+The entire user message must be the directive. Full protocol: `.claude/commit-permission.md`.
 
 ## @@git_status
 
-`~git_status <repo>...` — read each repository's effective git flags without changing any; `*` lists the workspace
-defaults and every override.
+`~git_status <target>...` — read the effective git flags of each repository or `org:<owner>` (with its repository
+overrides) without changing any, each named by its source; `*` lists the workspace defaults and every override.
 Full protocol: `.claude/commit-permission.md`.
 
 ## UNKNOWN

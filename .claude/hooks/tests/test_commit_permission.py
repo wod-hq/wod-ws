@@ -163,10 +163,10 @@ class DirectiveTests(FlagStoreTests):
                 self.assertIn('not a repository root', self.directive(text))
                 self.assertIsNone(self.state_bytes())
         self.directive('~git_on push .')
-        self.directive('~git_on commit workbench/group/*')
+        self.directive('~git_on commit org:wod-hq')
         self.directive('~git_on commit ' + str(self.repo_a))
-        self.assertEqual({'.': {'push': True}, 'workbench/group/*': {'commit': True}, 'repository-a': {'commit': True}},
-                         self.state()['repositories'])
+        self.assertEqual({'.': {'push': True}, 'repository-a': {'commit': True}}, self.state()['repositories'])
+        self.assertEqual({'wod-hq': {'commit': True}}, self.state()['organizations'])
 
     def test_one_bad_target_changes_nothing(self):
         self.directive('~git_on commit ' + str(self.repo_a) + ' ' + str(self.workspace / 'missing-repo'))
@@ -187,7 +187,8 @@ class StoreTests(FlagStoreTests):
         state = self.state()
         self.assertEqual({'commit': True}, state['repositories']['repository-a'])
         self.assertEqual({'commit': False, 'push': False}, state['defaults'])
-        self.assertEqual(3, state['schema_version'])
+        self.assertEqual(4, state['schema_version'])
+        self.assertEqual({}, state['organizations'])
         self.assertEqual(str(self.workspace), state['workspace'])
         entry = self.entries()[-1]
         self.assertEqual(state['log_head'], entry['hash'])
@@ -419,134 +420,418 @@ class KindTests(FlagStoreTests):
         self.assertIn('COMMIT PERMISSION: OFF', reason)
 
 
-class FolderTests(FlagStoreTests):
-    """`<folder>/*` records one override for every repository under that folder, present and future."""
+class OrganizationTests(FlagStoreTests):
+    """Flags are set per GitHub organization, the lowercase owner in a repository's `origin`; a repository override is
+    an exclusion; `<folder>/*` targets are retired."""
 
     def setUp(self):
         super().setUp()
-        self.group = self.workspace / 'workbench/group'
-        self.repo_g = self.group / 'repo-g'
-        self.repo_i = self.group / 'inner/repo-i'
-        for repo in (self.repo_g, self.repo_i):
-            self.git_init(repo)
+        self.wod = self.make('workbench/wod-hq/repo-w', 'https://github.com/WoD-HQ/repo-w.git')
+        self.wod_inner = self.make('workbench/wod-hq/inner/repo-i', 'git@github.com:wod-hq/repo-i.git')
+        self.other = self.make('workbench/other/repo-o', 'ssh://git@github.com/other/repo-o')
+        self.bare = self.make('workbench/bare', None)
 
-    def git_init(self, path):
+    def make(self, relative, origin):
+        path = self.workspace / relative
         subprocess.run(['git', 'init', '--quiet', str(path)], check=True, capture_output=True)
+        if origin:
+            subprocess.run(['git', '-C', str(path), 'remote', 'add', 'origin', origin], check=True,
+                           capture_output=True)
+        return path
 
-    def test_folder_targets_parse_like_any_other_target(self):
-        target = 'workbench/group/*'
-        self.assertEqual([('on', target, 'commit'), ('on', target, 'push')],
-                         consent.directives('~git_on commit,push ' + target))
-        self.assertEqual([('off', target, kind) for kind in consent.KINDS], consent.directives('~git_off all ' + target))
-        self.assertEqual([('status', target, kind) for kind in consent.KINDS],
-                         consent.directives('~git_status ' + target))
-        self.assertEqual([('on', target, 'push')], consent.directives('~push_on ' + target))
-        self.assertEqual([('on', target, 'push')], consent.directives(r'\~git\_on push ' + target))
+    def seed(self, repositories):
+        """Adds keys the way an older engine wrote them, through the engine's own log."""
+        with consent.locked(self.workspace):
+            state, problem = consent.load(self.workspace)
+            self.assertIsNone(problem)
+            state['repositories'].update(repositories)
+            consent.record(self.workspace, state, [], {'session_id': 'old', 'turn_id': 'old', 'prompt': 'seed',
+                                                       'base': str(self.workspace)})
 
-    def test_a_folder_override_covers_every_repository_under_it_present_and_future(self):
-        reply = self.directive('~git_on commit,push workbench/group/*')
-        self.assertIn('workbench/group/*', reply)
-        self.assertEqual({'commit': True, 'push': True}, self.state()['repositories']['workbench/group/*'])
-        self.assertEqual([{'target': 'workbench/group/*', 'kind': 'commit', 'value': True},
-                          {'target': 'workbench/group/*', 'kind': 'push', 'value': True}],
-                         self.entries()[-1]['changes'])
-        later = self.group / 'later'
-        self.git_init(later)
-        for repo in (self.repo_g, self.repo_i, later, self.repo_g):
+    def test_origin_owner_reads_every_github_url_form_in_any_case(self):
+        urls = {'https://github.com/WoD-HQ/x.git': 'wod-hq', 'https://github.com/wod-hq/x': 'wod-hq',
+                'https://x-access-token@github.com/Wod-Hq/x.git': 'wod-hq', 'git@github.com:wod-hq/x.git': 'wod-hq',
+                'git@github.com:WOD-HQ/x': 'wod-hq', 'ssh://git@github.com/wod-hq/x.git': 'wod-hq',
+                'ssh://git@github.com:22/Wod-HQ/x.git': 'wod-hq', 'git://github.com/wod-hq/x.git': 'wod-hq',
+                'HTTPS://GitHub.com/wod-hq/x/': 'wod-hq',
+                'https://gitlab.com/wod-hq/x.git': None, 'https://evilgithub.com/wod-hq/x.git': None,
+                'https://github.com.evil.example/wod-hq/x.git': None, 'git@gitlab.com:wod-hq/x.git': None,
+                'https://github.com/wod-hq': None, 'https://github.com/-bad/x.git': None,
+                'https://github.com/' + 'a' * 40 + '/x.git': None, 'https://github.com/a/b/c.git': None,
+                '/srv/git/x.git': None, 'file:///tmp/x.git': None, 'https://example.invalid/x.git': None}
+        for index, (url, owner) in enumerate(urls.items()):
+            with self.subTest(url=url):
+                self.assertEqual(owner, consent.origin_owner(self.make(f'workbench/urls/r{index}', url)))
+
+    def test_origin_is_read_from_the_file_without_a_subprocess_and_only_from_the_origin_remote(self):
+        with patch.object(consent.subprocess, 'run', side_effect=AssertionError('no subprocess')):
+            self.assertEqual('wod-hq', consent.origin_owner(self.wod))
+            self.assertIsNone(consent.origin_owner(self.bare))
+        subprocess.run(['git', '-C', str(self.bare), 'remote', 'add', 'upstream', 'https://github.com/other/x.git'],
+                       check=True)
+        self.assertIsNone(consent.origin_owner(self.bare))
+        subprocess.run(['git', '-C', str(self.bare), 'remote', 'add', 'origin', 'https://github.com/wod-hq/x.git'],
+                       check=True)
+        self.assertEqual('wod-hq', consent.origin_owner(self.bare))
+
+    def test_origin_follows_a_gitdir_file_and_a_linked_worktree(self):
+        separate = self.workspace / 'workbench/separate'
+        (self.workspace / 'gitdirs').mkdir()
+        subprocess.run(['git', 'init', '--quiet', '--separate-git-dir', str(self.workspace / 'gitdirs/separate'),
+                        str(separate)], check=True)
+        self.assertTrue((separate / '.git').is_file())
+        subprocess.run(['git', '-C', str(separate), 'remote', 'add', 'origin',
+                        'https://github.com/wod-hq/separate.git'], check=True)
+        self.assertEqual('wod-hq', consent.origin_owner(separate))
+        git = ['git', '-C', str(self.wod), '-c', 'user.email=t@example.invalid', '-c', 'user.name=T',
+               '-c', 'commit.gpgsign=false']
+        subprocess.run([*git, 'commit', '--quiet', '--allow-empty', '-m', 'base'], check=True, capture_output=True)
+        linked = self.workspace / 'workbench/linked'
+        subprocess.run([*git, 'worktree', 'add', '--quiet', '--detach', str(linked)], check=True,
+                       capture_output=True)
+        self.assertEqual('wod-hq', consent.origin_owner(linked))
+        self.directive('~git_on push org:wod-hq')
+        self.assertTrue(self.on('push', linked))
+        self.assertTrue(self.on('push', separate))
+
+    def test_a_repository_without_a_github_origin_has_no_organization(self):
+        self.directive('~git_on commit,push org:example org:wod-hq')
+        for repo in (self.bare, self.repo_a):  # repository-a's origin is not on GitHub
+            self.assertFalse(self.on('commit', repo))
+        self.directive('~git_on commit *')
+        self.assertTrue(self.on('commit', self.bare))
+        self.assertIn('commit ON (default)', consent.session_status(str(self.bare)))
+        self.directive('~git_off commit ' + str(self.bare))
+        self.assertFalse(self.on('commit', self.bare))
+
+    def test_an_organization_flag_reaches_every_repository_of_the_owner_present_and_future(self):
+        reply = self.directive('~git_on commit,push org:WoD-HQ')
+        self.assertIn('organization wod-hq', reply)
+        self.assertEqual({'commit': True, 'push': True}, self.state()['organizations']['wod-hq'])
+        self.assertEqual({}, self.state()['repositories'])
+        self.assertEqual([{'target': 'org:wod-hq', 'kind': 'commit', 'value': True},
+                          {'target': 'org:wod-hq', 'kind': 'push', 'value': True}], self.entries()[-1]['changes'])
+        later = self.make('workbench/wod-hq/later', 'https://github.com/wod-hq/later.git')
+        for repo in (self.wod, self.wod_inner, later):
             with self.subTest(repo=repo):
                 self.assertTrue(self.on('commit', repo))
                 self.assertTrue(self.on('push', repo))
-        self.assertFalse(self.on('push', self.repo_a))
-        self.directive('~git_off push workbench/group/*')
+        for repo in (self.other, self.bare, self.repo_a):
+            with self.subTest(repo=repo):
+                self.assertFalse(self.on('commit', repo))
+                self.assertFalse(self.on('push', repo))
+        self.directive('~git_off push org:wod-hq')
         self.assertFalse(self.on('push', later))
         self.assertTrue(self.on('commit', later))
+        # an organization needs no checked-out repository
+        self.assertIn('organization not-cloned', self.directive('~git_on push org:not-cloned'))
+        self.assertTrue(consent.organization('push', 'not-cloned')[0])
 
-    def test_precedence_is_repository_then_longest_folder_then_default(self):
-        self.directive('~git_on push *')
-        self.directive('~git_off push workbench/group/*')
-        self.assertTrue(self.on('push', self.repo_a))
-        self.assertFalse(self.on('push', self.repo_g))
-        self.assertFalse(self.on('push', self.repo_i))
-        self.directive('~git_on push workbench/group/inner/*')
-        self.assertTrue(self.on('push', self.repo_i))
-        self.assertFalse(self.on('push', self.repo_g))
-        self.directive('~git_off push ' + str(self.repo_i))
-        self.assertFalse(self.on('push', self.repo_i))
-        self.directive('~git_on push ' + str(self.repo_g))
-        self.assertTrue(self.on('push', self.repo_g))
-        # each kind falls through on its own: commit skips the push-only folders
-        self.directive('~git_on commit workbench/*')
-        self.assertTrue(self.on('commit', self.repo_i))
-        self.assertFalse(self.on('commit', self.repo_a))
-
-    def test_status_names_the_folder_that_decides_and_never_writes(self):
-        self.directive('~git_on push workbench/group/*')
-        self.directive('~git_off push ' + str(self.repo_i))
-        original = self.state_bytes()
-        self.assertIn('push ON (folder workbench/group/*)', self.directive('~git_status ' + str(self.repo_g)))
-        self.assertIn('push OFF (override)', self.directive('~git_status ' + str(self.repo_i)))
-        folder = self.directive('~git_status workbench/group/*')
-        self.assertIn('GIT FLAGS for workbench/group/*', folder)
-        self.assertIn('commit OFF (default) · push ON (folder workbench/group/*)', folder)
-        self.assertIn('workbench/group/inner/repo-i', folder)
-        self.assertIn('PUSH PERMISSION: ON', self.directive('~push_status workbench/group/*'))
-        self.assertIn('COMMIT PERMISSION: OFF', self.directive('~commit_status workbench/group/*'))
-        self.assertIn('workbench/group/*: push ON', self.directive('~git_status *'))
-        self.assertIn('(folder workbench/group/*)', consent.session_status(str(self.repo_g)))
-        self.assertEqual(original, self.state_bytes())
-
-    def test_a_folder_must_exist_inside_the_workspace_or_the_directive_changes_nothing(self):
-        (self.group / 'notes.txt').write_text('x')
-        outside = Path(tempfile.mkdtemp(prefix='outside-folder-')).resolve()
-        self.addCleanup(lambda: subprocess.run(['rm', '-rf', str(outside)]))
-        (self.workspace / 'workbench/escape').symlink_to(outside, target_is_directory=True)
-        for text in ['~git_on push workbench/missing/*', '~git_on push ' + str(self.repo_a) + ' workbench/missing/*',
-                     '~git_on push ./*', '~git_on push ' + str(self.workspace) + '/*',
-                     '~git_on push ' + str(outside) + '/*', '~git_on push workbench/group/notes.txt/*',
-                     '~git_on push workbench/escape/*', '~git_on push workbench/*/*', '~git_on push workbench/group*']:
+    def test_a_bad_organization_name_changes_nothing(self):
+        for name in ['org:', 'org:-x', 'org:a/b', 'org:' + 'a' * 40, 'org:wod_hq', 'org:wod.hq', 'org:wod-hq:x',
+                     'org:wod hq']:
+            with self.subTest(name=name):
+                self.directive('~git_on push ' + name)
+                self.assertIsNone(self.state_bytes())
+        for text in ['~git_on push org:wod-hq org:-x', '~git_on push org:wod-hq ' + str(self.workspace / 'missing')]:
             with self.subTest(text=text):
                 self.directive(text)
                 self.assertIsNone(self.state_bytes())
 
-    def test_cli_status_reads_a_folder(self):
-        self.directive('~git_on commit workbench/group/*')
-        with patch.object(sys, 'argv', ['commit_permission.py', 'status', '--repo', str(self.group) + '/*']):
-            with contextlib.redirect_stdout(io.StringIO()) as output:
-                consent.main()
-        self.assertIn('commit ON (folder workbench/group/*)', output.getvalue())
+    def test_precedence_is_repository_then_organization_then_default(self):
+        self.directive('~git_on push *')
+        self.directive('~git_off push org:wod-hq')
+        self.assertTrue(self.on('push', self.repo_a))
+        self.assertTrue(self.on('push', self.other))
+        self.assertFalse(self.on('push', self.wod))
+        self.assertFalse(self.on('push', self.wod_inner))
+        self.directive('~git_on push ' + str(self.wod))  # a repository override beats its organization
+        self.assertTrue(self.on('push', self.wod))
+        self.assertFalse(self.on('push', self.wod_inner))
+        self.directive('~git_off push ' + str(self.other))  # an exclusion under the default
+        self.assertFalse(self.on('push', self.other))
+        # each kind falls through on its own: commit skips the organization that only sets push
+        self.directive('~git_on commit org:wod-hq')
+        self.assertTrue(self.on('commit', self.wod_inner))
+        self.assertFalse(self.on('commit', self.repo_a))
+        self.assertFalse(self.on('commit', self.other))
 
-    def test_planned_reads_the_folder_a_new_checkout_lands_in(self):
-        self.directive('~git_on push workbench/group/*')
-        self.assertTrue(consent.planned('push', str(self.group / 'new-repo'))[0])
-        self.assertTrue(consent.planned('push', 'workbench/group/inner/new-repo')[0])
-        self.assertFalse(consent.planned('commit', str(self.group / 'new-repo'))[0])
-        self.assertFalse(consent.planned('push', str(self.workspace / 'workbench/other/new-repo'))[0])
-        (self.group / 'empty').mkdir()
-        self.assertTrue(consent.planned('push', str(self.group / 'empty'))[0])
-        (self.group / 'taken').mkdir()
-        (self.group / 'taken/notes.md').write_text('x')
-        for path in (self.group / 'taken', self.repo_g, Path('/tmp/elsewhere-repo'), self.workspace,
-                     self.group / '../../../outside'):
+    def test_a_repository_off_override_excludes_it_from_an_on_organization(self):
+        self.directive('~git_on commit,push org:wod-hq')
+        self.directive('~git_off push ' + str(self.wod))
+        self.assertFalse(self.on('push', self.wod))
+        self.assertTrue(self.on('commit', self.wod))
+        self.assertTrue(self.on('push', self.wod_inner))
+        self.directive('~git_off all org:wod-hq')
+        self.assertFalse(self.on('commit', self.wod_inner))
+        self.assertEqual({'commit': False, 'push': False}, self.state()['organizations']['wod-hq'])
+
+    def test_every_directive_form_takes_an_organization_target(self):
+        self.assertEqual([('on', 'org:Wod-HQ', 'commit')], consent.directives('~commit_on org:Wod-HQ'))
+        self.assertEqual([('off', 'org:x', 'push')], consent.directives('~push_off org:x'))
+        self.assertEqual([('status', 'org:x', 'push')], consent.directives('~push_status org:x'))
+        self.assertEqual([('on', 'org:x', 'commit'), ('on', 'org:x', 'push')],
+                         consent.directives(r'\~git\_on commit,push org:x'))
+        self.assertEqual([('off', 'org:x', 'commit'), ('off', 'org:x', 'push')],
+                         consent.directives('~git_off all org:x'))
+        self.assertEqual([('status', 'org:x', kind) for kind in consent.KINDS],
+                         consent.directives('~git_status org:x'))
+        self.assertEqual([('clear', 'org:x', kind) for kind in consent.KINDS],
+                         consent.directives(r'\~git\_clear org:x'))
+        self.directive('~commit_on org:wod-hq')
+        self.assertEqual({'commit': True}, self.state()['organizations']['wod-hq'])
+        self.directive('~push_on org:wod-hq')
+        self.directive(r'\~commit\_off org:wod-hq')
+        self.assertEqual({'commit': False, 'push': True}, self.state()['organizations']['wod-hq'])
+        self.assertIn('PUSH PERMISSION: ON for organization wod-hq', self.directive('~push_status org:wod-hq'))
+        self.directive('~git_on commit org:wod-hq ' + str(self.repo_a))
+        self.assertEqual([{'target': 'org:wod-hq', 'kind': 'commit', 'value': True},
+                          {'target': 'repository-a', 'kind': 'commit', 'value': True}],
+                         self.entries()[-1]['changes'])
+
+    def test_status_names_the_source_of_every_flag_and_never_writes(self):
+        self.directive('~git_on push org:wod-hq')
+        self.directive('~git_off push ' + str(self.wod_inner))
+        original = self.state_bytes()
+        repo = self.directive('~git_status ' + str(self.wod))
+        self.assertIn('push ON (org wod-hq)', repo)
+        self.assertIn('commit OFF (default)', repo)
+        self.assertIn('push OFF (override)', self.directive('~git_status ' + str(self.wod_inner)))
+        org = self.directive('~git_status org:wod-hq')
+        self.assertIn('GIT FLAGS for org:wod-hq', org)
+        self.assertIn('commit OFF (default) · push ON (org wod-hq)', org)
+        self.assertIn('workbench/wod-hq/inner/repo-i (push OFF)', org)
+        self.assertNotIn('repository-a', org)
+        self.assertIn('PUSH PERMISSION: ON for organization wod-hq', self.directive('~push_status org:wod-hq'))
+        self.assertIn('COMMIT PERMISSION: OFF', self.directive('~commit_status org:wod-hq'))
+        overview = self.directive('~git_status *')
+        self.assertIn('- * default: commit OFF · push OFF (default)', overview)
+        self.assertIn('- org:wod-hq: push ON (org wod-hq)', overview)
+        self.assertIn('- workbench/wod-hq/inner/repo-i: push OFF (override)', overview)
+        self.assertIn('push ON (org wod-hq)', consent.session_status(str(self.wod)))
+        self.assertEqual(original, self.state_bytes())
+
+    def test_folder_targets_are_retired_and_void_the_directive(self):
+        for text in ['~git_on push workbench/wod-hq/*', '~git_off push workbench/*', '~git_status workbench/wod-hq/*',
+                     '~push_on workbench/wod-hq/*', '~commit_status workbench/*', '~git_clear workbench/wod-hq/*',
+                     '~git_on push ./*', '~git_on push ' + str(self.workspace) + '/*',
+                     '~git_on push ' + str(self.repo_a) + ' workbench/wod-hq/*', '~git_on push * workbench/*']:
+            with self.subTest(text=text):
+                reply = self.directive(text)
+                self.assertIn('retired', reply)
+                self.assertIn('org:<owner>', reply)
+                self.assertIsNone(self.state_bytes())
+
+    def test_legacy_folder_keys_are_ignored_listed_and_removed_by_clear_repos(self):
+        self.directive('~git_on commit ' + str(self.repo_a))
+        self.seed({'workbench/wod-hq/*': {'commit': True, 'push': True}, 'workbench/*': {'push': True}})
+        self.assertIsNone(consent.load(self.workspace)[1])
+        for repo in (self.wod, self.wod_inner, self.other, self.bare):
+            with self.subTest(repo=repo):
+                self.assertFalse(self.on('commit', repo))
+                self.assertFalse(self.on('push', repo))
+        self.assertIn('push OFF (default)', self.directive('~git_status ' + str(self.wod)))
+        overview = self.directive('~git_status *')
+        self.assertIn('- workbench/wod-hq/*: commit ON · push ON (legacy folder, ignored)', overview)
+        self.assertIn('- workbench/*: push ON (legacy folder, ignored)', overview)
+        self.assertIn('- repository-a: commit ON (override)', overview)
+        reply = self.directive('~git_clear repos')
+        self.assertIn('3 repository override(s)', reply)
+        self.assertEqual({}, self.state()['repositories'])
+
+    def test_git_clear_removes_a_repository_override_and_falls_through_to_its_organization(self):
+        self.directive('~git_on commit,push org:wod-hq')
+        self.directive('~git_off push ' + str(self.wod))
+        self.assertFalse(self.on('push', self.wod))
+        reply = self.directive('~git_clear ' + str(self.wod))
+        self.assertIn('Cleared the override of', reply)
+        self.assertIn('push ON (org wod-hq)', reply)
+        self.assertEqual({}, self.state()['repositories'])
+        self.assertEqual([{'target': 'workbench/wod-hq/repo-w', 'kind': 'push', 'value': None}],
+                         self.entries()[-1]['changes'])
+        self.assertTrue(self.on('push', self.wod))
+        self.directive('~git_on commit,push ' + str(self.wod_inner))
+        reply = self.directive('~git_clear ' + str(self.wod_inner) + ' ' + str(self.wod))
+        self.assertIn('No override of', reply)
+        self.assertEqual(['commit', 'push'], [made['kind'] for made in self.entries()[-1]['changes']])
+
+    def test_git_clear_removes_an_organization_override_and_falls_through_to_the_default(self):
+        self.directive('~git_on push *')
+        self.directive('~git_off push org:wod-hq')
+        self.assertFalse(self.on('push', self.wod))
+        self.assertIn('Cleared the override of organization wod-hq', self.directive('~git_clear org:WoD-HQ'))
+        self.assertEqual({}, self.state()['organizations'])
+        self.assertTrue(self.on('push', self.wod))
+        self.assertEqual({'commit': False, 'push': True}, self.state()['defaults'])
+
+    def test_git_clear_repos_removes_only_repository_overrides_in_one_log_entry(self):
+        self.directive('~git_on commit,push org:wod-hq')
+        self.directive('~git_on push *')
+        self.directive('~git_off push ' + str(self.wod))
+        self.directive('~git_on commit ' + str(self.repo_a))
+        revision = self.state()['revision']
+        self.directive('~git_clear repos')
+        state = self.state()
+        self.assertEqual(revision + 1, state['revision'])
+        self.assertEqual({}, state['repositories'])
+        self.assertEqual({'commit': True, 'push': True}, state['organizations']['wod-hq'])
+        self.assertEqual({'commit': False, 'push': True}, state['defaults'])
+        self.assertEqual({'workbench/wod-hq/repo-w', 'repository-a'},
+                         {made['target'] for made in self.entries()[-1]['changes']})
+        self.assertIsNone(consent.load(self.workspace)[1])
+
+    def test_git_clear_never_grants_by_itself(self):
+        self.assertIn('nothing to clear', self.directive('~git_clear repos'))
+        self.assertIn('nothing to clear', self.directive('~git_clear org:wod-hq ' + str(self.wod)))
+        self.assertIsNone(self.state_bytes())  # nothing to change, nothing written
+        self.directive('~git_on push ' + str(self.wod))
+        self.directive('~git_on push org:wod-hq')
+        self.directive('~git_clear ' + str(self.wod) + ' org:wod-hq')
+        for repo in (self.wod, self.wod_inner):
+            self.assertFalse(self.on('push', repo))
+        self.directive('~git_on commit org:wod-hq')
+        self.directive('~git_clear ' + str(self.wod))  # no override left: the organization keeps its own
+        self.assertTrue(self.on('commit', self.wod))
+        self.assertFalse(self.on('push', self.wod))
+
+    def test_git_clear_obeys_the_consent_rules(self):
+        for text in ['~git_clear', '~git_clear repos repos', 'please ~git_clear repos', '~git_clear repos\nthanks',
+                     '> ~git_clear repos', '`~git_clear repos`', '```\n~git_clear repos\n```']:
+            with self.subTest(text=text):
+                self.assertIsNone(consent.directives(text))
+        self.directive('~git_on push ' + str(self.wod))
+        original = self.state_bytes()
+        for text in ['~git_clear *', '~git_clear push', '~git_clear ' + str(self.wod) + ' missing-repo',
+                     '~git_clear org:-x', '~git_clear workbench/wod-hq']:
+            with self.subTest(text=text):
+                self.directive(text)
+                self.assertEqual(original, self.state_bytes())
+        for event in ['PreToolUse', 'PostToolUse', 'Stop', 'SessionStart', None]:
+            with self.subTest(event=event):
+                self.directive('~git_clear repos', dict(self.payload, hook_event_name=event, turn_id='event'))
+                self.assertEqual(original, self.state_bytes())
+        for field, value in [('session_id', None), ('session_id', ''), ('turn_id', None), ('turn_id', '')]:
+            with self.subTest(field=field, value=value):
+                self.directive('~git_clear repos', dict(self.payload, **{field: value}))
+                self.assertEqual(original, self.state_bytes())
+        replayed = dict(self.payload, turn_id='clear-once')
+        self.directive('~git_clear repos', replayed)
+        self.assertEqual({}, self.state()['repositories'])
+        self.directive('~git_on push ' + str(self.wod))
+        self.assertIn('already recorded', self.directive('~git_clear repos', replayed))
+        self.assertTrue(self.on('push', self.wod))
+
+    def test_git_clear_is_refused_while_the_store_is_invalid(self):
+        self.directive('~git_on push ' + str(self.wod))
+        self.tamper(defaults={'commit': True, 'push': False})
+        tampered = self.state_bytes()
+        self.assertIn('unchanged', self.directive('~git_clear repos'))
+        self.assertEqual(tampered, self.state_bytes())
+
+    def test_organization_and_creation_read_the_override_of_the_owner_alone(self):
+        self.directive('~git_on push *')
+        self.assertFalse(consent.organization('push', 'wod-hq')[0])
+        self.directive('~git_on push org:wod-hq')
+        self.assertTrue(consent.organization('push', 'wod-hq')[0])
+        self.assertTrue(consent.organization('push', 'WoD-HQ')[0])
+        self.assertFalse(consent.organization('commit', 'wod-hq')[0])
+        self.assertFalse(consent.organization('push', 'other')[0])
+        for owner in ('', 'a/b', '-x', 'x' * 40, None):
+            with self.subTest(owner=owner):
+                self.assertFalse(consent.organization('push', owner)[0])
+        group = self.workspace / 'workbench/wod-hq'
+        self.assertTrue(consent.creation('push', 'wod-hq', str(group / 'new-repo'))[0])
+        self.assertTrue(consent.creation('push', 'wod-hq', 'workbench/wod-hq/inner/new-repo')[0])
+        self.assertTrue(consent.creation('push', 'wod-hq')[0])
+        (group / 'empty').mkdir()
+        self.assertTrue(consent.creation('push', 'wod-hq', str(group / 'empty'))[0])
+        (group / 'taken').mkdir()
+        (group / 'taken/notes.md').write_text('x')
+        for path in (group / 'taken', self.wod, Path('/tmp/elsewhere-repo'), self.workspace,
+                     self.workspace / 'workbench/../../outside'):
             with self.subTest(path=path):
-                allowed, reason = consent.planned('push', str(path))
+                allowed, reason = consent.creation('push', 'wod-hq', str(path))
                 self.assertFalse(allowed)
                 self.assertIn('PUSH PERMISSION: OFF', reason)
+        self.assertFalse(consent.creation('push', 'other', str(group / 'new-repo'))[0])
+        self.directive('~git_off push org:wod-hq')
+        self.assertFalse(consent.creation('push', 'wod-hq', str(group / 'new-repo'))[0])
 
-    def test_a_folder_inside_a_nested_store_is_recorded_there(self):
+    def test_an_organization_is_recorded_in_the_store_that_owns_the_directive(self):
         inner = self.workspace / 'workbench/inner-ws'
-        product = inner / 'workbench/x/product'
-        for repo in (inner, product):
-            self.git_init(repo)
+        product = self.make('workbench/inner-ws/workbench/x/product', 'https://github.com/wod-hq/product.git')
+        subprocess.run(['git', 'init', '--quiet', str(inner)], check=True, capture_output=True)
         (inner / '.claude').mkdir()
         with patch.object(consent, 'ROOT', inner):
-            consent.prompt(dict(self.payload, prompt='~git_off push *', turn_id='inner-1'))
-        self.directive('~git_on push workbench/inner-ws/workbench/x/*')
+            consent.prompt(dict(self.payload, prompt='~git_on push org:wod-hq', turn_id='inner-1'))
         inner_state = json.loads((inner / '.claude/git-flags.json').read_text())
-        self.assertEqual({'push': True}, inner_state['repositories']['workbench/x/*'])
+        self.assertEqual({'push': True}, inner_state['organizations']['wod-hq'])
         self.assertTrue(self.on('push', product))
-        self.directive('~git_on commit workbench/*')
+        self.assertFalse(self.on('push', self.wod))
+        self.directive('~git_on commit org:wod-hq')
         self.assertFalse(self.on('commit', product))
-        self.assertTrue(self.on('commit', self.repo_g))
+        self.assertTrue(self.on('commit', self.wod))
+
+
+class SchemaTests(FlagStoreTests):
+    """Version 4 adds the `organizations` map; a version 3 store reads as version 4 until the next directive writes."""
+
+    def forge_v3(self):
+        state = {'schema_version': 3, 'workspace': str(self.workspace), 'revision': 1,
+                 'defaults': {'commit': False, 'push': True},
+                 'repositories': {'repository-a': {'commit': True}, 'workbench/old/*': {'push': True}},
+                 'seen_consents': [], 'log_head': None}
+        entry = {'revision': 1, 'at': '2026-12-01T00:00:00+00:00', 'changes': [], 'session_id': 'old',
+                 'turn_id': 'old', 'prompt': '~commit_on repository-a', 'base': str(self.workspace),
+                 'state': consent.digest(consent.body(state)), 'prev': None}
+        entry['hash'] = consent.digest(entry)
+        state['log_head'] = entry['hash']
+        self.store.write_text(json.dumps(state))
+        self.log.write_text(json.dumps(entry) + '\n')
+        return state, entry
+
+    def test_a_v3_store_reads_as_v4_without_writing_and_the_next_directive_upgrades_it(self):
+        old, first = self.forge_v3()
+        stored, logged = self.state_bytes(), self.log.read_bytes()
+        state, problem = consent.load(self.workspace)
+        self.assertIsNone(problem)
+        self.assertEqual((4, {}), (state['schema_version'], state['organizations']))
+        self.assertEqual(old['repositories'], state['repositories'])
+        self.assertTrue(self.on('commit', self.repo_a))
+        self.assertTrue(self.on('push', self.repo_b))
+        self.assertIn('commit ON (override) · push ON (default)', consent.session_status(str(self.repo_a)))
+        self.assertEqual((stored, logged), (self.state_bytes(), self.log.read_bytes()))
+        self.directive('~git_on commit org:wod-hq')
+        upgraded = self.state()
+        self.assertEqual((4, 2, {'commit': True}), (upgraded['schema_version'], upgraded['revision'],
+                                                    upgraded['organizations']['wod-hq']))
+        self.assertEqual(old['repositories'], upgraded['repositories'])
+        self.assertEqual(first['hash'], self.entries()[1]['prev'])
+        self.assertIsNone(consent.load(self.workspace)[1])
+
+    def test_a_tampered_v3_store_still_reads_every_flag_off(self):
+        old, _ = self.forge_v3()
+        self.store.write_text(json.dumps(dict(old, defaults={'commit': True, 'push': True})))
+        self.assertIsNotNone(consent.load(self.workspace)[1])
+        self.assertFalse(self.on('push', self.repo_b))
+        self.store.write_text(json.dumps(dict(old, organizations={})))  # a v3 store holds no organizations
+        self.assertIsNotNone(consent.load(self.workspace)[1])
+
+    def test_a_store_that_fails_the_v4_schema_is_invalid(self):
+        good = consent.empty(self.workspace, revision=1, head='h')
+        good['organizations'] = {'wod-hq': {'push': True}}
+        self.assertTrue(consent.valid_store(good, self.workspace))
+        for bad in [{'organizations': {'Wod-HQ': {'push': True}}}, {'organizations': {'wod-hq': {}}},
+                    {'organizations': {'wod-hq': {'push': 'yes'}}}, {'organizations': {'wod_hq': {'push': True}}},
+                    {'organizations': {'wod-hq': {'config': True}}}, {'organizations': []},
+                    {'organizations': {'-x': {'push': True}}}, {'schema_version': 3}, {'schema_version': 5}]:
+            with self.subTest(bad=bad):
+                self.assertFalse(consent.valid_store({**good, **bad}, self.workspace))
+        without = {name: value for name, value in good.items() if name != 'organizations'}
+        self.assertFalse(consent.valid_store(without, self.workspace))
+        self.assertFalse(consent.valid_store({**without, 'schema_version': 4}, self.workspace))
+        self.assertEqual(without, consent.upgraded(without))  # only a version 3 store upgrades
+        self.assertEqual(good, consent.upgraded(good))
 
 
 class IntegrityTests(FlagStoreTests):
@@ -556,7 +841,8 @@ class IntegrityTests(FlagStoreTests):
         for field, value in [('defaults', {'commit': True, 'push': True}),
                              ('repositories', dict(original['repositories'], **{'repository-b': {'push': True}})),
                              ('revision', original['revision'] + 1), ('schema_version', 2), ('workspace', '/'),
-                             ('log_head', 'f' * 64), ('seen_consents', 'not-a-list')]:
+                             ('log_head', 'f' * 64), ('seen_consents', 'not-a-list'),
+                             ('organizations', {'wod-hq': {'push': True}})]:
             with self.subTest(field=field):
                 self.store.write_text(json.dumps(dict(original, **{field: value})))
                 self.assertFalse(self.permits())
@@ -698,6 +984,22 @@ class CliTests(FlagStoreTests):
         self.assertIn('COMMIT PERMISSION: OFF', output)
         self.assertIn('PUSH PERMISSION: ON', output)
         self.assertIn('* default', self.run_cli('status', '--repo', '*')[1])
+
+    def test_cli_status_prints_the_store_with_source_labels_and_reads_an_organization(self):
+        self.directive('~git_on commit *')
+        self.directive('~git_on push org:wod-hq')
+        self.directive('~git_off push ' + str(self.repo_a))
+        code, output = self.run_cli('status', '--repo', '*')
+        self.assertEqual(0, code)
+        self.assertIn('- * default: commit ON · push OFF (default)', output)
+        self.assertIn('- org:wod-hq: push ON (org wod-hq)', output)
+        self.assertIn('- repository-a: push OFF (override)', output)
+        code, output = self.run_cli('status', '--repo', 'org:wod-hq')
+        self.assertEqual(0, code)
+        self.assertIn('PUSH PERMISSION: ON for organization wod-hq', output)
+        for target in ('workbench/group/*', 'org:', 'org:-x'):
+            with self.subTest(target=target):
+                self.assertNotEqual(0, self.run_cli('status', '--repo', target)[0])
 
 
 if __name__ == '__main__':
