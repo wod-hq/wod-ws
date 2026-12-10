@@ -119,7 +119,7 @@ Whether a component takes a folder of its own is the deliverable's answer: a pac
 
 ## 4. Docs
 
-The verb table and the multi-line exception live one layer down
+The verb table and the one-line length rule live one layer down
 ([documentation](../../lla/notation/documentation/documentation.md)); a component adds only these.
 
 - must open the component's one-line JSDoc with `Renders …`, and the props interface's with `Defines props for …`.

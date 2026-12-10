@@ -39,7 +39,7 @@
 - must doc a `watch` by the effect it causes (`Emits …` · `Syncs …` · `Resets …`), never `Watches …`.
 - must doc a function with a third-person verb — `Copies …` · `Resolves …`.
 - must mark a non-exported type, constant, or helper `@internal`.
-- doc length, the multi-line exception, § *Scope*, and the verb table →
+- doc length, § *Scope*, and the verb table →
   [documentation](../../notation/documentation/documentation.md).
 
 ---

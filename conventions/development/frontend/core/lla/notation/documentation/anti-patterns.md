@@ -95,8 +95,8 @@ A doc describing today's arrangement rather than what the entity is.
 
 Hitting the one-line default and wrapping to fit, without re-checking what the extra lines carry.
 
-- must treat a multi-line block as evidence the conditions were skipped, until each line is checked against
-  the multi-line exception ([documentation](documentation.md) § *Format*).
+- must treat a multi-line block as a defect: cut it to one line and move the rest to the repo's docs
+  ([documentation](documentation.md) § *Format*).
 
 ---
 

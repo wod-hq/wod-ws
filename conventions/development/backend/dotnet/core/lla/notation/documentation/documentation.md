@@ -1,12 +1,13 @@
 # Documentation
 
-*Last updated: 2026-12-09*
+*Last updated: 2026-12-10*
 
 > XML-doc index — the cross-cutting format and the per-block table; each block's rules live in `documentation/`.
 
 ## XML doc format
 
-- **One-liner by default** — `<summary>`, `<remarks>` content is a compact single line
+- **One line, always** — every tag fits one line, tags included; the rest moves to the repo's docs ->
+  [comments to docs](../../../../../../comments-to-docs.md)
 - **Inline tags** — opening and closing tags on the same line as the content
 - **`and`, not `+`** — in prose (summaries, remarks, `//`) `+` reads as a code operator: `PG and SQLite`
 

@@ -1,6 +1,6 @@
 # Remarks
 
-*Last updated: 2026-12-09*
+*Last updated: 2026-12-10*
 
 > The `<remarks>` block — the detail a one-sentence `<summary>` cannot carry.
 > Optional by default; required only for the explicit consumer-contract cases below.
@@ -114,31 +114,15 @@ naming the wrong reading the sentence displaces.
 
 ---
 
-## Multi-line — the same three gates [REQUIRED]
+## One line [REQUIRED]
 
-A `<remarks>` earns extra lines the way a `<summary>` does: it clears
-**convention → compaction → length** (§ *What it carries*).
+A `<remarks>` is one line, tags included -> [comments to docs](../../../../../../comments-to-docs.md).
 
-- must not wrap a block that has not cleared gates 1 and 2 — a multi-line `<remarks>` is evidence they were skipped.
-  - readability is not a ground, and a multi-step flow is not a licence.
-- must not open a line with a severity glyph — `⚠`, `❗`, `NOTE:`.
-  - a `<remarks>` is already the consumer directive.
-- must state a known defect the caller works around in `<remarks>`.
-- must state a defect only the maintainer acts on in a `//`.
-- must cap at **5 lines, tags included** — no exception, flow or otherwise.
-- must carry a multi-line block as **bullets**, one claim per line.
-  - never numbered steps, never running sentences.
-- must compact each bullet the way a convention bullet is.
-  - drop the linker, drop a subject already given.
-- must not use `<list>` markup — three tags per item leaves no room under a 5-line cap.
-- may use `<para>` only when the block is genuinely two paragraphs of sentences, each as compact as a bullet.
-- must move a flow needing more to the module's `.standard.md` and reference it.
-- must cut any step the caller cannot act on — state what a consumer must know, never the itinerary.
+- must not open with a severity glyph — `⚠`, `❗`, `NOTE:`; a `<remarks>` is already the consumer directive.
+- must state a known defect the caller works around in `<remarks>`, and a defect only the maintainer acts on in a `//`.
+- must move a second directive, a flow or a catalogue to the repo's docs -> comments-to-docs § *Where it goes*.
 
 ```csharp
 /// <summary>Provides an in-memory event-saga itinerary.</summary>
-/// <remarks>
-/// - use a persisted state machine when execution must survive a crash
-/// - declare every destination with SendsTo before building the itinerary
-/// </remarks>
+/// <remarks>Declare every destination with <c>SendsTo</c> before building the itinerary.</remarks>
 ```

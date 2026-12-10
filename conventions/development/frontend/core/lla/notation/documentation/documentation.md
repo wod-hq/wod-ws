@@ -1,6 +1,6 @@
 # Documentation
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-12-10*
 
 > What a JSDoc block says and how long it may run — every public export takes one.
 > Purpose — a fixed starter vocabulary, so every type's doc opens the same way.
@@ -8,18 +8,10 @@
 ## Format [REQUIRED]
 
 - must write a doc as a one-liner — `/** … */` on a single line.
-- may exceed one line only when every condition below holds; failing any one, collapse it.
-
-### The multi-line exception
-
-1. the entity is **exported** — an `@internal` never earns more than one line.
-2. every extra line states a caller obligation absent from the signature — precondition, failure, ordering, disposal.
-3. no line compares to another implementation, justifies the pattern, or explains *why this shape*.
-4. **≤5 lines**; past that it is a doc page, not a comment.
-5. no usage example — a snippet goes stale with nothing to catch it; it belongs in a test or a story.
-
-**The test:** strike every line whose removal costs the caller nothing — one survivor earns the block, none
-collapses it. Length is not the test; a 200-character restatement fails condition 2 while looking substantial.
+- must not exceed one line; what a longer block held moves to the repo's docs ->
+  [comments to docs](../../../../../comments-to-docs.md).
+- must keep the one line a caller obligation absent from the signature, or the role -- never why this shape, never
+  a comparison to another implementation, never a usage example.
 
 ```typescript
 // ❌ what the code already says, and how it used to say it
@@ -27,13 +19,6 @@ collapses it. Length is not the test; a 200-character restatement fails conditio
 
 // ✅ one line, the role
 /* Runs after the consumer's handler; a prevented default skips it. */
-
-// ✅ earns three lines — each is a caller obligation absent from the signature
-/**
- * Opens the channel and returns it. Call `close()` before the page unloads.
- * Throws `DOMException` when the origin is cross-site.
- * Messages sent before `ready` resolves are dropped, not queued.
- */
 ```
 
 ---

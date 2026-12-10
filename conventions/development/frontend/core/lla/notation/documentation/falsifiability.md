@@ -41,8 +41,8 @@
 
 ## Exemption
 
-- may describe the present in a line admitted by the multi-line exception's condition 2
-  ([documentation](documentation.md) § *Format*) — a caller obligation is a directive, and directives expire.
+- may describe the present in a caller obligation ([documentation](documentation.md) § *Format*) — a directive,
+  and directives expire.
 - must not stretch the exemption onto the opening line — the entity's own sentence always takes the test.
 
 ---
