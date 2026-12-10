@@ -211,7 +211,7 @@ Not started, ordered, top = next. Pulling one promotes it above and mints its ID
 | Item | Type | Notes |
 |---|---|---|
 | Register a WoW2 domain and set up operations email | chore | Added `2026-11-17`. Proposed `wowtwo.dev` through Cloudflare Registrar, a Zoho mailbox at `ops@wowtwo.dev`, and `scfd-meta@wowtwo.dev` as SCFD's permanent Meta signup and recovery alias. The Instagram pilot can use an available account while domain and mail setup are pending. |
-| Model the real-world entity layer: companies, posts and social media as separate packages | feature | Added `2026-12-10` by the user: the whole layer of real-world entities in the platform, each vector its own package family, after SCFD's Sources base layer settles |
+| Model the real-world entity layer: companies, posts and social media as separate packages | feature | Added `2026-12-10` by the user: the whole layer of real-world entities in the platform, each vector its own package family, after SCFD's Sources base layer settles. Company entities come later and map into post publisher and post source (the user, `2026-12-10`), so `PostPublisher` and `PostSource` get right in SCFD first and are extracted as they are |
 
 ---
 
