@@ -1,6 +1,6 @@
 # Architecture
 
-*Last updated: 2026-12-10*
+*Last updated: 2026-12-11*
 
 > Source and dependency boundaries inside a reusable .NET SDK.
 
@@ -22,6 +22,27 @@
 - must compile each owned type in one project; use project references instead of duplicate source globs.
 - must match exclusion paths to on-disk casing so Linux and local builds compile the same source set.
 - must keep published package IDs distinct from assembly/namespace names when package metadata declares that split.
+
+---
+
+## Dependencies
+
+Repositories depend on each other through contracts, in any direction a capability needs: ORE reads platforms,
+validators return translated messages, and translations are validated (developer, 2026-12-11). The web is harder to
+build and easy to use.
+
+- must keep one capability per repository -- ORE executes requests and reads platforms but validates nothing;
+  validation and translations are repositories of their own; a capability another repository needs is read through
+  its contracts, never copied in
+- may let a repository read another repository's contracts in either direction -- no fixed layer order between
+  repositories
+- must reference another repository's `Abstractions`, never its implementation package
+- must keep the package graph acyclic -- two contract packages reference each other one way at most; a mutual need
+  splits across contracts and implementations: `Validation` reads `Translations.Abstractions`, `Translations` reads
+  `Validation.Abstractions`
+- must put what joins two vectors in a package of its own, so neither vector's base package references the other --
+  `Platforms.Abstractions` holds no read method, and the package that says how each platform is read references both
+- must place that joining package in the repository whose capability it adds -- ORE ships how each platform is read
 
 ---
 
