@@ -160,6 +160,7 @@ Cross-area: **[breaking-changes.md](development/breaking-changes.md)** — any i
 Cross-area: **[comments-to-docs.md](development/comments-to-docs.md)** — a comment is one essential line per tag; mechanisms, rationale, catalogues and flows live in the repo's docs; key `comments-to-docs`.
 Cross-area: **[product-stages.md](development/product-stages.md)** — `Prototype` until every module is reviewed once, then `Internal` · `Pilot` · `Stable` by who relies on it; a later stage only on the developer's word.
 Cross-area: **[swappable-modules.md](development/swappable-modules.md)** — engine-wrapping SDK modules: house contract + adapter subpaths (optional peers) + one shared conformance suite + app-side one-line engine pin.
+Cross-area: **[world-packages.md](development/world-packages.md)** — real-world entity packages (countries, parties, platforms, posts): contract, spec and entity forms; served in memory, from the consumer's own store or from our API.
 Cross-area: **[contract-first.md](development/contract-first.md)** — every service, repository, registry, validator and model a library exposes goes through a contract, so a consumer replaces it without a library change.
 Cross-area: **[sdk-extraction.md](development/sdk-extraction.md)** — extract, keep or remove: generic goes to the SDK, app-bound stays, a wrapper for DRY alone is removed.
 Cross-area: **[keys.md](development/keys.md)** — stored identifiers code declares (publisher, source, policy keys): lowercase snake_case, no `/`, one form everywhere, a `CHECK` on the column, renamed at the source.

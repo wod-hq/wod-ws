@@ -1,6 +1,6 @@
 # Domain structure
 
-*Last updated: 2026-12-09*
+*Last updated: 2026-12-11*
 
 > Shape of a domain repo — one SDK domain's be packages, fe package, service and image in one repo: when a domain
 > earns one, naming, layout, layers, docs and releases.
@@ -170,7 +170,8 @@ Evidence and the options weighed → [SDK breakdown](../../../../ideas/identity-
 - must add an edge only when products use part of the domain without its store.
 - must add an extension only to isolate heavy dependencies or a server role.
 - must reference another domain's contract from a package, never its implementation.
-- must keep references between domain repos one-way; two domains never reference each other.
+- must keep the package graph between domain repos acyclic; two domains may read each other's contracts →
+  [SDK architecture](../../backend/dotnet/shapes/sdk/architecture/architecture.md) § Dependencies.
 - must declare a port in the domain's own contract when it needs a capability of a domain that references it; the
   host binds the port.
 - must limit a product's Domain and Application dependencies on another capability to its contract and shared domain types.
