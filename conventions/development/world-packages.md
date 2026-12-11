@@ -18,6 +18,33 @@
 
 - must implement one contract by every form of a model
 - must return the contract from `Client`, never the entity
+- may declare a closed third-party set as reference data instead of specs -- the ISO 3166 countries are the enum
+  `CountryType`, codes in its attributes → [reference data](backend/dotnet/core/mla/constructs/data/reference-data.md)
+
+---
+
+## References
+
+- must reference another world entity by its key, never embed it -- the referenced entity grows in its own repository
+  without touching the ones that point to it; a consumer resolves the key through that entity's registry
+  (developer, 2026-12-11): `IOrganization.Country` is a `CountryType`, `IPlatform.OperatorKey` names an organization
+- must leave an unknown value or link null, never a sentinel such as `"Unknown"` -- a sentinel passes validation and
+  equals every other unknown (developer, 2026-12-11): an unpublished registration number, a brand whose organization
+  is not known yet
+
+---
+
+## Data
+
+Two kinds of world data travel (developer, 2026-12-11):
+
+| Kind | Travels as | Consumer |
+|---|---|---|
+| spec data | specs or reference data, shipped in the packages | holds it in memory, or turns it into its own entities |
+| entity data | entities, served only by our API | reads it through `Client`; never shipped in a package |
+
+- must ship as spec data what a consumer needs offline -- small, declared, slow to change
+- must keep as entity data what is large or changes on its own -- borders, population series
 
 ---
 
@@ -35,7 +62,6 @@ A consumer holds world data one of three ways (developer, 2026-12-11):
 - must keep `Abstractions` free of storage and HTTP, so an in-memory consumer carries no entity and no client
 - must never make a consumer carry our entities -- `Aggregates` is opt-in →
   [domain structure](repo/structure/domain-structure.md) § Layers
-- may ship specs with the part of a model a consumer needs offline; the world service serves the whole model
 
 ---
 
