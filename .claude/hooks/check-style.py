@@ -20,7 +20,8 @@ run COMPACT_WORDS or fewer, hold no DEPTH_CUES substring, and the reply runs pas
 COMPACT_LINES readable lines, the verdict says so. An event-opened turn, or a question that
 cannot be found, skips the check silently; it never reaches the compose backstop.
 
-The one exception is the compose backstop (`Consolidated answer` in the ruleset).
+The one exception is the compose backstop (`Consolidated answer` in the ruleset),
+on a turn the developer opened or typed into; any other event turn is never continued.
 When text written before a tool call this turn was reply-shaped (a `### Queue` /
 `### Plan` block, or more than MIDTURN_LINES lines), the user saw -- or, in the
 desktop app, never saw -- superseded replies, and only the final block is read.
@@ -31,18 +32,17 @@ once per turn: skipped while stop_hook_active, and latched on the turn's first
 row uuid in case that flag ever fails. The measurement still runs on the
 continued reply, so the composed answer is the one the verdict judges.
 
-Open asks ("Nothing dies silently" in the ruleset, made mechanical). The developer
-reads only the last block, so an ask left in an earlier reply is lost the moment a
-later turn -- above all one opened by an agent return -- replaces it. open_asks()
-reads the transcript backwards to the nearest HUMAN prompt and returns the asks of
-the newest reply that held any. Two uses:
+Held asks (event turns hold and mark). Every agent return opens a turn; an ask
+already shown since the developer's last message is on screen and is not posted
+again. held_asks() reads the transcript backwards to the developer's last message and
+returns each ask shown since, once, as first shown. Only a turn's final text (after its
+last tool call) counts as shown. Two uses:
   `check-style.py asks`  -- CLI mode, called by style-pulse.sh on an event turn;
-                            prints the config's `asks` section plus one `- <ask>` line
-                            per open ask (no child lines), and nothing when none.
-  Stop safety net        -- on a turn that did not start from a human prompt, an ask
-                            the final reply does not carry (carried()) is one more
-                            compose finding, so the same once-per-turn continuation
-                            makes Claude re-ask it. The ask line alone is matched.
+                            prints the config's `asks` section plus the first
+                            ASK_HEAD_WORDS words of each held ask, and nothing
+                            when none is held.
+  repeat_findings()      -- advisory verdict lines for an event turn's reply that
+                            repeats a held ask or lacks the `open above` marker.
 
 HARD RULE -- NO USER-FACING PROSE IN THIS FILE.
 The injected wording and the per-workspace exemption patterns live in
@@ -71,13 +71,22 @@ MAX_SHOWN = 3                 # never list more than this many over-cap bullets
 MIDTURN_LINES = 2             # mid-turn text past this many lines is reply-shaped
 TAIL_CAP = 64 * 1024 * 1024   # bytes of transcript searched back for the turn start
 TAIL_CHUNK = 1024 * 1024
-ASK_MAX = 3                   # open asks carried forward per scan
+ASK_MAX = 3                   # asks read from one reply
 ASK_CHARS = 300               # one ask, trimmed
 ASK_CHILD_MAX = 6             # indented lines kept under an ask
 ASK_CHILD_CHARS = 160         # one child line, trimmed
 ASK_TOTAL_CHARS = 500         # an ask plus its children, in total
-ASK_WORD_MIN = 4              # only words this long count toward "carried"
-ASK_CARRIED_SHARE = 0.6       # share of an ask's distinct words the final reply must hold
+ASK_WORD_MIN = 3              # only words this long count when two asks are compared
+ASK_SAME_SHARE = 0.6          # share of the shorter ask's content words both must hold
+ASK_SAME_MIN = 2              # below this many content words the whole line must match
+# Words any two questions share; dropped before the share is taken.
+ASK_STOPWORDS = frozenset((
+    "about all also and any are been being both but can could did does done each either for from "
+    "had has have her here his how into its just let like may might more most must need neither "
+    "nor not now off okay once one only onto other our out over own per same shall she should some "
+    "still such than that the their them then there these they this those too under very via want "
+    "was were what when where which who whose why will with would yes yet you your").split())
+ASK_HEAD_WORDS = 10           # words of a held ask shown in the list, never the whole line
 HUMAN_HEAD = 400              # characters of a prompt searched for event markers
 COMPACT_WORDS = 25            # a question this short, asking for no depth, wants a compact reply
 COMPACT_LINES = 5             # readable reply lines past this answer such a question too long
@@ -107,7 +116,12 @@ REMINDER = re.compile(r"<system-reminder\b[^>]*>.*?</system-reminder\s*>", re.S 
 ROW_KIND = re.compile(rb'"type"\s*:\s*"(?:user|assistant)"')
 ASK_BULLET = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+(.*)$")
 ASK_WORD = re.compile(r"[^\W_]{%d,}" % ASK_WORD_MIN)
-STANDS_LINE = re.compile(r"^\W*composed:\s*the answer above stands\W*$", re.I)
+# A `?` closing a sentence mid-line; code spans and quoted text are masked before the search.
+MID_ASK = re.compile(r"[^\s?]\?[)\]*_]*(?=\s|$)")
+QUOTED_SPAN = re.compile(r"`[^`]*`|\"[^\"]*\"|“[^”]*”")
+HELD_MARKER = re.compile(r"·[^\n]*\bopen above\b", re.I)
+# The question a Queue counter line names; `open: none ...` names no question.
+OPEN_TEXT = re.compile(r"\bopen:\s*(?!\s|(?:none|nothing)\b|[-—–]+\s*$)(.*\S)", re.I)
 LONG_RUN = re.compile(
     r"`[^`]{%d,}`|\"[^\"]{%d,}\"|'[^']{%d,}'|“[^”]{%d,}”"
     % (VERBATIM_RUN, VERBATIM_RUN, VERBATIM_RUN, VERBATIM_RUN)
@@ -438,7 +452,7 @@ def is_turn_start(row):
 
 def parse_row(raw):
     raw = raw.strip()
-    if not raw or not ROW_KIND.search(raw):
+    if not raw or not (ROW_KIND.search(raw) or b'"queued_command"' in raw):
         return None
     try:
         row = json.loads(raw.decode("utf-8", errors="replace"))
@@ -448,7 +462,7 @@ def parse_row(raw):
 
 
 def reverse_rows(path):
-    """Yield the transcript's user/assistant rows newest first.
+    """Yield the transcript's user/assistant and queued-message rows newest first.
 
     Reads backwards in chunks and stops after TAIL_CAP bytes, so a long session costs
     only the bytes the caller walks. An unreadable file just ends the iteration.
@@ -504,19 +518,48 @@ def row_text(row):
     return ""
 
 
+def only_reminders(row):
+    """True when the row's content is nothing but `<system-reminder>` blocks."""
+    message = row.get("message")
+    content = message.get("content") if isinstance(message, dict) else None
+    if isinstance(content, list) and any(not isinstance(b, dict) or b.get("type") != "text"
+                                         for b in content):
+        return False
+    text = row_text(row)
+    return bool(text.strip()) and not REMINDER.sub("", text).strip()
+
+
 def is_human_prompt(row):
     """True when the developer typed this turn-start row; False for an event turn.
 
     Current transcripts tag it: origin {"kind": "human"}, versus "peer",
-    "task-notification" and the like. A row without a tag falls back to the event
-    markers in the first HUMAN_HEAD characters of its text.
+    "task-notification" and the like. A row without a tag is an event when it holds
+    only system reminders, else falls back to the event markers in the first
+    HUMAN_HEAD characters of its text once the reminders are cut.
     """
     origin = row.get("origin")
     kind = origin.get("kind") if isinstance(origin, dict) else origin
     if kind:
         return kind == "human"
-    head = row_text(row)[:HUMAN_HEAD]
+    if only_reminders(row):
+        return False
+    head = REMINDER.sub(" ", row_text(row)).lstrip()[:HUMAN_HEAD]
     return not any(marker in head for marker in EVENT_MARKERS)
+
+
+def typed_mid_turn(row):
+    """True for a message the developer typed while a turn ran (a `queued_command` row)."""
+    queued = row.get("attachment")
+    if row.get("type") != "attachment" or row.get("isSidechain") or not isinstance(queued, dict):
+        return False
+    origin = queued.get("origin")
+    kind = origin.get("kind") if isinstance(origin, dict) else origin
+    return queued.get("type") == "queued_command" and kind == "human"
+
+
+def typed_turn(start, rows):
+    """True when the developer opened the turn or typed into it."""
+    return is_human_prompt(start) or any(typed_mid_turn(row) for row in rows)
 
 
 def turn_question(transcript_path):
@@ -540,8 +583,10 @@ def turn_question(transcript_path):
 
 
 class Ask(str):
-    """One ask line. `children` holds the lines indented under it: shown, never matched."""
+    """One ask line. `children` holds the lines indented under it, never matched;
+    `shows` counts the replies that held it."""
     children = ()
+    shows = 1
 
 
 def indent_of(line):
@@ -555,11 +600,23 @@ def child_text(line):
     return (m.group(1) if m else line).strip()
 
 
+def is_question(text):
+    """True when a bullet asks: it ends in `?` once trailing spaces and backticks are
+    dropped, or a `?` closes a sentence mid-line. A `?` inside a code span, quoted
+    text or a URL query never counts mid-line."""
+    if text.rstrip(" \t`").endswith("?"):
+        return True
+    return bool(MID_ASK.search(QUOTED_SPAN.sub("x", text)))
+
+
 def ask_lines(text):
-    """The ask bullets of one reply: up to ASK_MAX, each trimmed to ASK_CHARS.
+    """The asks of one reply: up to ASK_MAX, each trimmed to ASK_CHARS.
 
     An ask is a bullet (`-`, `*`, `+` or numbered) outside a code fence whose text
-    ends in `?` once trailing spaces and backticks are dropped. The lines under it
+    asks (is_question()), or a plain line ending in `?` that is no heading or table
+    row. Never an ask: a line in the `### Queue` block, a counter line, a `>` quote.
+    A reply with no such ask yields what its counter lines name after `open:`.
+    The lines under an ask
     that are indented deeper -- up to a blank line, a fence or a line at the ask's
     own indent or less -- are its children: they carry the values the ask needs, so
     they travel with it (ASK_CHILD_MAX lines of ASK_CHILD_CHARS, ASK_TOTAL_CHARS with
@@ -567,13 +624,21 @@ def ask_lines(text):
     """
     lines = text.split("\n")
     flags = classify(lines)
+    queue_start, queue_end, _bullets = heading_block(lines, flags, QUEUE_HDR)
     asks, i = [], 0
     while i < len(lines):
         m = ASK_BULLET.match(lines[i])
-        if flags[i][0] or not m or not m.group(1).rstrip(" \t`").endswith("?"):
+        body = (m.group(1) if m else lines[i]).strip()
+        queued = queue_start is not None and queue_start < i < queue_end
+        if m:
+            asking = is_question(body)
+        else:
+            asking = (not flags[i][1] and not HEADING.match(lines[i])
+                      and body.rstrip(" \t`*_").endswith("?"))
+        if flags[i][0] or queued or body.startswith(">") or COUNTER.match(body) or not asking:
             i += 1
             continue
-        ask = Ask(m.group(1).strip()[:ASK_CHARS])
+        ask = Ask(body[:ASK_CHARS])
         indent = indent_of(lines[i])
         children, budget = [], ASK_TOTAL_CHARS - len(ask)
         i += 1
@@ -586,18 +651,35 @@ def ask_lines(text):
             i += 1
         ask.children = children
         asks.append(ask)
-    return asks[:ASK_MAX]
+    return (asks or open_texts(lines, flags))[:ASK_MAX]
 
 
-def open_asks(transcript_path, before_uuid=None):
-    """The unanswered asks: those of the newest reply that held any, since the last human prompt.
+def open_texts(lines, flags):
+    """The `open: ...` text of each counter line: the question, never the counter itself."""
+    found = []
+    for line, (fence, _table, _quote) in zip(lines, flags):
+        m = ASK_BULLET.match(line)
+        body = (m.group(1) if m else line).strip()
+        named = OPEN_TEXT.search(body) if not fence and COUNTER.match(body) else None
+        if named:
+            found.append(Ask(named.group(1)[:ASK_CHARS]))
+    return found
+
+
+def held_asks(transcript_path, before_uuid=None):
+    """Every ask shown since the developer's last message, oldest first, one entry each.
 
     Walks backwards from the end of the transcript -- or from the rows older than the
-    row whose uuid is `before_uuid` -- and stops at the nearest human prompt: whatever
-    the developer typed answered every ask above it. Event turns (agent returns, session
-    notes) are walked through, since nobody answered anything there. Sidechain rows
-    are ignored. Returns [] when there is no open ask or the transcript is unreadable.
+    row whose uuid is `before_uuid` -- and stops at the developer's last message, one
+    that opened a turn or was typed into it: it answered every ask above it. Event turns
+    (agent returns, session notes) are walked through, since nobody answered anything
+    there. Text before a turn's last tool call was never on screen for him and is
+    skipped, as are sidechain rows. A later reply's re-ask (same_ask()) never replaces an entry: the
+    earliest showing is kept and its `shows` count grows. Returns [] when no ask was
+    shown or the transcript is unreadable.
     """
+    replies = []   # the asks of each text block, newest first
+    midturn = False   # a tool call lies between this row and its turn's end
     skipping = before_uuid is not None
     for row in reverse_rows(transcript_path):
         if row.get("isSidechain"):
@@ -605,9 +687,13 @@ def open_asks(transcript_path, before_uuid=None):
         if skipping:
             skipping = row.get("uuid") != before_uuid
             continue
+        if typed_mid_turn(row):
+            break
         if row.get("type") == "user":
-            if is_turn_start(row) and is_human_prompt(row):
-                return []
+            if is_turn_start(row):
+                if is_human_prompt(row):
+                    break
+                midturn = False
             continue
         if row.get("type") != "assistant":
             continue
@@ -616,11 +702,24 @@ def open_asks(transcript_path, before_uuid=None):
         if not isinstance(blocks, list):
             continue
         for block in reversed(blocks):
-            if isinstance(block, dict) and block.get("type") == "text":
-                asks = ask_lines(block.get("text") or "")
-                if asks:
-                    return asks
-    return []
+            if not isinstance(block, dict):
+                continue
+            if (block.get("type") or "").endswith("tool_use"):
+                midturn = True
+            elif block.get("type") == "text" and not midturn:
+                replies.append(ask_lines(block.get("text") or ""))
+    held = []
+    for asks in reversed(replies):
+        # Matched against earlier replies only: two bullets of one reply are two asks.
+        earlier = list(held)
+        for ask in asks:
+            first = next((h for h in earlier if same_ask(h, ask)), None)
+            if first is None:
+                held.append(ask)
+            else:
+                first.shows += 1
+                earlier.remove(first)
+    return held
 
 
 def words_of(text):
@@ -628,19 +727,27 @@ def words_of(text):
     return set(ASK_WORD.findall(text.lower()))
 
 
-def carried(ask, reply):
-    """True when the final reply re-asks `ask`: enough of its distinct words occur in the reply.
+def same_ask(ask, other):
+    """True when two ask lines put one question.
 
-    The one-line "the answer above stands" reply never carries anything, whatever
-    words it shares with an ask. An ask with no countable word cannot be measured and
-    counts as carried -- the hook stays silent rather than guess.
+    Stopwords aside, ASK_SAME_SHARE of the shorter line's content words must occur in
+    the longer one, so a compressed re-ask and one with new values both count. Under
+    ASK_SAME_MIN content words the shorter line's words must all occur in the longer.
     """
-    if STANDS_LINE.match(reply.strip()):
-        return False
-    wanted = words_of(ask)
-    if not wanted:
+    a, b = words_of(ask), words_of(other)
+    x, y = a - ASK_STOPWORDS, b - ASK_STOPWORDS
+    if ask == other or (x and x == y):
         return True
-    return len(wanted & words_of(reply)) >= ASK_CARRIED_SHARE * len(wanted)
+    shortest = min(len(x), len(y))
+    if shortest >= ASK_SAME_MIN:
+        return len(x & y) >= ASK_SAME_SHARE * shortest
+    short, longer = sorted((a, b), key=len)
+    return len(short) >= ASK_SAME_MIN and short <= longer
+
+
+def ask_head(ask):
+    """The first ASK_HEAD_WORDS words of an ask: enough to recognise it, not to re-post it."""
+    return " ".join(ask.split()[:ASK_HEAD_WORDS]).rstrip(" ?.,;:")
 
 
 def midturn_texts(rows):
@@ -705,17 +812,49 @@ def latch_path(session_id):
 
 # ---------------------------------------------------------------- modes
 
-def write_verdict(payload, cfg):
-    """Measure the final reply into the verdict file. Returns a failure line or ""."""
+def final_reply(payload):
+    """The turn's final reply: the payload's last_assistant_message, else the transcript's."""
     reply = payload.get("last_assistant_message")
     reply = reply if isinstance(reply, str) else ""
     if not reply.strip():
         reply = reply_from_transcript(payload.get("transcript_path") or "")
+    return reply
+
+
+def repeat_findings(reply, transcript_path):
+    """Findings for an event turn's reply against the asks held before the turn, else [].
+
+    Two slips: an ask line that repeats a held one, and no `open above` marker. An ask
+    not shown before is no repeat. Advisory: a turn the developer opened or typed into,
+    a turn with nothing held or an unreadable transcript is silent.
+    """
+    start, rows = current_turn(transcript_path)
+    if not start or not start.get("uuid") or typed_turn(start, rows):
+        return []
+    held = held_asks(transcript_path, before_uuid=start["uuid"])
+    if not held:
+        return []
+    findings = []
+    for ask in ask_lines(reply):
+        first = next((h for h in held if same_ask(h, ask)), None)
+        if first is not None:
+            findings.append("event turn: ask re-posted (already shown %d time(s)): %s…"
+                            % (first.shows, ask_head(first)))
+    if not HELD_MARKER.search(reply):
+        findings.append("event turn: %d held ask(s), no `· {n} open above` at the end" % len(held))
+    return findings
+
+
+def write_verdict(payload, cfg):
+    """Measure the final reply into the verdict file. Returns a failure line or ""."""
+    reply = final_reply(payload)
     if not reply.strip():
         return ""
     transcript = payload.get("transcript_path")
-    findings = measure(reply, cfg, (lambda: turn_question(transcript))
-                       if isinstance(transcript, str) and transcript else None)
+    transcript = transcript if isinstance(transcript, str) else ""
+    findings = measure(reply, cfg, (lambda: turn_question(transcript)) if transcript else None)
+    if transcript:
+        findings += repeat_findings(reply, transcript)
     path = verdict_path(payload.get("session_id") or "global")
     if not findings:
         try:
@@ -731,49 +870,21 @@ def write_verdict(payload, cfg):
     return ""
 
 
-def final_reply(payload):
-    """The turn's final reply: the payload's last_assistant_message, else the transcript's."""
-    reply = payload.get("last_assistant_message")
-    reply = reply if isinstance(reply, str) else ""
-    if not reply.strip():
-        reply = reply_from_transcript(payload.get("transcript_path") or "")
-    return reply
-
-
-def carry_findings(payload, turn_id):
-    """Finding for open asks the final reply of an event turn does not carry, else [].
-
-    Asks are those standing before the turn began (`before_uuid`). The developer reads
-    only the final block, so an ask missing there is lost.
-    """
-    asks = open_asks(payload.get("transcript_path") or "", before_uuid=turn_id)
-    if not asks:
-        return []
-    reply = final_reply(payload)
-    missing = [a for a in asks if not carried(a, reply)]
-    if not missing:
-        return []
-    return ["carry-forward: unanswered ask(s) missing from the final block: %s"
-            % " | ".join(missing)]
-
-
 def compose_context(payload, cfg):
     """The compose backstop's additionalContext, or "" when the turn needs none.
 
     Fires at most once per turn: never while stop_hook_active (this turn already
     continued from a Stop hook), and never twice for the same turn-start row.
-    A turn that did not start from a human prompt also fires when an open ask
-    from earlier replies is missing from its final reply.
+    Never on an event turn the developer did not type into: a continuation there
+    posts the reply, asks included, a second time.
     """
     if payload.get("stop_hook_active"):
         return ""
     start, rows = current_turn(payload.get("transcript_path") or "")
     turn_id = start.get("uuid") if start else None
-    if not turn_id:
+    if not turn_id or not typed_turn(start, rows):
         return ""
     findings = compose_findings(rows)
-    if not is_human_prompt(start):
-        findings = findings + carry_findings(payload, turn_id)
     if not findings:
         return ""
     latch = latch_path(payload.get("session_id") or "global")
@@ -836,30 +947,27 @@ def do_prompt(payload, cfg):
 
 
 def do_asks(raw, cfg):
-    """CLI mode `asks`: print the open asks of the transcript named in the payload.
+    """CLI mode `asks`: print the held asks of the transcript named in the payload.
 
-    Prints the config's `asks` section, then one `- <ask>` line per ask -- and
-    nothing at all when no ask is open. Never raises.
+    Prints the config's `asks` section, then one `- <first words>…` line per ask -- and
+    nothing at all when no ask is held. Never raises.
     """
     try:
         payload = json.loads(raw)
         if not isinstance(payload, dict):
             raise ValueError("payload is not an object")
         path = payload.get("transcript_path")
-        asks = open_asks(path if isinstance(path, str) else "")
+        asks = held_asks(path if isinstance(path, str) else "")
         if not asks:
             return
         heading = cfg.get("asks", [])
         if not heading:
-            print("STYLE CHECK BROKEN: no asks section in %s -- open-asks list OFF this turn."
+            print("STYLE CHECK BROKEN: no asks section in %s -- held-asks list OFF this turn."
                   % CONFIG)
             return
-        body = []
-        for ask in asks:
-            body.append("- " + ask)
-        print("\n".join(heading + body))
+        print("\n".join(heading + ["- %s…" % ask_head(ask) for ask in asks]))
     except Exception as exc:   # noqa: BLE001 -- a bug here must never wedge a prompt
-        print("STYLE CHECK BROKEN: open-asks scan: %s: %s -- open-asks list OFF this turn."
+        print("STYLE CHECK BROKEN: held-asks scan: %s: %s -- held-asks list OFF this turn."
               % (type(exc).__name__, exc))
 
 

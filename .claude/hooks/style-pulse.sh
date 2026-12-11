@@ -29,34 +29,37 @@ else
 fi
 
 # EVENT TURN: one line appended after the pulse, only when the prompt was opened by an
-# agent return, a session note or another automated message. Detection: any of the
-# markers below inside the first 600 characters of the prompt. The prompt is read the
+# agent return, a session note or another automated message. Detection: system-reminder
+# blocks are cut first; a prompt of nothing else is an event, and so is any of the
+# markers below inside the first 600 characters of what remains. The prompt is read the
 # way expand-markers.sh reads it: the `prompt` field of the hook JSON, or the whole raw
 # payload when that field is absent. The injected line lives in style-pulse-event.md and
 # is NOT part of style-pulse.md, which loads on every turn. Other turns are unchanged.
 # A missing event file or a dead python3 prints a loud line and never fails the hook.
-# On an event turn the open asks follow (`check-style.py asks`), re-asked by the final block.
+# On an event turn the held asks follow (`check-style.py asks`), counted by the reply, never repeated.
 event=.claude/hooks/style-pulse-event.md
 checker=.claude/hooks/check-style.py
-event_markers=('<task-notification' '[SYSTEM NOTIFICATION' '<side-sessions-event' '[Subagent hand-back]' 'Another Claude session sent a message' '<cross-session-message' '<ci-monitor-event')
-if hit=$(printf '%s' "$input" | python3 -c 'import json, sys
+event_markers=('<task-notification' '[SYSTEM NOTIFICATION' '<side-sessions-event' '[Subagent hand-back]' 'Another Claude session sent a message' '<cross-session-message' '<ci-monitor-event' '<scheduled-task')
+if hit=$(printf '%s' "$input" | python3 -c 'import json, re, sys
 raw = sys.stdin.read()
 try:
     data = json.loads(raw)
 except ValueError:
     data = None
 prompt = data.get("prompt") if isinstance(data, dict) else None
-head = (prompt if isinstance(prompt, str) else raw)[:600]
-print("event" if any(m in head for m in sys.argv[1:]) else "plain")' "${event_markers[@]}" 2>/dev/null); then
+text = prompt if isinstance(prompt, str) else raw
+rest = re.sub(r"(?is)<system-reminder\b[^>]*>.*?</system-reminder\s*>", " ", text).strip()
+bare = isinstance(prompt, str) and bool(prompt.strip()) and not rest
+print("event" if bare or any(m in rest[:600] for m in sys.argv[1:]) else "plain")' "${event_markers[@]}" 2>/dev/null); then
   if [ "$hit" = event ]; then
     if [ -f "$event" ]; then
       cat "$event"
     else
       printf 'STYLE HOOK BROKEN: missing "%s" -- event-turn line OFF this turn.\n' "$event"
     fi
-    # Open asks: every ask the developer has not answered, listed after the event line.
-    # The wording lives in the `asks` section of check-style.md, never in this script.
-    # The python side prints nothing when no ask is open and never exits non-zero.
+    # Held asks: every ask already shown since the developer's last message, listed after
+    # the event line. The wording lives in the `asks` section of check-style.md, never here.
+    # The python side prints nothing when no ask is held and never exits non-zero.
     if [ -f "$checker" ]; then
       printf '%s' "$input" | python3 "$checker" asks || printf 'STYLE HOOK BROKEN: open-asks scan failed -- open asks not listed this turn.\n'
     else

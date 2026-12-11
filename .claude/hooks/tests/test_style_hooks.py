@@ -284,7 +284,7 @@ class StyleHookTests(unittest.TestCase):
         self.assertEqual((None, []), module.current_turn(self.transcript(rows)))
 
 
-    # ------------------------------------------------------------ open asks
+    # ------------------------------------------------------------ held asks
 
     def module(self):
         spec = importlib.util.spec_from_file_location('check_style', HOOKS / 'check-style.py')
@@ -309,8 +309,8 @@ class StyleHookTests(unittest.TestCase):
     def test_asks_listed_on_event_turn(self):
         path = self.transcript([prompt_row(), text_row(REPLY), self.event_row()])
         out = self.asks(path)
-        self.assertIn('OPEN ASKS (unanswered', out)
-        self.assertIn('- Which one first?', out.splitlines())
+        self.assertIn('HELD ASKS (', out)
+        self.assertIn('- Which one first…', out.splitlines())
         self.assertNotIn('Verdict.', out)
         # The event prompt may not be flushed to the transcript yet: same answer.
         self.assertEqual(out, self.asks(self.transcript([prompt_row(), text_row(REPLY)])))
@@ -318,7 +318,7 @@ class StyleHookTests(unittest.TestCase):
     def test_asks_walk_through_event_turns_to_the_ask(self):
         rows = [prompt_row(), text_row(REPLY), self.event_row(), text_row('- Agent one is back.'),
                 *tool_rows(), self.event_row('peer'), text_row('- Agent two is back.')]
-        self.assertIn('- Which one first?', self.asks(self.transcript(rows)))
+        self.assertIn('- Which one first…', self.asks(self.transcript(rows)))
 
     def test_asks_silent_on_human_started_turn(self):
         rows = [prompt_row(), text_row(REPLY), prompt_row('the first one')]
@@ -332,21 +332,28 @@ class StyleHookTests(unittest.TestCase):
         rows = [prompt_row(), text_row('- Verdict.\n- Changed two files.'), self.event_row()]
         self.assertEqual('', self.asks(self.transcript(rows)))
 
-    def test_newest_ask_bearing_reply_wins(self):
-        rows = [prompt_row(), text_row('- Old verdict.\n- Keep the old width?'), self.event_row(),
-                text_row('- New verdict.\n- Pick the new height?'), self.event_row()]
-        out = self.asks(self.transcript(rows))
-        self.assertIn('- Pick the new height?', out)
-        self.assertNotIn('old width', out)
-        # A later reply without any ask does not erase an earlier open one.
-        rows += [text_row('- Agent three is back.'), self.event_row()]
-        self.assertIn('- Pick the new height?', self.asks(self.transcript(rows)))
+    def test_held_asks_keep_the_earliest_showing_and_count_it(self):
+        module = self.module()
+        rows = [prompt_row(), text_row('- Verdict.\n- Keep the old width of the sidebar?'),
+                self.event_row(),
+                text_row('- Back.\n- Keep the old sidebar width, now 1280 against the 1024 mock?'),
+                self.event_row(), text_row('- Back.\n- Old sidebar width: keep?\n- Pick the new height?'),
+                self.event_row(), text_row('- Agent three is back.')]
+        held = module.held_asks(self.transcript(rows))
+        self.assertEqual(['Keep the old width of the sidebar?', 'Pick the new height?'], held)
+        self.assertEqual([3, 1], [ask.shows for ask in held])
+        # Two bullets of one reply are two asks, however alike their words.
+        twins = [prompt_row(), text_row('- Ask number 1 open?\n- Ask number 2 open?'), self.event_row()]
+        self.assertEqual(2, len(module.held_asks(self.transcript(twins))))
+        # A typed message clears the list; only what was shown after it is held.
+        rows += [prompt_row('keep it'), text_row('- Done.\n- Ship it today?'), self.event_row()]
+        self.assertEqual(['Ship it today?'], module.held_asks(self.transcript(rows)))
 
     def test_fourth_ask_is_dropped(self):
         reply = '\n'.join('- Ask number %d open?' % n for n in range(1, 5))
         out = self.asks(self.transcript([prompt_row(), text_row(reply), self.event_row()]))
         for n in (1, 2, 3):
-            self.assertIn('- Ask number %d open?' % n, out)
+            self.assertIn('- Ask number %d open…' % n, out)
         self.assertNotIn('Ask number 4', out)
 
     def test_ask_line_rules(self):
@@ -360,39 +367,40 @@ class StyleHookTests(unittest.TestCase):
         self.assertEqual(['Bullet ask?', 'Star ask?', 'Numbered ask?'], asks)
         module.ASK_MAX = 20
         self.assertEqual(['Bullet ask?', 'Star ask?', 'Numbered ask?', 'Paren ask?',
-                          'Backtick ask `1280`?`', 'Trailing spaces ask?'],
+                          'Backtick ask `1280`?`', 'Trailing spaces ask?',
+                          'Question mid-line? then a statement.', 'Prose line ask?'],
                          module.ask_lines(reply))
         long_ask = '- ' + 'word ' * 100 + '?'
         self.assertEqual(300, len(module.ask_lines(long_ask)[0]))
 
-    def test_open_asks_ignores_sidechain_and_untagged_human_rows(self):
+    def test_held_asks_ignore_sidechain_and_untagged_human_rows(self):
         module = self.module()
         side = dict(text_row('- Subagent ask?'), isSidechain=True)
         rows = [prompt_row(), text_row('- Real ask?'), self.event_row(), side]
-        self.assertEqual(['Real ask?'], module.open_asks(self.transcript(rows)))
+        self.assertEqual(['Real ask?'], module.held_asks(self.transcript(rows)))
         # Rows without an origin tag: event markers in the first 400 characters decide.
         marker = prompt_row('[Subagent hand-back]\ndone', None)
         typed = prompt_row('looks fine, go ahead', None)
-        self.assertEqual(['Real ask?'], module.open_asks(self.transcript(
+        self.assertEqual(['Real ask?'], module.held_asks(self.transcript(
             [prompt_row(), text_row('- Real ask?'), marker])))
-        self.assertEqual([], module.open_asks(self.transcript(
+        self.assertEqual([], module.held_asks(self.transcript(
             [prompt_row(), text_row('- Real ask?'), typed])))
         # A marker past the first 400 characters is not an event.
         late = prompt_row('x' * 400 + '<task-notification', None)
-        self.assertEqual([], module.open_asks(self.transcript(
+        self.assertEqual([], module.held_asks(self.transcript(
             [prompt_row(), text_row('- Real ask?'), late])))
 
-    def test_open_asks_before_uuid_reads_only_older_rows(self):
+    def test_held_asks_before_uuid_reads_only_older_rows(self):
         module = self.module()
         newer = text_row('- Newer ask?')
         rows = [prompt_row(), text_row('- Older ask?'), self.event_row(), newer]
         start = rows[2]
         path = self.transcript(rows)
-        self.assertEqual(['Newer ask?'], module.open_asks(path))
-        self.assertEqual(['Older ask?'], module.open_asks(path, before_uuid=start['uuid']))
-        self.assertEqual([], module.open_asks(path, before_uuid='absent'))
+        self.assertEqual(['Older ask?', 'Newer ask?'], module.held_asks(path))
+        self.assertEqual(['Older ask?'], module.held_asks(path, before_uuid=start['uuid']))
+        self.assertEqual([], module.held_asks(path, before_uuid='absent'))
         module.TAIL_CHUNK = 7   # rows split across reads still parse
-        self.assertEqual(['Older ask?'], module.open_asks(path, before_uuid=start['uuid']))
+        self.assertEqual(['Older ask?'], module.held_asks(path, before_uuid=start['uuid']))
 
     def test_asks_mode_never_fails(self):
         self.assertEqual('', self.asks('', raw=''))
@@ -406,73 +414,185 @@ class StyleHookTests(unittest.TestCase):
                 self.assertIn('STYLE CHECK BROKEN', out)
                 self.assertEqual(1, len(out.splitlines()))
 
-    # ------------------------------------------------------------ carry-forward net
+    # ------------------------------------------------------------ hold and mark
 
-    def carry_rows(self, kind='task-notification'):
-        return [prompt_row(), text_row(REPLY), self.event_row(kind)]
+    def event_verdict(self, shown, final):
+        """Stop on an event turn that follows the reply `shown`; return (stop stdout, next verdict)."""
+        rows = [prompt_row(), text_row(shown), self.event_row(), text_row(final)]
+        stdout = self.stop(self.transcript(rows), final=final)
+        return stdout, self.check('UserPromptSubmit', prompt='continue')
 
-    def test_stop_continues_when_final_reply_drops_the_ask(self):
-        path = self.transcript(self.carry_rows())
-        out = json.loads(self.stop(path, final='- Agent is back.\n- Next step?'))
-        context = out['hookSpecificOutput']['additionalContext']
-        self.assertIn('carry-forward: unanswered ask(s) missing from the final block: '
-                      'Which one first?', context)
-        self.assertIn('Consolidated answer', context)
-        self.assertNotIn('before the last tool call', context)
-        # Flag lost: the latch on the turn start still holds it to one.
-        self.assertEqual('', self.stop(path, final='- Agent is back.'))
+    def test_ask_lines_skip_the_queue_block_counter_lines_and_quotes(self):
+        module = self.module()
+        reply = '\n'.join([
+            '### Queue', '', '- 6 / 8 from ui · open: which width?', '- which pool first?', '',
+            '---', '', '- 5 / 8 (+2) from names · open: which name?', '- > Can you confirm the date?',
+            '> - Quoted block ask?', '- Which one first?'])
+        self.assertEqual(['Which one first?'], module.ask_lines(reply))
 
-    def test_stop_lists_every_missing_ask(self):
-        reply = '- Verdict.\n- Keep the old width?\n- Pick the new height?'
-        path = self.transcript([prompt_row(), text_row(reply), self.event_row()])
-        context = json.loads(self.stop(path, final='- Agent is back.'))[
-            'hookSpecificOutput']['additionalContext']
-        self.assertIn('missing from the final block: Keep the old width? | '
-                      'Pick the new height?', context)
-        # Only the dropped one is listed once the other is carried.
-        path = self.transcript([prompt_row(), text_row(reply), self.event_row()])
-        context = json.loads(self.stop(path, final='- Which old width should we keep?'))[
-            'hookSpecificOutput']['additionalContext']
-        self.assertIn('missing from the final block: Pick the new height?', context)
-        self.assertNotIn('Keep the old width', context)
+    def test_ask_lines_take_a_question_closing_a_sentence_mid_line(self):
+        module = self.module()
+        asks = ['Should I send them with screenshots? You send them.',
+                'Keep `1280`? It costs nothing.', '**Push now?** Default is no.']
+        self.assertEqual(asks, module.ask_lines('\n'.join('- ' + a for a in asks)))
+        none = ['Ran `a ? b : c` and it passed.', 'See https://x.test/run?id=7 for the log.',
+                'The log said "why?" and stopped.', 'Renamed `isOpen?` to `open` everywhere.']
+        self.assertEqual([], module.ask_lines('\n'.join('- ' + a for a in none)))
 
-    def test_stop_silent_when_final_reply_carries_the_ask(self):
-        path = self.transcript(self.carry_rows())
-        self.assertEqual('', self.stop(path, final='- Agent is back.\n- Which one first?'))
-        # Reframed with its words kept: 60% of the distinct 4+ letter words.
-        rows = [prompt_row(), text_row('- Confirm the eight checkpoints 1280 and 1024 widths?'),
-                self.event_row()]
-        final = '- Agent is back.\n- Do these eight widths work: 1280 and 1024 checkpoints?'
-        self.assertEqual('', self.stop(self.transcript(rows), final=final))
+    def test_asks_print_the_first_ten_words_only(self):
+        ask = '- Should I draft the three replies to the team about the release date today?'
+        out = self.asks(self.transcript([prompt_row(), text_row(ask), self.event_row()]))
+        self.assertEqual(['- Should I draft the three replies to the team about…'],
+                         out.splitlines()[1:])
 
-    def test_stop_hook_active_never_continues_on_dropped_ask(self):
-        path = self.transcript(self.carry_rows())
-        self.assertEqual('', self.stop(path, final='- Agent is back.', active=True))
-
-    def test_stop_silent_on_human_started_turn_with_old_ask(self):
-        rows = [prompt_row(), text_row(REPLY), prompt_row('the first one')]
+    def test_stop_never_continues_an_event_turn(self):
+        # A dropped ask, then reply-shaped mid-turn text: neither continues an event turn.
+        rows = [prompt_row(), text_row(REPLY), self.event_row(), text_row('- Agent is back.')]
+        self.assertEqual('', self.stop(self.transcript(rows), final='- Agent is back.'))
+        rows = [prompt_row(), self.event_row(), text_row(REPLY), *tool_rows(), text_row(REPLY),
+                *tool_rows()]
         self.assertEqual('', self.stop(self.transcript(rows), final='- Done.'))
 
-    def test_stands_line_does_not_carry_an_ask(self):
-        rows = [prompt_row(), text_row('- Is the answer above correct?'), self.event_row()]
-        stands = '- composed: the answer above stands'
-        out = self.stop(self.transcript(rows), final=stands)
-        self.assertIn('carry-forward: unanswered ask(s) missing', out)
-        self.assertIn('Is the answer above correct?', out)
+    def test_repeated_ask_on_an_event_turn_is_flagged_next_turn(self):
+        stdout, verdict = self.event_verdict(REPLY, '- Agent is back.\n- Which one goes first?\n'
+                                                    '- Waiting · 1 open above')
+        self.assertEqual('', stdout)
+        self.assertIn('event turn: ask re-posted (already shown 1 time(s)): Which one first…', verdict)
+        self.assertNotIn('no `· {n} open above`', verdict)
 
-    def test_carry_finding_joins_the_midturn_finding(self):
-        rows = [*self.carry_rows(), text_row(REPLY), *tool_rows(), text_row(REPLY), *tool_rows()]
-        context = json.loads(self.stop(self.transcript(rows), final='- Done.'))[
-            'hookSpecificOutput']['additionalContext']
-        self.assertIn('mid-turn text: 2 of 2 message(s)', context)
-        self.assertIn('carry-forward: unanswered ask(s) missing', context)
+    def test_missing_marker_on_an_event_turn_is_flagged_next_turn(self):
+        _stdout, verdict = self.event_verdict(REPLY, '- Agent is back.')
+        self.assertIn('event turn: 1 held ask(s), no `· {n} open above` at the end', verdict)
+        self.assertNotIn('re-posted', verdict)
+        # The marker clears it; an ask not shown before goes out in full without a finding.
+        for final in ('- Agent is back · 1 open above', '- Agent is back · D1 open above',
+                      '- Build failed on Linux.\n- Drop the Linux target for now? · 1 open above'):
+            with self.subTest(final=final):
+                self.assertNotIn('STYLE CHECK', self.event_verdict(REPLY, final)[1])
+        # Nothing held, or a turn the developer opened: no finding.
+        self.assertNotIn('STYLE CHECK', self.event_verdict('- Verdict.', '- Agent is back.')[1])
+        rows = [prompt_row(), text_row(REPLY), prompt_row('and?'), text_row('- Which one first?')]
+        self.stop(self.transcript(rows), final='- Which one first?')
+        self.assertNotIn('STYLE CHECK', self.check('UserPromptSubmit', prompt='continue'))
 
-    def test_final_reply_falls_back_to_the_transcript(self):
-        path = self.transcript(self.carry_rows() + [text_row('- Agent is back.')])
-        out = self.check('Stop', transcript_path=path, stop_hook_active=False)
-        self.assertIn('carry-forward: unanswered ask(s) missing', out)
-        path = self.transcript(self.carry_rows() + [text_row('- Which one first?')])
-        self.assertEqual('', self.check('Stop', transcript_path=path, stop_hook_active=False))
+    def test_reminder_only_untagged_row_is_an_event(self):
+        module = self.module()
+        notice = '<system-reminder>\nThe session you started finished.\n</system-reminder>\n'
+        for content in (notice, [{'type': 'text', 'text': notice}, {'type': 'text', 'text': notice}]):
+            with self.subTest(content=content):
+                self.assertFalse(module.is_human_prompt(prompt_row(content, None)))
+        for content in (notice + 'go ahead', [{'type': 'image'}, {'type': 'text', 'text': notice}]):
+            with self.subTest(content=content):
+                self.assertTrue(module.is_human_prompt(prompt_row(content, None)))
+        self.assertTrue(module.is_human_prompt(prompt_row(notice, 'human')))
+        rows = [prompt_row(), text_row(REPLY), prompt_row(notice, None)]
+        self.assertEqual(['Which one first?'], module.held_asks(self.transcript(rows)))
+
+    def test_every_event_marker_adds_the_event_line(self):
+        markers = self.module().EVENT_MARKERS
+        self.assertIn('<scheduled-task', markers)
+        for marker in markers:
+            with self.subTest(marker=marker):
+                self.assertIn('EVENT TURN', self.prompt(marker + '\nrun the nightly check'))
+
+    # ------------------------------------------------------------ real transcript shapes
+
+    REMINDERS = ('<system-reminder>\n%s\n</system-reminder>\n' % ('context line ' * 40)) * 2
+
+    def queued_row(self, prompt, kind='human'):
+        return {'type': 'attachment', 'uuid': 'q%d' % next(_ids),
+                'attachment': {'type': 'queued_command', 'prompt': prompt, 'commandMode': 'prompt',
+                               'origin': {'kind': kind}}}
+
+    def test_both_hooks_agree_on_reminder_wrapped_prompts(self):
+        module = self.module()
+        notice = '<task-notification>\n<status>completed</status>\n</task-notification>'
+        shapes = {
+            'reminders then marker': (self.REMINDERS + '<side-sessions-event>\ndone', True),
+            'all inside a reminder': ('<system-reminder>\n%s\n</system-reminder>\n' % notice, True),
+            'reminders then words': (self.REMINDERS + 'go ahead with the first one', False)}
+        for name, (text, event) in shapes.items():
+            with self.subTest(name=name):
+                self.assertEqual(not event, module.is_human_prompt(prompt_row(text, None)))
+                self.assertEqual(event, 'EVENT TURN' in self.prompt(text))
+        # The event shape neither clears the held list nor gets a Stop continuation.
+        rows = [prompt_row(), text_row(REPLY), prompt_row(shapes['reminders then marker'][0], None)]
+        self.assertEqual(['Which one first?'], module.held_asks(self.transcript(rows)))
+        rows += [text_row(REPLY), *tool_rows(), text_row('- Back.')]
+        self.assertEqual('', self.stop(self.transcript(rows), final='- Back.'))
+
+    def test_text_before_a_tool_call_is_never_held(self):
+        module = self.module()
+        rows = [prompt_row(), text_row('- Should the cache be flushed first?'), *tool_rows(),
+                text_row('- Keep the old width?'), self.event_row()]
+        self.assertEqual(['Keep the old width?'], module.held_asks(self.transcript(rows)))
+        # A turn that ended on a tool call showed nothing.
+        rows = [prompt_row(), text_row('- Should the cache be flushed first?'), *tool_rows(),
+                self.event_row()]
+        self.assertEqual([], module.held_asks(self.transcript(rows)))
+        final = '- Should the cache be flushed first?'
+        self.stop(self.transcript(rows + [text_row(final)]), final=final)
+        self.assertNotIn('STYLE CHECK', self.check('UserPromptSubmit', prompt='continue'))
+
+    def test_message_typed_during_an_event_turn_keeps_the_compose_check(self):
+        for typed in ('also check the logs', [{'type': 'text', 'text': 'also check the logs'}]):
+            with self.subTest(typed=typed):
+                rows = [prompt_row(), self.event_row(), text_row(REPLY), *tool_rows(),
+                        self.queued_row(typed), text_row(REPLY), *tool_rows(), text_row(REPLY)]
+                self.assertIn('mid-turn text: 2 of 2', self.stop(self.transcript(rows), final=REPLY))
+        rows = [prompt_row(), self.event_row(), text_row(REPLY), *tool_rows(),
+                self.queued_row('[Subagent hand-back]\ndone', 'peer'), text_row(REPLY)]
+        self.assertEqual('', self.stop(self.transcript(rows), final=REPLY))
+        # The reply then answers the developer: asks go out again, and the old list is cleared.
+        module = self.module()
+        rows = [prompt_row(), text_row(REPLY), self.event_row(), *tool_rows(),
+                self.queued_row('which was it?'), text_row('- Which one first?')]
+        path = self.transcript(rows)
+        self.stop(path, final='- Which one first?')
+        self.assertNotIn('STYLE CHECK', self.check('UserPromptSubmit', prompt='continue'))
+        self.assertEqual([1], [ask.shows for ask in module.held_asks(path)])
+
+    def test_shared_filler_words_do_not_make_two_asks_one(self):
+        module = self.module()
+        for a, b in [('Should I push this to main?', 'Should I delete this from main?'),
+                     ('Should I push this to dev?', 'Should I push this to main?'),
+                     ('Pick the width?', 'Pick the height?')]:
+            with self.subTest(differ=(a, b)):
+                self.assertFalse(module.same_ask(a, b))
+        long_ask = 'Should I draft the three replies to the team about the release date today?'
+        for a, b in [('Which one first?', 'Which one goes first?'),
+                     ('Keep the old width?', 'Which old width should we keep?'),
+                     ('Keep the old width of the sidebar?', 'Old sidebar width: keep?'),
+                     ('Keep the old width of the sidebar?',
+                      'Keep the old sidebar width, now 1280 against the 1024 mock?'),
+                     ('Confirm the eight checkpoints 1280 and 1024 widths?',
+                      'Do these eight widths work: 1280 and 1024 checkpoints?'),
+                     (long_ask, 'Draft the 3 team replies?')]:
+            with self.subTest(same=(a, b)):
+                self.assertTrue(module.same_ask(a, b))
+                self.assertTrue(module.same_ask(b, a))
+
+    def test_plain_line_questions_are_asks(self):
+        module = self.module()
+        reply = '\n'.join(['Should I trim the over-budget comment in `X.cs`?', '**Push it now?**',
+                           '- **Merge it too?**', '## Why is it slow?', '> Quoted question?',
+                           '| cell? |', '```', 'fenced?', '```', 'A statement.'])
+        self.assertEqual(['Should I trim the over-budget comment in `X.cs`?', '**Push it now?**',
+                          '**Merge it too?**'], module.ask_lines(reply))
+
+    def test_queue_open_text_stands_in_when_the_body_has_no_ask(self):
+        module = self.module()
+        queue = ('### Queue\n\n- 6 / 8 from ui · 2 open · open: which breakpoint owns the overflow?\n'
+                 '- 2 / 3 from names\n\n---\n\n- Verdict.')
+        self.assertEqual(['which breakpoint owns the overflow?'], module.ask_lines(queue))
+        self.assertEqual(['Ship it today?'], module.ask_lines(queue + '\n- Ship it today?'))
+        self.assertEqual(['the sidebar width'],
+                         module.ask_lines('- 1 / 2 from ui · open: the sidebar width'))
+        self.assertEqual([], module.ask_lines('- 1 / 2 from ui\n- Verdict.'))
+        # `open:` saying that nothing is open names no question.
+        for text in ('none', 'none for you yet; flags are being built', 'Nothing until the run lands', '—'):
+            with self.subTest(text=text):
+                self.assertEqual([], module.ask_lines('- 1 / 2 from ui · open: %s' % text))
 
     # ------------------------------------------------------------ pulse smoke
 
@@ -480,28 +600,28 @@ class StyleHookTests(unittest.TestCase):
         return self.run_hook(['bash', str(HOOKS / 'style-pulse.sh')], prompt=prompt,
                              transcript_path=path)
 
-    def test_pulse_event_turn_lists_the_open_asks(self):
+    def test_pulse_event_turn_lists_the_held_asks(self):
         path = self.transcript([prompt_row(), text_row(REPLY), self.event_row()])
         text = self.pulse_with_transcript('<task-notification>\n<status>completed</status>\n'
                                           '</task-notification>', path)
         lines = text.splitlines()
         self.assertNotIn('BROKEN', text)
         self.assertIn('EVENT TURN', text)
-        self.assertIn('OPEN ASKS listed after this line were never answered', text)
+        self.assertIn('Never repeat an ask shown since', text)
         self.assertIn('LENGTH (enforce)', text)
-        self.assertIn('- Which one first?', lines)
-        head = next(i for i, l in enumerate(lines) if l.startswith('OPEN ASKS (unanswered'))
-        self.assertEqual('- Which one first?', lines[head + 1])
+        self.assertIn('- Which one first…', lines)
+        head = next(i for i, l in enumerate(lines) if l.startswith('HELD ASKS ('))
+        self.assertEqual('- Which one first…', lines[head + 1])
         self.assertGreater(head, next(i for i, l in enumerate(lines) if 'EVENT TURN' in l))
 
     def test_pulse_plain_turn_and_clean_event_turn_list_no_asks(self):
         path = self.transcript([prompt_row(), text_row(REPLY)])
-        self.assertNotIn('OPEN ASKS (unanswered',
+        self.assertNotIn('HELD ASKS (',
                          self.pulse_with_transcript('continue with the hook port', path))
         clean = self.transcript([prompt_row(), text_row('- Verdict.')])
         text = self.pulse_with_transcript('[Subagent hand-back]\ndone', clean)
         self.assertIn('EVENT TURN', text)
-        self.assertNotIn('OPEN ASKS (unanswered', text)
+        self.assertNotIn('HELD ASKS (', text)
         self.assertNotIn('BROKEN', text)
         missing = str(Path(self.temp.name) / 'absent.jsonl')
         self.assertNotIn('BROKEN', self.pulse_with_transcript('[Subagent hand-back]\ndone', missing))
@@ -514,7 +634,7 @@ class StyleHookTests(unittest.TestCase):
                  '  - rule one: carry the ask\n  * rule two: list its values\n'
                  '    plain wrapped line\n  3. numbered value\n- Next ask?')
         out = self.asks(self.transcript([prompt_row(), text_row(reply), self.event_row()]))
-        self.assertEqual(['- Write two rules into `agentic-workflow.md`?', '- Next ask?'],
+        self.assertEqual(['- Write two rules into `agentic-workflow.md`…', '- Next ask…'],
                          out.splitlines()[1:])
 
     def test_nested_question_is_a_child_not_a_second_ask(self):
@@ -548,7 +668,7 @@ class StyleHookTests(unittest.TestCase):
         self.assertEqual(['Pick one?'], asks)
         self.assertEqual([], asks[0].children)
         out = self.asks(self.transcript([prompt_row(), text_row(REPLY), self.event_row()]))
-        self.assertEqual(['- Which one first?'], out.splitlines()[1:])
+        self.assertEqual(['- Which one first…'], out.splitlines()[1:])
 
     def test_children_stop_at_a_blank_line_or_same_indent(self):
         module = self.module()
@@ -560,17 +680,6 @@ class StyleHookTests(unittest.TestCase):
         self.assertEqual(['kept'], fenced[0].children)
         nested = module.ask_lines('  - Indented ask?\n    - its child\n  - sibling')
         self.assertEqual(['its child'], nested[0].children)
-
-    def test_stop_carry_check_uses_the_ask_line_only(self):
-        reply = '- Verdict.\n- Write two rules into the file?\n  - zebra giraffe antelope'
-        path = self.transcript([prompt_row(), text_row(reply), self.event_row()])
-        # The final reply holds the ask line's words but none of the children's: carried.
-        self.assertEqual('', self.stop(path, final='- Back.\n- Write two rules into the file?'))
-        path = self.transcript([prompt_row(), text_row(reply), self.event_row()])
-        context = json.loads(self.stop(path, final='- Back.'))['hookSpecificOutput'][
-            'additionalContext']
-        self.assertIn('missing from the final block: Write two rules into the file?', context)
-        self.assertNotIn('zebra', context)
 
     # ------------------------------------------------------------ compact sizing
 
