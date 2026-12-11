@@ -123,7 +123,7 @@ Steps only the developer can do -- accounts, registries, GitHub settings, remote
 
 - `Q1` In-flight work: other chats hold uncommitted work in `ore` (62 files, 11 unpushed commits), `events` (49), `wow-two-games.engine` (70, 6 unpushed), `.play` (177, 8 unpushed), `wheelhouse` (29), `10x-ven-haven` (60), `ventures.pose-coach` (48), `ocharo-ws` (175, 9 unpushed), `wow-two-sdk-beta.be` (1: `PageApiRequest.cs`); a namespace rename rewrites those same files
 
-- `Q2` The chat project codes `w2` (platform) and `w2g` (games) in `claude-app.md` carry a number; their new codes are the developer's call (`D9`)
+- ✅ `Q2` The chat project codes `w2` (platform) and `w2g` (games) became `wod` and `wodg` (developer, 2026-12-11) -- `claude-app.md`, `desktop-layout.md` and `title-origin.py` `BASE` switched, uncommitted in 10x-ws
 
 ## Decisions
 
