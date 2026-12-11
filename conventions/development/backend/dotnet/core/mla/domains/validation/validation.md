@@ -22,7 +22,8 @@
 - domain integrity checks and their result contracts → [validator construct](../../constructs/behavior/validator.md).
 - must keep rules with the concept they validate; external placement does not transfer ownership to an unrelated storing entity.
 - must ship a validator with every entity, beside it in the entity's aggregates package -- never a separate `Aggregates.Validation` package; validation is required, never opt-in, even for the simplest entity (developer, 2026-12-11).
-- must enforce entity validators once where EF saves, through one save interceptor that validates each added or modified entity -- never a call inside each repository method; repositories stay plain reads and writes (developer, 2026-12-11).
+- must guard each repository write with the entity's validator at the start of the method, and return a `Result` whose failure carries the `ValidationError` before anything is written -- the default for every app beyond plain CRUD (developer, 2026-12-11) → [repositories](../../constructs/behavior/repository.md#writes).
+- may enforce entity validators through a save interceptor instead, only in a plain CRUD app whose writes store the entity as given; such an interceptor is never registered by default (developer, 2026-12-11).
 - must validate created, copied or deserialized candidate data at the boundary that accepts it for use or persistence.
 - must not claim that every constructed instance is already valid when validation is external.
 - may enforce data validity in a constructor only as an exceptional, documented type contract; state why external validation is insufficient and how supported copy and deserialization paths preserve that contract.

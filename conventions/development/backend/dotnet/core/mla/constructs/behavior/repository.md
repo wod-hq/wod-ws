@@ -1,6 +1,6 @@
 # Repositories
 
-*Last updated: 2026-12-07*
+*Last updated: 2026-12-11*
 
 > A data-access seam over rows, documents, blobs, caches or files, independent of its storage engine.
 
@@ -59,6 +59,17 @@ public sealed class UnenrichedListingsQuery
 - must name an application operation for what the caller does, such as `ListPostPublishersAsync` or
   `DeclarePostPublisherAsync`. Its repository can fulfill it through a storage operation.
 - must use `Add` for staging a new entity in the current unit of work. `CreateAsync` persists it.
+
+### Writes
+
+- must start each write method with the validator of its input as a guard -- the entity's validator for
+  `CreateAsync` and `UpdateAsync` (developer, 2026-12-11).
+- must give an application write whose input is not one entity its own input validator -- a transaction
+  that inserts many entities in one go validates its own input shape (developer, 2026-12-11).
+- must validate every entity of a batch write before writing any of them.
+- must return a `Result` or `Result<T>` from a write method; a guard failure returns its `ValidationError`
+  and writes nothing (developer, 2026-12-11).
+- placement and the plain-CRUD exception → [validation](../../domains/validation/validation.md#placement).
 
 - failure modes and carrier selection → [results](../../components/result.md).
 - storage access → [persistence](../../domains/persistence/persistence.md).
