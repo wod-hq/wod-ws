@@ -1,6 +1,6 @@
 # WoD rename — track
 
-*Last updated: 2026-12-10*
+*Last updated: 2026-12-11*
 
 Rename the platform from WoW2 ("Way of Web") to WoD ("Way of Development") across every repo, package, namespace and folder. Planning-board row: `wks-t-008`. Orchestrator: `w2 - wod rename · otto`, started by the SCFD `ana` chat (`local_6d43ca2a-da34-44b6-ba03-648ab9eabb29`). Mapping decided with the developer on 2026-12-10 in that chat. Inventory per repo: [inventory.md](inventory.md).
 
@@ -136,3 +136,69 @@ Deliberate old-name references, outside the done-when sweep:
 - Client repos owned by other parties: `track-2-transportbrain` (org `National-transport-hackathon`), `ventures.tnis-mintrans`, `nasiya-finance-ws` -- they keep `WoW2.*` pins, which stay restorable as deprecated packages
 - Archived repos: `wod-platform.secrets-vault`, `wod-platform.storage.file`, `wod-sdk-beta.harvest-adapters`
 - Git history, version-track history, dated history files under `conventions/history/` and `ideas/`
+
+## Phase 5 run
+
+Prepared `2026-12-11` for `D10`; nothing has been run. The script is [rename-folders.sh](rename-folders.sh): bash, `set -euo pipefail`, dry run by default, `--apply` is the only flag. Its dry-run output of `2026-12-11` was saved to `/private/tmp/claude-501/s/903715223554/scratchpad/wod-phase5-dryrun.txt` (scratch; a reboot may clear it -- rerun the dry run). Every count below is from that dry run unless it says "scan": a scan is a read-only count of the same day that the script does not print. This section keeps the old paths on purpose until the run is done; do not sweep it.
+
+### Developer's steps
+
+1. Close everything that sits in the old folders. The dry run found 20 processes with a cwd under `.../engineering/wow-two`: 7 `claude` (pids 18760, 24129, 26727, 33152, 33552, 51161, 58842) each with a `disclaimer` wrapper (18759, 24128, 26726, 33151, 33551, 51159, 58841), 5 `zsh` shells (62624, 96569, 96574, 96587, 96595) and 1 `Python` in ocharo `tasks/shoot-review` (855). Also close the Claude desktop app's chats on these folders (the orchestrator chat last) and the Rider, WebStorm and DataGrip windows on them. Close other Claude sessions too if you can: `~/.claude.json` is shared and the script rewrites it in one short step. Then open a new terminal at `~`, not a tab restored into the workspace.
+2. Dry run, from `~` (it prints the plan, the preflight and the follow-ups, and changes nothing):
+   ```
+   cd ~
+   W=/Users/max/Projects/10x-ws/workbench/career/engineering/wow-two/wow-two-ws
+   bash "$W/system/sessions/wod-rename/rename-folders.sh"
+   ```
+   Expect `DRY RUN: preflight clean; --apply would do 83 folder renames, 6 projects folder(s) and the ~/.claude.json rewrite` and exit status 0. On the first dry run (the one that fed this section) the preflight had one blocker, the 20 processes above; each blocker prints as `BLOCK`. Read the three `NO ORIGIN` names (below) and the `83`; the count is 82 if lane `L7` has already `git mv`d `wow-two-games-engine`, because the script finds its folders at run time.
+3. Apply, from `~`: `bash "$W/system/sessions/wod-rename/rename-folders.sh" --apply`. It repeats the preflight and refuses on any blocker. It renames deepest first with plain `mv`, then the `~/.claude/projects` folders, then `~/.claude.json` (backup `~/.claude.json.bak-<timestamp>`, `jq` into a temp file, `mv`). On a failure it stops and prints how many renames are done: do not rerun, hand the output to the orchestrator. On success it prints `DONE: the workspace is now .../engineering/wod/wod-ws` and the follow-ups below.
+4. Follow-ups, in the new workspace `.../engineering/wod/wod-ws`:
+   - Git flags (first chat in the new workspace; send each line as its own message, in this order):
+     ```
+     ~git_off all *
+     ~git_on commit,push org:ocharo-hq org:sulton-max org:wod-apps org:wod-games org:wod-hq org:wod-kb org:wod-meta org:wod-platform org:wod-sdk org:wod-sdk-beta
+     ~git_on commit workbench/wod-sdk-beta/wod-sdk-beta.domain-template
+     ~git_status *
+     ```
+     The script rebuilds the first three from the flags it reads through the engine's `status` command, so use the list its run prints, not this copy, if they differ. This replaces the `D10` remark that renamed folders "read OFF": see "Flags" below.
+   - Workspace `core.hooksPath`: the workspace `.git/config` points it at an absolute path under the old workspace, so git would find no hooks. Check with `grep -n hooksPath "$W/.git/config"` before the move, then in the new workspace `git -C <new W> config core.hooksPath <new W>/.git/hooks` (the developer's own terminal; Claude never runs `git config`).
+   - `~/.claude/settings.json` (`D9`): 6 auto-mode rule lines name `wow-two-ws`; otto hands the script.
+   - Warp: re-save any tab or launch configuration that opens in the old folders.
+   - Absolute paths: `~/Projects/10x-ws/system`, `W/.claude/launch.json` and `W/scripts` are text edits for `D9` and lane `L10`; the per-repo counts below say which repos still hold the old absolute path.
+   - Not covered by the script: Claude desktop session records, `claude_desktop_config.json`, `ccd-session-presets.json`, `~/.claude/scheduled-tasks`, the `githubRepoPaths` key of `~/.claude.json`, IDE recent-project lists.
+5. Check: open Claude in `.../engineering/wod/wod-ws`, run `~git_status *`, then `git status` in the workspace and in two repos.
+
+### Folder count (dry run 2026-12-11): 83
+
+| Kind | Count | New name from |
+|---|---|---|
+| repo folders under `workbench/wow-two*/` | 72 | the repo name in `git remote get-url origin` (69); the mapping rule `wow-two-{org}.{x}` → `wod-{org}.{x}` (3, flagged `NO ORIGIN`) |
+| nested codebase folder `wow-two-games.engine/engineering/codebase/wow-two-games-engine` | 1 | the mapping row → `wod-games-engine` (not a repo; its origin names the parent repo, so the origin rule does not apply) |
+| org folders `workbench/wow-two*` | 8 | the GitHub owner of the origins of the repos inside (`wow-two` → `wod-hq`, `wow-two-{x}` → `wod-{x}`) |
+| `wow-two-ws` | 1 | its origin → `wod-ws` |
+| `.../engineering/wow-two` | 1 | the mapping row → `wod` |
+
+- `NO ORIGIN` (named by the rule): `wow-two-apps.home-atlas` → `wod-apps.home-atlas`, `wow-two-apps.med-text-fab` → `wod-apps.med-text-fab`, `wow-two-sdk-beta.domain-template` → `wod-sdk-beta.domain-template`. No folder under `maxs-projects/` or `mfts-projects/` is renamed; their own names stay.
+- Already renamed by lanes with `git mv`, so absent from the plan: the codebase folders `wod-sdk-beta-be`, `wod-sdk-beta-fe`, `wod-front-beta-sdk`, `wod-sdk-beta-ios`. Still old, lane `L7`: `wow-two-games-engine`.
+- Left alone on purpose: 4 folders named `wow-two*` under `ocharo-ws/.local/migration-2026-09-29/` (backup mirrors of the old absolute paths, evidence only); the two `.github` repos inside `wow-two` and `wow-two-platform` keep their names and move with their org folders.
+- Every target was free (0 `target already exists` blockers); the order is deepest first, 8 org folders longest name first, then `wod-ws`, then `wod`.
+- Claude state: 6 `~/.claude/projects` folders renamed (encoding `/` and `.` → `-`, read from the existing names); 1 left alone, `-private-tmp-claude-501--Users-...-wow-two-wow-two-ws-<id>-scratchpad`, because it is a `/private/tmp` scratch session that merely embeds the old name; 6 `~/.claude.json` `projects` keys rewritten, 0 collisions. `~/.claude.json` also keeps `githubRepoPaths` → `wow-two-sdk-beta/wow-two-sdk-beta.scfd` (1 entry, scan), which the script does not touch.
+
+### Flags (dry run 2026-12-11)
+
+The git flags are keyed three ways, per `W/.claude/hooks/commit_permission.py` (code read; the flags themselves only through the engine's `status` command, never the store file): the workspace default; each organization by the lowercase owner of the repository's `origin` (`org:<owner>`); and each repository override by its folder path inside the workspace (`workbench/{org}/{repo}`), which wins over its org. The origin-keyed org flags already follow the new owners: all 8 `org:wod-*` read ON/ON, plus `org:ocharo-hq` and `org:sulton-max`, default OFF/OFF. Only 1 repo override exists, `workbench/wow-two-sdk-beta/wow-two-sdk-beta.domain-template` (commit ON, `D11`), so after the move that one repo reads OFF unless re-keyed. But the store also records the workspace's absolute path and `valid_store` requires it to equal the engine's own location, so moving the workspace makes the whole store invalid: every flag reads OFF, orgs and default included, until a `~git_off` directive resets it. That is why step 4 starts with `~git_off all *` and re-enables 10 orgs and 1 repo.
+
+### Follow-up counts (dry run 2026-12-11; scan = read-only scan, not printed by the script)
+
+| Place | Count |
+|---|---|
+| `~/.claude/settings.json` | 6 lines hold `wow-two`, 0 hold `/wow-two` (auto-mode rule text, `D9`) |
+| `~/.claude/hooks` | a symlink to `~/Projects/10x-ws/system/hooks`; its 2 lines (`install.py`) are counted under `system` |
+| `~/Projects/10x-ws/system` | 17 files, 39 lines with `/wow-two`; top: `sys-browser/sys-browser-ws-wod.md` 16, `sessions/style-eval/data/runs/2026-12-02/judge/12.md` 4, `sys-browser/sys-browser-archive.md` 3, `hooks/install.py` 2, `conventions/history/git-2026-11-20.md` 2; 8 of the 17 hold the full absolute path (scan) |
+| `~/.warp` | 0 lines with `/wow-two`; 0 launch configuration files |
+| `.claude/launch.json` under `W` | 1 of 7 files: `W/.claude/launch.json`, 7 lines with the absolute path, 37 with `wow-two` (relative `workbench/wow-two-*` working directories); the 2 copies under `ocharo-ws/.local` are backups and not counted |
+| docker compose | 52 files scanned (scan); 0 bind mounts with the old path; 1 file, `10x-ven-haven/engineering/deployment/docker-compose.local-identity.yml`, has 2 comment lines naming `wow-two` |
+| `W/scripts` | 6 files, 46 lines with `/wow-two`; 9 files, 90 lines with `wow-two` in any form (`active.sh` 17, `release/test_library.py` 51, `release/library.py` 8, `clone-all.sh` 5, `setup.sh` 3, `restructure-workbench.sh` 3, 3 more with 1 line); 0 with the absolute path |
+| files per repo holding the absolute old path `/engineering/wow-two` | 15 repos in all (scan); top 10 from the dry run: `W` itself 57 (one is `rename-folders.sh`), `wow-two-games.play` 14, `ocharo-ws` 11, `ocharo-platform` 8, `ocharo-marketing` 5, `10x-fin-nt` 5, `ventures.pose-coach` 5, `wow-two-apps.med-text-fab` 3, `10x-ventures` 2, `wow-two-apps.home-atlas` 1 |
+| workspace `core.hooksPath` | 1 repo, `W` (scan of the `.git/config` of 75 repos) |
+| not covered | Claude desktop app: 61 session files in `claude-code-sessions` and 13 in `local-agent-mode-sessions` hold the old path (scan); `claude_desktop_config.json` 4 lines and `ccd-session-presets.json` 2 lines (scan); `~/.claude/scheduled-tasks` 2 files (scan); `~/.claude.json` `githubRepoPaths` 1 entry |
