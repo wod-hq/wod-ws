@@ -358,10 +358,25 @@ preflight() {
   if [ -n "$dups" ]; then block "two folders map to one target: $(printf '%s' "$dups" | tr '\n' ' ')"; fi
   holders=$(cwd_holders)
   if [ -n "$holders" ]; then
-    block "$(printf '%s\n' "$holders" | grep -c .) process(es) hold a cwd under $(rel "$OLD_E") (so under the workspace): close each, and cd ~ in this terminal"
-    while IFS=$'\t' read -r pid cmd cwd; do
-      printf '         pid %-7s %-14s cwd %s\n' "$pid" "$cmd" "$(rel "$cwd")"
-    done <<< "$holders"
+    # Only Claude chats break on the move: they keep writing transcripts and ~/.claude.json under the old path.
+    # Shells and servers follow the moved folder, so they only warn (developer, 2026-12-11).
+    local claude_holders other_holders
+    claude_holders=$(printf '%s\n' "$holders" | awk -F'\t' 'tolower($2) ~ /claude|disclaimer/')
+    other_holders=$(printf '%s\n' "$holders" | awk -F'\t' 'tolower($2) !~ /claude|disclaimer/')
+    if [ -n "$claude_holders" ]; then
+      block "$(printf '%s\n' "$claude_holders" | grep -c .) Claude process(es) hold a cwd under $(rel "$OLD_E"): close these chats"
+      while IFS=$'\t' read -r pid cmd cwd; do
+        printf '         pid %-7s %-14s cwd %s\n' "$pid" "$cmd" "$(rel "$cwd")"
+      done <<< "$claude_holders"
+    else
+      ok "no Claude process holds a cwd under $(rel "$OLD_E")"
+    fi
+    if [ -n "$other_holders" ]; then
+      note "$(printf '%s\n' "$other_holders" | grep -c .) other process(es) hold a cwd under $(rel "$OLD_E"); they follow the move -- cd into the new path afterwards"
+      while IFS=$'\t' read -r pid cmd cwd; do
+        printf '         pid %-7s %-14s cwd %s\n' "$pid" "$cmd" "$(rel "$cwd")"
+      done <<< "$other_holders"
+    fi
   else
     ok "no process holds a cwd under $(rel "$OLD_E")"
   fi

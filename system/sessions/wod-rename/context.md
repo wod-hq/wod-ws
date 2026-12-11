@@ -20,6 +20,10 @@ Rename the platform from WoW2 ("Way of Web") to WoD ("Way of Development") acros
 - ✅ `Q1` decided by the developer, 2026-12-10: "let's analyze all repos if they have remote under wod ws and I own that repo - push it - nothing there that can break" -- ana's agents commit and push the in-flight work in every owned repo with flags ON; repos with flags OFF wait for `~git_on`
 - ✅ `L3` pipelines `v0.17.0` released (`cd9d84c`, CI green), 2026-12-10
 - 🔄 #3 Phase 1 -- core: `L1` be done (`WoD.Sdk.Beta.Be` `11.0.10-beta`, now `11.0.11-beta`; serialization pushed, no publish workflow); `L3` pipelines done; `L2` fe and iOS renamed and packed, waiting on the first npm publishes (`D6`) -- state 2026-12-11
+- 🔄 `L2` core-fe detail, 2026-12-11 evening: `WoDSdkBetaIos` `0.0.10` is released (`807204a`, CI green); `@wod-beta/fe` `0.0.88` is on npm (`npm view`); fe commit `73b75a95` in `wod-sdk-beta.fe` is **unpushed** (full Linux gate and fresh review passed 2026-12-10)
+  - next: confirm `D6`'s trusted publisher on `@wod-beta/fe` (`wod-sdk-beta/wod-sdk-beta.fe`, `release-fe.yml`; no "D6 done" relay reached `L2`) → `git fetch`, push fe `main` → `release-fe` publishes `0.0.89`; the React `release.yml` stays disabled
+  - renamed beyond `## Mapping`: default theme `wow` → `wod`, key `wow-color-mode` → `wod-color-mode`; consumer renames are in each repo's `MIGRATION.md` (fe `0.0.88`, iOS `0.0.10`)
+  - sweep leftovers are history only: both `MIGRATION.md`, fe version track `v0.1`, 4 SHA-pinned permalink paths in `toast-notifications.md`
 - 🔄 #4 Phase 2 -- domain SDKs: `L5` renamed and committed (ore and browser unpublished, `D11`); `L4` waits only on Events and AI, whose nuget.org policies still name `WoW2.*` ids; both wait on the package registry choice (`registry-eval` chat) -- state 2026-12-11; lane chats `L1`, `L3`, `L5` and otto archived 2026-12-11
 - ⬜ #5 Phase 3 -- consumers: `L6` platform, `L7` games, `L8` apps and ventures, `L9` Ocharo
 - ⬜ #6 Phase 4 -- workspace text and config: `L10`
@@ -143,7 +147,7 @@ Prepared `2026-12-11` for `D10`; nothing has been run. The script is [rename-fol
 
 ### Developer's steps
 
-1. Close everything that sits in the old folders. The dry run found 20 processes with a cwd under `.../engineering/wow-two`: 7 `claude` (pids 18760, 24129, 26727, 33152, 33552, 51161, 58842) each with a `disclaimer` wrapper (18759, 24128, 26726, 33151, 33551, 51159, 58841), 5 `zsh` shells (62624, 96569, 96574, 96587, 96595) and 1 `Python` in ocharo `tasks/shoot-review` (855). Also close the Claude desktop app's chats on these folders (the orchestrator chat last) and the Rider, WebStorm and DataGrip windows on them. Close other Claude sessions too if you can: `~/.claude.json` is shared and the script rewrites it in one short step. Then open a new terminal at `~`, not a tab restored into the workspace.
+1. Close every Claude chat whose folder is under `.../engineering/wow-two` -- the preflight blocks only on `claude` and its `disclaimer` wrapper, since a moved chat keeps writing its transcript and `~/.claude.json` under the old path; shells and servers there (Warp tabs, the ocharo `shoot-review` server) only print a `note`, because they follow the moved folder (developer, 2026-12-11: "Yes, relax it"). The dry run of 2026-12-11 ~18:45 listed 8 Claude chats (16 processes) and 5 other processes. Run the move from a chat outside the workspace, `10x - ai setup · otto`. Also close the Rider, WebStorm and DataGrip windows on these folders. Close other Claude sessions too if you can: `~/.claude.json` is shared and the script rewrites it in one short step. Then open a new terminal at `~`, not a tab restored into the workspace.
 2. Dry run, from `~` (it prints the plan, the preflight and the follow-ups, and changes nothing):
    ```
    cd ~
