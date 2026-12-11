@@ -19,12 +19,12 @@ Rename the platform from WoW2 ("Way of Web") to WoD ("Way of Development") acros
 - ✅ `D5` npm org `wod-beta`, free plan, owner `sulton-max`, 2026-12-10
 - ✅ `Q1` decided by the developer, 2026-12-10: "let's analyze all repos if they have remote under wod ws and I own that repo - push it - nothing there that can break" -- ana's agents commit and push the in-flight work in every owned repo with flags ON; repos with flags OFF wait for `~git_on`
 - ✅ `L3` pipelines `v0.17.0` released (`cd9d84c`, CI green), 2026-12-10
-- 🔄 #3 Phase 1 -- core: `L1` be, `L2` fe, `L3` pipelines
-- ⬜ #4 Phase 2 -- domain SDKs: `L4`, `L5`
+- 🔄 #3 Phase 1 -- core: `L1` be done (`WoD.Sdk.Beta.Be` `11.0.10-beta`, now `11.0.11-beta`; serialization pushed, no publish workflow); `L3` pipelines done; `L2` fe and iOS renamed and packed, waiting on the first npm publishes (`D6`) -- state 2026-12-11
+- 🔄 #4 Phase 2 -- domain SDKs: `L5` renamed and committed (ore and browser unpublished, `D11`); `L4` waits only on Events and AI, whose nuget.org policies still name `WoW2.*` ids; both wait on the package registry choice (`registry-eval` chat) -- state 2026-12-11; lane chats `L1`, `L3`, `L5` and otto archived 2026-12-11
 - ⬜ #5 Phase 3 -- consumers: `L6` platform, `L7` games, `L8` apps and ventures, `L9` Ocharo
 - ⬜ #6 Phase 4 -- workspace text and config: `L10`
 - ⬜ #7 Old-name deprecations (`D8`)
-- ⬜ #8 Phase 5 -- local folder renames, on the developer's explicit go (`D10`)
+- 🔄 #8 Phase 5 -- local folder renames (`D10`): the developer's go 2026-12-11 (relayed by `10x - ai setup · otto`); the first dry run refused on 12 processes in the old folders (3 Claude chats, 5 Warp tabs, the ocharo `shoot-review` server); otto archives the other chats under the workspace, keeping SCFD, ore and whiteout -> `## Phase 5 run`
 - ⬜ #9 Cross-lane check: done-when verified, fresh reviewer over the diffs
 
 ## Mapping
