@@ -117,7 +117,6 @@
 - must keep a closed union's nested cases in the root type's file.
 - must split unrelated traits or sibling types representing different concepts.
 - must keep other nested types with their enclosing declaration unless a permitted partial split places them elsewhere.
-- must place every type file in a role or subject folder ([mla constructs](../../mla/constructs/constructs.md#adding-a-component-required)), never flat at a project or area root -- `Execution/Enums/RequestFailureType.cs`, never `Execution/IRequestFailure.cs` (developer, 2026-12-10: "all files must have folders").
 
 ---
 
