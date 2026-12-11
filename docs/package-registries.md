@@ -1,58 +1,67 @@
 # Package registries
 
-*Last updated: 2026-11-17*
+*Last updated: 2026-12-12*
 
-> Who may publish what on nuget.org and npm: every trusted-publishing policy and publisher, with enough detail to
-> recreate each one after losing a policy, a repository or an account. No secret lives here; workflows publish through
-> OIDC, and the accounts sign in with the owner's passkey or 2FA.
+> Every WoD NuGet and npm package lives on GitHub Packages under the `wod-sdk-beta` org. Workflows publish with the
+> built-in `GITHUB_TOKEN`; every restore reads with the classic PAT behind `WOD_PACKAGES_TOKEN`. Reads need a token even
+> for public packages, and only a classic PAT reads across orgs.
 
-## NuGet (nuget.org)
+## Feeds
 
-- Account `MaxDev`, a member of the organization `WoW2.0`, which owns every package; the `WoW2.*` prefix is reserved
-  to it, so a first push creates a new id with no registry step.
-- Sign-in: Sign in with Microsoft, the owner's email, then the owner's passkey; no password and no code
-  (`~/.claude/conventions/tools/browser.md` § Claude in Chrome).
-- Workflows exchange their OIDC token with `NuGet/login` as `user: MaxDev`.
+| Ecosystem | Feed | Id pattern |
+|---|---|---|
+| NuGet | `https://nuget.pkg.github.com/wod-sdk-beta/index.json` | `WoD.Sdk.Beta.Be*` (core), `WoD.Sdk.Beta.Be.<Domain>.*` |
+| npm | `https://npm.pkg.github.com` | `@wod-sdk-beta/*` |
 
-| Policy | Package owner | Repository | Workflow | Scopes | Globs |
-|---|---|---|---|---|---|
-| `wow-two-beta-be-publish` | `WoW2.0` | `wow-two-sdk-beta/wow-two-sdk-beta.be` | `publish.yml` | push new packages and versions · unlist or relist | `*` |
-| `wow-two-beta-identity-publish` | `WoW2.0` | `wow-two-sdk-beta/wow-two-sdk-beta.identity` | `publish-packages.yml` | push new packages and versions · unlist or relist | `WoW2.Sdk.Beta.Be.Identity.*` |
-| `wow-two-beta-files-publish` | `WoW2.0` | `wow-two-sdk-beta/wow-two-sdk-beta.files` | `publish-packages.yml` | push new packages and versions · unlist or relist | `WoW2.Sdk.Beta.Be.Files.*` |
-| `wow-two-beta-events-publish` | `WoW2.0` | `wow-two-sdk-beta/wow-two-sdk-beta.events` | `publish-packages.yml` | push new packages and versions | `WoW2.Sdk.Beta.Be.Events.*` |
-| `wow-two-beta-ai-publish` | `WoW2.0` | `wow-two-sdk-beta/wow-two-sdk-beta.ai` | `publish-packages.yml` | push new packages and versions | `WoW2.Sdk.Beta.Be.Ai.*` |
-| `wow-two-beta-scfd-publish` | `WoW2.0` | `wow-two-sdk-beta/wow-two-sdk-beta.scfd` (repository id `1435437248`, kept through the 2026-11-30 rename from `.harvest`) | `publish-packages.yml` | push new packages and versions · unlist or relist | `WoW2.Sdk.Beta.Be.Scfd.*` · `WoW2.Sdk.Beta.Be.Sources.*` |
+- The npm scope must equal the owner, so `@wod-beta/*` cannot publish there.
+- Each npm consumer maps the scope with `@wod-sdk-beta:registry=https://npm.pkg.github.com` in `.npmrc`, so npmjs is
+  never asked for it.
+- `@wod-sdk-beta/fe` `0.0.89` is the first npm version; the first core NuGet version on GitHub is `11.0.12-beta`.
 
-- Every policy: CI provider GitHub Actions, no environment.
-- A domain library adds its row when its policy is created (`create-library` phase 4), then sets the repository
-  variable `PUBLISH_PACKAGES=true`; SCFD sets it once its packages carry the `Scfd` ids (policy created 2026-11-30).
-- Unlisting runs through each publish workflow's `unlist` input ([domain structure](../conventions/development/repo/structure/domain-structure.md)
-  § Releases); relisting is nuget.org's web UI.
-- Deprecation has no CLI either: it runs per package in nuget.org's web UI.
+## Publishing
 
-### Recreate a policy
+| Repo | Publishes |
+|---|---|
+| `wod-sdk-beta.be` (core) | `WoD.Sdk.Beta.Be*` |
+| `ai`, `events`, `identity`, `files`, `browser`, `ore`, `domain-template` | `WoD.Sdk.Beta.Be.<Domain>.*` |
+| `fe` | `@wod-sdk-beta/fe` |
 
-1. nuget.org → Trusted Publishing → Create: the row's name, package owner, repository owner and name, workflow file,
-   the scopes listed in that row and its globs. The AI policy permits publishing only.
-2. Editing a policy blanks its globs field: enter the row's globs again before Save.
-3. A policy binds the repository's permanent GitHub id, so a repository deleted and created again needs a new policy.
+- A workflow pushes with `GITHUB_TOKEN` and `permissions: packages: write`; no secret and no registry account exist.
+- GitHub Packages has no unlist: delete a bad version through the API; deleting it breaks any pin to it.
+- Re-release after a failed publish with `gh workflow run publish-packages.yml -f force=true` in a domain repo; core
+  releases on any dispatch.
 
-## npm
+## Restoring
 
-- Scope `@wow-two-beta`, held by the owner's npm account with 2FA.
-- A package's first version is published by hand, then `npm trust github <package> --file <workflow> --repo
-  <owner/repo> --allow-publish` (npm ≥ 11.15) adds its trusted publisher; later versions publish from CI with
-  provenance. npm drops a trusted publisher that publishes nothing within two days, so CI publishes right after.
-- `npm publish` failing with `E404 Not Found - PUT …` means an expired CLI login (`npm whoami` answers `E401`):
-  `npm login --auth-type=web`, then publish; 2FA asks again in the browser for `publish` and `npm deprecate`.
+Every restore reads with `WOD_PACKAGES_TOKEN`.
 
-| Package | Repository | Workflow | Publishes by | State |
-|---|---|---|---|---|
-| `@wow-two-beta/fe` | `wow-two-sdk-beta/wow-two-sdk-beta.fe` | `release-fe.yml` | trusted publisher | live, `0.0.33` |
-| `@wow-two-beta/ui-vue` | — | — | — | the fe sdk's earlier name, frozen at `0.0.17` |
-| `@wow-two-beta/ui` | `wow-two-sdk-beta/wow-two-sdk-beta.fe` | `release.yml` | the stored `NPM_TOKEN` secret | parked React SDK, `0.0.108`; the token is release residue (T9) |
-| `@wow-two-beta/fe-identity` | `wow-two-sdk-beta/wow-two-sdk-beta.identity` | `publish-packages.yml` | trusted publisher, after the first version | not published: still the template's sample |
-| `@wow-two-beta/fe-files` | `wow-two-sdk-beta/wow-two-sdk-beta.files` | `publish-packages.yml` | trusted publisher, after the first version | not published |
-| `@wow-two-beta/fe-scfd` | `wow-two-sdk-beta/wow-two-sdk-beta.scfd` | `publish-packages.yml` | trusted publisher, after the first version | not published |
+| Where | Setting |
+|---|---|
+| `NuGet.config` | credential `%WOD_PACKAGES_TOKEN%` for the feed |
+| `.npmrc` | `//npm.pkg.github.com/:_authToken=${WOD_PACKAGES_TOKEN}` |
 
-- The publisher settings above come from the workflow files; `npm trust list <package>` (signed in) confirms them.
+### CI
+
+- `WOD_PACKAGES_TOKEN` is an org secret (visibility all) in `wod-sdk-beta`, `wod-sdk`, `wod-platform`, `wod-apps` and
+  `wod-games`; a repo in another account sets it as a repo secret.
+- `wod-platform.pipelines` `v0.18.0` takes it as an optional secret; a caller in another org passes it by name.
+
+### Docker
+
+- A Dockerfile reads it with `RUN --mount=type=secret,id=wod_packages_token,env=WOD_PACKAGES_TOKEN`; the pipeline
+  passes the secret to `docker build` as `--secret`, so no layer or build arg holds it.
+
+### Local
+
+- The token sits in the keychain item `WOD_PACKAGES_TOKEN` and is exported from `~/.zshrc`.
+
+## Token rotation
+
+- The token is the classic PAT `wod-packages-read`, scope `read:packages` only, expiring 2027-12-31.
+- Rotate before then: create the new PAT, re-run the secret prompt to refresh the 5 org secrets and the keychain item,
+  then revoke the old one; a lapsed token fails every restore with `401`.
+
+## Legacy packages
+
+- Old `WoW2.*`, `@wow-two-beta/*` and `@wod-beta/*` versions stay on nuget.org and npmjs and still restore from there.
+- A consumer adds the GitHub feed only when it re-pins to `WoD.*` or `@wod-sdk-beta/*`.
