@@ -1,6 +1,6 @@
 # Validation
 
-*Last updated: 2026-11-25*
+*Last updated: 2026-12-11*
 
 > Input validity, phase ordering, and field failures independent of the validation provider.
 
@@ -21,6 +21,8 @@
 - must use the [FluentValidation integration](fluentvalidation/fluentvalidation.md) for dedicated input/field validators.
 - domain integrity checks and their result contracts → [validator construct](../../constructs/behavior/validator.md).
 - must keep rules with the concept they validate; external placement does not transfer ownership to an unrelated storing entity.
+- must ship a validator with every entity, beside it in the entity's aggregates package -- never a separate `Aggregates.Validation` package; validation is required, never opt-in, even for the simplest entity (developer, 2026-12-11).
+- must enforce entity validators once where EF saves, through one save interceptor that validates each added or modified entity -- never a call inside each repository method; repositories stay plain reads and writes (developer, 2026-12-11).
 - must validate created, copied or deserialized candidate data at the boundary that accepts it for use or persistence.
 - must not claim that every constructed instance is already valid when validation is external.
 - may enforce data validity in a constructor only as an exceptional, documented type contract; state why external validation is insufficient and how supported copy and deserialization paths preserve that contract.

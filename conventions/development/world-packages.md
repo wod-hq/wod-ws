@@ -14,7 +14,7 @@
 |---|---|---|
 | contract `I{Name}` | `Abstractions` | what every form implements → [contract first](contract-first.md) |
 | spec `{Name}Spec` | `Abstractions` | the immutable declaration: the data we ship, held in memory or inserted |
-| entity `{Name}Entity` | `Aggregates` | the stored form, with its repository and validator |
+| entity `{Name}Entity` | `Aggregates` | the stored form, with its repository and its required validator → [validation](backend/dotnet/core/mla/domains/validation/validation.md#placement) |
 
 - must implement one contract by every form of a model
 - must return the contract from `Client`, never the entity
