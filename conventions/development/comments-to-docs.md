@@ -1,6 +1,6 @@
 # Comments to docs
 
-*Last updated: 2026-12-10*
+*Last updated: 2026-12-13*
 
 > A code comment carries only the essential line a reader needs at the declaration; anything longer lives in the repo's
 > docs (developer, 2026-12-10: "our comments must look essential").
@@ -26,6 +26,8 @@
   trap; never a bullet list
 - must keep an inline `//` to one line, beside the code it explains
 - must say what a type is or what a member does, never how it does it
+- must not say where or by whom a type is used, declared or checked -- a usage list rots as callers move, and the IDE
+  finds usages (developer, 2026-12-13)
 - may give one short example in `<c>`, only when the type does not show the value's shape -- `<c>olx_uz_website</c>`
 - must not wrap a line to fit -- cut it, or move the rest to the doc
 

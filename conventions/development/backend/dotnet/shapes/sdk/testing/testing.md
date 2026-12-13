@@ -1,6 +1,6 @@
 # Testing
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-14*
 
 > Behavior, registration and package-consumption checks for the SDK.
 
@@ -14,6 +14,7 @@
 - must keep tests for public registration seams, including configured and default paths.
 - must check that replacement APIs preserve their documented failure and cancellation behavior.
 - must verify the package's intended public API from a consumer context, not only within the defining assembly.
+- must test a component once, in the package that owns it; a consumer tests only what it adds (developer, 2026-12-14).
 - test-body comments follow the shared [optional-comment convention](../../service/architecture/clean/testing.md#body-documentation).
 
 ---

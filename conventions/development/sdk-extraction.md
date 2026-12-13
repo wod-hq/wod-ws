@@ -1,6 +1,6 @@
 # Extract, keep, remove
 
-*Last updated: 2026-11-22*
+*Last updated: 2026-12-13*
 
 > Where a component, helper or module lives — a shared SDK, the app, or nowhere.
 > Use case — judging a piece already built or about to be built, in app code or in either SDK.
@@ -11,6 +11,14 @@
 - must ask why an app-local piece over an SDK primitive exists; avoiding duplication, extending a prop and restyling
   are not reasons.
 - must not decide by the amount of logic — a label-only `Field` is SDK, a logic-heavy `ContentView` stays in the app.
+- must decide by belonging, never by reuse — a piece foreign to its owner's domain moves out now, even if its owner
+  stays its only consumer for good; counting likely consumers is not the test.
+- must analyze the extraction vector first when a piece looks wrong, oversized or worth refactoring — whether it
+  belongs in this package at all — and refactor its internals only once it stays (developer, 2026-12-13: two days
+  went into ECA's category refs and dictionaries that only had to move out of `Eca.Abstractions`).
+- must move a piece that belongs elsewhere to `to-extract/{target-slug}/` as it is, then finish the owner's main
+  components; the extracted package gets its own review and iteration later ->
+  [solution organization § To extract](backend/dotnet/shapes/service/architecture/architecture.md#to-extract).
 
 ---
 
@@ -57,3 +65,4 @@
 | `ContentView` — the app's content panel | keep | app-bound logic |
 | `SelectField` — app-local, wraps the SDK select | remove | extract a generic extension, else delete it |
 | `FacetBar` — SDK bar of pills, dropdown, popover and chips | remove from the SDK | each product's filters differ; products compose the primitives |
+| ECA's category tree, map and retirement dictionaries | extract to the kernel's `Foundation/Enums` | binding two enums is enum metadata, not content access, though only ECA uses it |
