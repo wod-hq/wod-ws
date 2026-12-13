@@ -1,6 +1,6 @@
 # Entities
 
-*Last updated: 2026-12-07*
+*Last updated: 2026-12-14*
 
 > The type that owns a row and its identity.
 > Purpose — the domain model stays ORM-free, so one model serves EF interceptors and hand-written SQL alike.
@@ -44,6 +44,23 @@
 public sealed record ChannelEntity : IEntityWithId<Guid>
 // ❌ a positional record fixes the member order into every call site
 public sealed record ChannelEntity(Guid Id, string Slug);
+```
+
+### Relationships
+
+- must back each link between two entities with a database foreign key, declared on the dependent as its
+  foreign-key member -- `ContentSourceEntity.ContentPublisherId`; a matching key column with no constraint is no link.
+- must give both ends a navigation member: a reference on the dependent, a collection on the principal --
+  `ContentSourceEntity.ContentPublisher`, `ContentPublisherEntity.ContentSources` (developer, 2026-12-14).
+- must keep navigation members plain properties; the relationship, its delete behavior and the constraint name live
+  in the [entity configuration](../../domains/persistence/access/ef/entity-configuration.md).
+
+```csharp
+// ✅
+public required Guid ContentPublisherId { get; set; }
+public ContentPublisherEntity? ContentPublisher { get; set; }
+// ❌ a key column alone: the store holds no foreign key and the model no navigation
+public required OrganizationKey ContentPublisherKey { get; set; }
 ```
 
 ### Comparison and copies
