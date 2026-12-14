@@ -1,6 +1,6 @@
 # Naming
 
-*Last updated: 2026-12-09*
+*Last updated: 2026-12-14*
 
 > Cross-cutting naming for backend types, members, and extension methods — the symbol name,
 > never its file, namespace, or project.
@@ -77,6 +77,15 @@
   our entities or columns (developer, 2026-12-03: "we need to stick to 'update' and refuse 'modified', 'changed' …
   everywhere")
 - the frontend follows it too → [frontend naming](../../../../../../frontend/core/lla/notation/naming/naming.md#banned-names)
+
+---
+
+## Repository collection writes
+
+- must suffix a repository write with `Range` when the caller supplies its targets as a collection of entities or IDs.
+- must place `Range` before `Async`, as in `CreateRangeAsync` and `UpdateRangeAsync`.
+- must keep execution details such as `Batch` and `Bulk` out of the method name.
+- must omit the collection suffix when the collection only filters a query or supplies a field on one row.
 
 ---
 
