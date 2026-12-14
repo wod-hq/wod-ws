@@ -1,6 +1,6 @@
 # Entities
 
-*Last updated: 2026-12-14*
+*Last updated: 2026-12-15*
 
 > The type that owns a row and its identity.
 > Purpose — the domain model stays ORM-free, so one model serves EF interceptors and hand-written SQL alike.
@@ -50,11 +50,10 @@ public sealed record ChannelEntity(Guid Id, string Slug);
 
 - must back each link between two entities with a database foreign key, declared on the dependent as its
   foreign-key member -- `ContentSourceEntity.ContentPublisherId`; a matching key column with no constraint is no link.
-- must give both ends a navigation member: a reference on the dependent, a collection on the principal --
-  `ContentSourceEntity.ContentPublisher`, `ContentPublisherEntity.ContentSources` (developer, 2026-12-14).
-  - except the principal's end when its package must not reference the dependent's -- SCFD's
-    `ContentSourceSettingsEntity.ContentSource` points to ECA, and ECA's `ContentSourceEntity` holds no `Settings`,
-    since ECA never references SCFD; the foreign key stays in the store (developer, 2026-12-14).
+- must give the dependent a reference to the principal and the principal a navigation matching the cardinality.
+  - one to many — `ContentSourceEntity.ContentPublisher` and `ContentPublisherEntity.ContentSources`.
+  - one to one — `ContentSourceSettingsEntity.ContentSource` and `ContentSourceEntity.Settings`.
+- must omit the inverse when the principal's package cannot reference the dependent's. Keep the database FK.
 - must keep navigation members plain properties; the relationship, its delete behavior and the constraint name live
   in the [entity configuration](../../domains/persistence/access/ef/entity-configuration.md).
 - may keep the related row's typed key beside its foreign key when code matches the row against declared data by key --
