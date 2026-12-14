@@ -1,6 +1,6 @@
 # Clients
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-12-15*
 
 > The call surface of one external provider, expressed in that provider's own model.
 > Purpose — a client adds nothing of ours, so swapping the provider changes the seam above it, never the callers.
@@ -46,5 +46,6 @@ public sealed class TelegramClient { private readonly HttpClient http = new(); }
 - must qualify with the domain when one provider needs several — `GoogleMapsClient`, `GooglePlacesClient`.
 - must name a Refit interface `I{Provider}Api` — `IBillingApi`.
 - failure modes and carrier selection → [results](../../components/result.md).
+- what it logs → [logging](../../domains/observability/logging/logging.md#client).
 
 Registration, resilience and cross-cutting handlers → [http integrations](../../domains/integrations/http/http.md).

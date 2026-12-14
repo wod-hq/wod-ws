@@ -1,6 +1,6 @@
 # Background services
 
-*Last updated: 2026-10-28*
+*Last updated: 2026-12-15*
 
 > A type the host starts and stops, doing its work off the request path.
 > Purpose — give boot work and long-running loops a lifetime the host owns rather than a request's.
@@ -73,6 +73,7 @@ protected override async Task ExecuteAsync(CancellationToken stoppingToken)
 - must use a block body for lifecycle methods →
   [style](../../../lla/notation/style/style.md) § *The body*.
 - must order lifecycle entry points before the private steps they call.
+- what it logs → [logging](../../domains/observability/logging/logging.md#background-service).
 
 ---
 

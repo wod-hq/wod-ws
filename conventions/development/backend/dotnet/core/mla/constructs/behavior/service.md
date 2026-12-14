@@ -1,6 +1,6 @@
 # Services
 
-*Last updated: 2026-10-28*
+*Last updated: 2026-12-15*
 
 > The fallback behavior component — business logic, orchestration or compute with no narrower role.
 > Purpose — every verb that is not another component's is still a named responsibility.
@@ -51,3 +51,4 @@ public sealed class PipelineManager
 
 - failure modes and carrier selection → [results](../../components/result.md).
 - application payloads → [models](../data/model.md).
+- what it logs for an operation it runs → [logging](../../domains/observability/logging/logging.md#operation-owner).

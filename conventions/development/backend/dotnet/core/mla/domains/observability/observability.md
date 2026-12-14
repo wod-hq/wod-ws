@@ -1,6 +1,6 @@
 # Observability
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-12-15*
 
 > Logging, tracing and measurement obligations at an operation boundary, independent of the exporter.
 
@@ -19,6 +19,7 @@
 
 ## Providers
 
+- [logging](logging/logging.md) — what each construct logs, at which level and in which shape, provider-free.
 - [serilog](serilog/serilog.md) — host logging, message templates and startup capture.
 - [otel](otel/otel.md) — activity and meter ownership, collection and export.
 

@@ -1,6 +1,6 @@
 # Brokers
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-12-15*
 
 > The app-side seam over an external dependency, speaking our model rather than the provider's.
 > Purpose — one place the app names an outside capability in its own words, so a provider swap stops here.
@@ -54,3 +54,4 @@ public interface IStripeBroker
 ## Content
 
 - failure modes and carrier selection → [results](../../components/result.md).
+- what it logs → [logging](../../domains/observability/logging/logging.md#broker).

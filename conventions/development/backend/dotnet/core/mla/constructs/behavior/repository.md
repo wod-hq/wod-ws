@@ -76,3 +76,4 @@ public sealed class UnenrichedListingsQuery
 
 - failure modes and carrier selection → [results](../../components/result.md).
 - storage access → [persistence](../../domains/persistence/persistence.md).
+- what it logs → [logging](../../domains/observability/logging/logging.md#repository).
