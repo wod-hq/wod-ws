@@ -1,6 +1,6 @@
 # Repositories
 
-*Last updated: 2026-12-11*
+*Last updated: 2026-12-14*
 
 > A data-access seam over rows, documents, blobs, caches or files, independent of its storage engine.
 
@@ -37,6 +37,7 @@
 ### Type name
 - must suffix with `Repository`, prefixed by the rows it reaches — `OlxListingsRepository`.
 - must not suffix a class `Query` / `Command` — those name a [dispatched message](../data/application-request.md).
+- must prefix an implementation with its storage engine, never its access library -- `PostgresContentPublisherRepository`, `InMemoryFetchHostRepository`; one implementation may use EF Core and Dapper together (developer, 2026-12-14).
 
 ```csharp
 // ✅
