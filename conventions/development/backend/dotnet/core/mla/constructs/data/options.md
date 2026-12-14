@@ -1,6 +1,6 @@
 # Options
 
-*Last updated: 2026-12-09*
+*Last updated: 2026-12-15*
 
 > The class a caller fills in code to steer a component's behavior; it binds to no configuration section.
 > Purpose — an `Add*` extension ships working defaults, so the caller overrides only what differs.
@@ -37,8 +37,9 @@
 
 ### Construct
 - declaration baseline → [data](data.md) § *Shared rules*.
-- must declare `{ get; set; }` — the `Action<T>` idiom assigns each member in turn, and a record carries
-  settable members without losing `with` or its value equality.
+- must declare `{ get; set; }` on options an `Add*` extension takes — the `Action<T>` idiom assigns each member in
+  turn, and a record carries settable members without losing `with` or its value equality.
+- per-call options → § *Per-call options*.
 - defaults → [constructs](../constructs.md) § *`Settings` vs `Options`*.
 - required-member enforcement → [constructs](../constructs.md) § *`Settings` vs `Options`*.
 - module options: every member required, no initialiser, built by code from the module's Settings
@@ -46,8 +47,25 @@
 
 ### Type name
 - must suffix with `Options` — `SqlNamingOptions`, `DbUpOptions`.
-- must name the subject configured, never the method that takes it — `SqlNamingOptions`, not
-  `AddDapperConventionsOptions`.
+- must name the subject an `Add*` extension configures, never the extension — `SqlNamingOptions`, not
+  `AddDapperConventionsOptions`; per-call options → § *Per-call options*.
+
+---
+
+## Per-call options
+
+An `Options` type a caller passes to a method on each call; no `Add*` extension takes it (developer, 2026-12-15).
+
+- must be a `readonly record struct` whose zero value is its default — every member defaults to zero, an enum member
+  to its first value → [enums](../../components/enums.md).
+- must declare `{ get; init; }` — the caller builds it with an object initializer or `with`, so it stays immutable.
+- must expose its defaults as `public static {Type} Default => default;` — one click from a signature shows them.
+- must be taken as `{Type} options = default`, after the inputs and before the `CancellationToken` →
+  [parameters](../../../lla/components/parameters.md#defaults).
+- must name the method it steers, without `Async` — `UpsertRangeAsync` takes `UpsertRangeOptions`.
+- must declare a shape several methods share as a contract their options implement —
+  `UpsertRangeOptions : IRepositoryRangeWriteOptions`.
+- must not be registered — per-call input → [options](../../components/options.md#registration).
 
 ---
 
