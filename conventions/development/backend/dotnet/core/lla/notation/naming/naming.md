@@ -1,6 +1,6 @@
 # Naming
 
-*Last updated: 2026-12-14*
+*Last updated: 2026-12-15*
 
 > Cross-cutting naming for backend types, members, and extension methods — the symbol name,
 > never its file, namespace, or project.
@@ -23,6 +23,7 @@
   `PostPublisherEntity`. Its XML summary supplies the publisher as the owner.
 - must qualify a related value when that identifies a different subject. Use `PostPublisherId` on `PostSourceEntity`.
 - property summary wording → [documentation](../documentation/documentation.md#name-the-referent-required).
+- a member typed by an enum → § *Classification names*.
 
 ---
 
@@ -41,6 +42,8 @@
 - must name the member after its enum without the subject: `PostSourceReadMethod` gives `ReadMethod`, `LinkRoleType`
   `RoleType`, `PostSourceType` `Type`, `PostStatus` `Status`. `RequestFailureModel.Type` uses `RequestFailureType` values
   such as `Timeout`.
+- must prefix each member with its role when one owner holds two members of the same enum: `RangeProcessingMethod`
+  gives `ValidationProcessingMethod` and `WriteProcessingMethod` (developer, 2026-12-15).
 - must use `{Subject}TypeConstants` for a class of constant type identifiers.
 - must preserve identifiers required by frameworks and external contracts. A local enum follows the local convention
   even when it represents values from an external system.
