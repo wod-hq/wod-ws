@@ -1,8 +1,8 @@
 # Options
 
-*Last updated: 2026-12-09*
+*Last updated: 2026-12-15*
 
-> Code-supplied knobs, applied through the [options construct](../constructs/data/options.md).
+> Applying [options](../constructs/data/options.md#keys) during component setup or an individual call.
 
 ## Location
 
@@ -27,9 +27,12 @@
 
 ## Registration
 
+Use this section for [DI registration options](../constructs/data/options.md#di-registration-options).
+For a single invocation, use [per-call options](../constructs/data/options.md#per-call-options).
+
 - must take optional configuration as `Action<T>? configure = null`.
-- must choose the registration by what the value needs:
-  - per-call input — pass the value as an argument; do not register it
+- must choose how to apply the configured value
+  - setup only — invoke the delegate and apply the values inside `Add*`
   - rule-free shared knobs — construct, invoke the delegate, `TryAddSingleton(instance)`
   - validated knobs — `AddValidatedOptions<T>(configure, validate)`
   - cross-registration composition — the options pipeline, preserving `PostConfigure` order

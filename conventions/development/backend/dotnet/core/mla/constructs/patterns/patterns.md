@@ -1,6 +1,6 @@
 # Patterns
 
-*Last updated: 2026-09-10*
+*Last updated: 2026-12-15*
 
 > Every design pattern a backend service meets, the form we write for it, and the doc or rule that governs it.
 > Purpose — give a pattern one home, so its shape, naming and docs are settled once instead of per use.
@@ -84,7 +84,7 @@ Every pattern with a `use` or `owned` verdict names types, and each of those typ
 | CQRS | the message, the handler | `Command` · `Query` · `Handler` | `UseCases/` |
 | Registry | the bindings | `Registry` | `Registries/` |
 | Mapper | the transform | `Mapper` | `FoundationServices/Mappers/` |
-| Options | the knobs | `Options` · `Settings` | beside the `Add*`, or `Settings/` |
+| Options | configuration | `Options` · `Settings` | [by options role](../data/options.md#location) · `Settings/` |
 | Result / Either | the carrier | `Result` | `Models/` |
 | Idempotency | the marker, the step | `IIdempotent` · `PipelineStep` | `UseCases/` · `ProcessingServices/` |
 
