@@ -1,8 +1,8 @@
 # Testing
 
-*Last updated: 2026-12-06*
+*Last updated: 2026-12-14*
 
-> Service test tiers, method names and shared harness ownership.
+> Service test tiers, host fixtures, HTTP contracts and CI execution.
 
 ## Tiers
 
@@ -16,12 +16,31 @@
 
 ---
 
+## HTTP contracts
+
+- must test a removed route with a previously authorized caller and a formerly valid request.
+- must assert the expected missing-route response, including its status code.
+- must test authorization on a supported operation with both allowed and denied callers.
+- must verify that a denied write leaves the resource unchanged.
+
+---
+
+## Deferred work
+
+- must test queue insertion and worker eligibility separately when their rules differ.
+- must verify that blocked work produces no external calls.
+- must verify that eligible work still runs alongside blocked work.
+- must cover both all-blocked and mixed cases when several links determine eligibility.
+- must check for lost or duplicate work after reactivation.
+
+---
+
 ## Harness
 
 - must use xUnit and the shared SDK harness appropriate to the tier.
 - must use AwesomeAssertions for fluent assertions.
-- must use `FakeTimeProvider` for controllable time-dependent paths.
-- must follow [database testing](../../../../core/mla/domains/persistence/testing/test-databases.md) for providers and fixtures.
+- must follow [test clocks](../../../../core/mla/components/time.md#tests) for time-dependent paths.
+- must follow [test databases](../../../../core/mla/domains/persistence/testing/test-databases.md) for isolation.
 - must file bus fixtures with messaging and auth helpers with identity.
 - must keep product-specific host wiring and auth helpers in the product test project.
 - must not copy generic SDK host factories or fixtures for a later extraction.
@@ -33,6 +52,45 @@
 - must wait for asynchronous work with bounded polling, not fixed sleeps.
 - must run required container-backed checks locally and in CI before shipping.
 - must apply [test build properties](../../platform/build/directory-build-props.md#test-runs).
+
+---
+
+## Host clocks
+
+- must set a fixed starting instant before the host registers periodic timers.
+- may call `host.Clock.SetUtcNow(start)` before either `CreateClient()` or first access to `host.Services`.
+- must give scenarios with different starting instants separate host clocks.
+- must limit later advances to the time the scenario exercises.
+- must check for replayed periodic ticks before extending a hang timeout.
+
+---
+
+## CI execution
+
+- may split independent suites into parallel jobs under the [CI workflow][ci].
+- must compare the projects selected per changed path before and after a split, including duplicates.
+- must include external test inputs such as deployment descriptors in isolated checkouts.
+- may build once per job when several suites share dependencies.
+- must use `--no-build` only with matching outputs on that runner for the revision, configuration and framework.
+- must preserve failures when a job continues through several suites.
+- must treat an aborted run as failed even if every reported test passed.
+- must bound stalled VSTest runs with `--blame-hang-timeout` when collecting hang diagnostics.
+- must preserve failed test names and sanitized diagnostics before the runner exits.
+
+[ci]: ../../../../../../../deployment/descriptor/deploy-descriptor.md#ci-workflow
+
+---
+
+## Timing
+
+- must separate runner setup, restore, build, test execution and publishing times.
+- must measure the longest chain of dependent jobs when estimating CI latency.
+- must account for total runner minutes when adding jobs.
+- must compare the same test cases, skips and outcomes before and after a speed change.
+- must hold runner resources and concurrency constant when comparing fixture strategies.
+- must measure cold and warm caches separately when a job split changes cache keys.
+- may use VSTest `--logger trx` to compare suite elapsed time and identify slow tests.
+- must distinguish local timings from measured CI results.
 
 ---
 

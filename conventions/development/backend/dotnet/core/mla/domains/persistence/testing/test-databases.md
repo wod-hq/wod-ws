@@ -1,28 +1,21 @@
 # Test Databases
 
-*Last updated: 2026-10-16*
+*Last updated: 2026-12-14*
 
-> Which database a backend test runs against, and how the tier picks it — Postgres by default,
-> SQLite as a switchable speed fallback.
-> Purpose — fidelity by default, with a no-Docker fast lane when the Postgres suite gets slow.
-> Use case — writing any DB-touching test, or moving a slow suite onto the SQLite lane.
+> Provider selection, database setup and isolation for backend tests.
 
 ## Test tiers
 
-Pick the tier by what the test exercises; each MUST use the SDK harness, never a hand-rolled fixture.
+- must select the [test tier](../../../../../shapes/service/architecture/clean/testing.md#tiers) first.
+- must use the [SDK harness](../../../../../shapes/service/architecture/clean/testing.md#harness) for that tier.
 
-- **pure-logic** — evaluators, formatters, mappers, generators → **no database**; a plain unit test, no harness.
-- **repository / handler** — reads/writes through `DbContext` → `RelationalTestDb<TContext>`.
-  - ships in `WoW.Two.Sdk.Beta.Be.Testing.Data`.
-- **E2E (host-boot)** — real HTTP through the real pipeline.
-  - `MultiHostFixture` + `WebApiTestHost<T>` + `PostgresFixture`, Respawn resetting between tests.
-- **migrator-engine** — apply / rollback / drift over real SQL.
-  - `MigratorPostgresFixture` + `MigratorHarness`, both in `Testing.Data`.
-
-- E2E + migrator tiers are Postgres-only — they boot the real engine.
-- the SQLite switch below applies only to the **repository / handler** tier.
-- E2E-first rationale + the full integration stack live in [testing](../../../../../shapes/service/architecture/clean/testing.md).
-- this doc governs only the DB-selection seam.
+| Test | Harness | Provider |
+|---|---|---|
+| Pure logic | Unit | None |
+| EF repository or handler | `RelationalTestDb<TContext>` | Postgres or [SQLite](#adopting-sqlite) |
+| HTTP host | `WebApiTestHost<T>` with `PostgresFixture` | Postgres |
+| Several hosts | `MultiHostFixture` | Postgres |
+| Migration engine | `MigratorPostgresFixture` with `MigratorHarness` | Postgres |
 
 ---
 
@@ -30,7 +23,7 @@ Pick the tier by what the test exercises; each MUST use the SDK harness, never a
 
 Postgres is the fidelity baseline — the engine closest to production, so test behavior matches prod.
 
-- a DB-touching test MUST run on Postgres by default (§ *The switch*).
+- must default to Postgres under [provider selection](#provider-selection).
 - while on SQLite a test MUST NOT assert behavior that diverges between the engines.
   - `jsonb`, `xmin` concurrency, `ON CONFLICT`, sequences, snake_case edge cases — those belong on Postgres.
 - use `RelationalTestDb<TContext>` for the repository / handler tier.
@@ -95,12 +88,61 @@ public sealed class AppTestDb : RelationalTestDb<AppDbContext>
 
 ## E2E host-boot — point the host at the test container
 
-The E2E tier boots the real host through `WebApiTestHost<T>` / `WebApplicationFactory`.
-
 - must inject each host's connection string through `ConfigureConfigurationHook`.
 - must add an in-memory value for `DatabaseSettings:ConnectionString`.
 - must evaluate the fixture's connection string when the host builds, after its container starts.
 - must not mutate process environment variables to configure a test host.
 - must keep configuration values on the host that consumes them.
-- this is the host-boot analogue of the repository tier's `RelationalTestDb` seam.
-  - same goal (point the DB at the test instance), different layer (host configuration vs. fixture-owned context).
+
+---
+
+## Fixture isolation
+
+- may share a disposable Postgres server across a test assembly.
+- must give independently writing fixtures separate databases when they run concurrently.
+- must reset shared state between independent tests that reuse a database.
+- must call `PostgresFixture.InitializeRespawnerAsync()` after migrations when using Respawn.
+- must verify that resets cover application schemas outside `public`.
+- must preserve the correct migration history tables during data resets.
+- must scope connection pool cleanup to the fixture's connections.
+
+---
+
+## Database templates
+
+- may clone a migrated database when repeated schema setup dominates [test time][timing].
+- must scope each template to one disposable server, migration set and schema configuration.
+- must let concurrent fixtures await a single initialization on first use.
+- must build the template with the real migrator.
+- must fail setup if any expected migration is missing.
+- must seed scenario data, tenants and worker state only in the clones.
+- must close all template connections before cloning, including pooled sessions.
+- may use `Pooling=false` for template creation.
+- must create a uniquely named database per fixture with `CREATE DATABASE … TEMPLATE …`.
+- must point the host at the clone and keep its normal startup checks.
+- must verify that writes in one clone leave another clone unchanged.
+- must discard templates with the disposable server.
+
+[timing]: ../../../../../shapes/service/architecture/clean/testing.md#timing
+
+---
+
+## Boot and migration tests
+
+- must start database creation tests with a missing database.
+- must provision the exact invalid store for refusal tests.
+- must start upgrade, rollback and drift tests at the schema version each case exercises.
+- must keep [migration tests](../migrations/migrations.md#testing) independent of the current-schema template.
+- must share one test-owned ordered list when several suites assert the same migration history.
+- must verify that the second startup applies no pending migrations.
+
+---
+
+## Transaction visibility
+
+- must isolate tests that depend on the cluster-wide `pg_snapshot_xmin(pg_current_snapshot())` cutoff.
+- must account for older transactions in other databases on the same server.
+- may serialize affected xUnit classes in one collection with `DisableParallelization = true`.
+- must use separate Postgres servers to run those tests concurrently with interfering writers.
+- must test cursor reads before and after an older transaction commits.
+- must verify that the resumed cursor skips no events and returns none twice.
