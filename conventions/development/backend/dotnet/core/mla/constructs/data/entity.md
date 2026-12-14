@@ -54,10 +54,14 @@ public sealed record ChannelEntity(Guid Id, string Slug);
   `ContentSourceEntity.ContentPublisher`, `ContentPublisherEntity.ContentSources` (developer, 2026-12-14).
 - must keep navigation members plain properties; the relationship, its delete behavior and the constraint name live
   in the [entity configuration](../../domains/persistence/access/ef/entity-configuration.md).
+- may keep the related row's typed key beside its foreign key when code matches the row against declared data by key --
+  `ContentSourceEntity.ContentPublisherKey` beside `ContentPublisherId`; the id carries the table link, the key the match
+  in code, and one composite foreign key on `(id, key)` keeps the key from drifting (developer, 2026-12-14).
 
 ```csharp
-// ✅
+// ✅ the id carries the table link, the key the match with declared data
 public required Guid ContentPublisherId { get; set; }
+public required OrganizationKey ContentPublisherKey { get; set; }
 public ContentPublisherEntity? ContentPublisher { get; set; }
 // ❌ a key column alone: the store holds no foreign key and the model no navigation
 public required OrganizationKey ContentPublisherKey { get; set; }
