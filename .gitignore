@@ -25,3 +25,6 @@ __pycache__/
 
 # CodeMie CLI per-session analytics reports, written on exit of a bare codemie-claude run
 docs/codemie/
+
+# Local backups and tool state -- kept on disk, never tracked
+/.local/
