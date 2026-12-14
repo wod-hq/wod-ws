@@ -52,6 +52,9 @@ public sealed record ChannelEntity(Guid Id, string Slug);
   foreign-key member -- `ContentSourceEntity.ContentPublisherId`; a matching key column with no constraint is no link.
 - must give both ends a navigation member: a reference on the dependent, a collection on the principal --
   `ContentSourceEntity.ContentPublisher`, `ContentPublisherEntity.ContentSources` (developer, 2026-12-14).
+  - except the principal's end when its package must not reference the dependent's -- SCFD's
+    `ContentSourceSettingsEntity.ContentSource` points to ECA, and ECA's `ContentSourceEntity` holds no `Settings`,
+    since ECA never references SCFD; the foreign key stays in the store (developer, 2026-12-14).
 - must keep navigation members plain properties; the relationship, its delete behavior and the constraint name live
   in the [entity configuration](../../domains/persistence/access/ef/entity-configuration.md).
 - may keep the related row's typed key beside its foreign key when code matches the row against declared data by key --
