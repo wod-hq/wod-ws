@@ -1,8 +1,8 @@
 # Agentic workflow
 
-*Last updated: 2026-12-10*
+*Last updated: 2026-12-14*
 
-> Adds to the main workflow, the shared `~/.claude/conventions/agentic-workflow.md` (agents, forks, lanes, models), loaded in every chat; on a conflict the shared file wins.
+> Adds to the main workflow, the shared `~/.claude/conventions/agentic-workflow.md` (agents, forks, lanes, models), loaded in every chat; on a conflict the shared file wins, except § *Confirmed first* in a `Prototype` product.
 > How parallel Claude chats / agents share one repo without clobbering each other — lane discipline, no-revert, scope containment.
 > Purpose — multiple chats edit the same working tree at once; a wrong "cleanup" silently destroys another lane's uncommitted work.
 > Use case — reach for this before spawning agents, before touching a tree you didn't just create, and any time you find unexpected changes.
@@ -28,63 +28,115 @@
 
 - An agent edits **only its assigned files** — state the allowlist in its brief; everything else is read-only to it.
 - A build / test failure rooted **outside your lane** → **STOP and report it** as a hand-off; don't "fix" it by editing or deleting another lane's files. A blocked `Api` build because a *library* changed is someone's hand-off, not your repair job.
-  - A break on a member a `confirmed-first` pass's manifest lists is expected, not a hand-off: wait for the pass, never repair it → § *Confirmed first*.
-  - A writer under `build-gate` builds nothing, so it never meets a break mid-run → § *Build gate*.
+  - In a `Prototype` product an agent reports a break outside its files with the file and goes on; the chat records
+    it as a layer task when the scope's own change caused it → § *Confirmed first*.
+  - A writer behind a build gate builds nothing, so it never meets a break mid-run → § *Build gate*.
 - Deleting a project, editing a `.sln` / `.csproj`, or rewiring DI is almost never a presentation / frontend lane's job — if your task seems to need it, it's the wrong lane: stop and flag.
 
 ---
 
 ## Confirmed first
 
-`confirmed-first`: in a `Prototype` product a confirmed change lands in its source file at once, and its callers
-follow in a recorded order; the build may stay red in between (developer, 2026-12-09: "time is the most valuable thing,
-me seeing confirmed code not updated yet confuses me"). Stage rule: [product stages](../development/product-stages.md).
-This workspace only; eis-ws works differently.
+`confirmed-first`: in a `Prototype` product only what the developer named changes; everything else stays as it is,
+red or not, and catches up layer by layer, each layer after the ones it references. The product's
+[stage](../development/product-stages.md) is the switch. This workspace only.
 
-- must re-read this section and apply it to the open change when the developer types `-confirmed-first`.
-- must not edit a file the active version doc lists under `### Confirmed files` unless the developer explicitly
-  confirms that edit → [version track](../planning/version-track/version-track.md#confirmed-files-required).
-- must apply a confirmed change to its source in one step -- adds, renames, retypes and removals together, with no
-  `[Obsolete]` shim, alias, or expand → switch callers → contract phases; the developer reviews the next component
-  against the final shape, never a half-migrated one.
-- must index every caller into a change manifest in the work's scratchpad before the source edit -- one row per
-  change (`old → new`, `added` or `removed`) with its callers by file; after the edit the compiler's error list
-  completes the index for typed code, and a grep covers strings (JSON keys, SQL columns, routes, fe fields, docs).
-- must order the manifest by dependency layer, inner first -- the source's own project, the modules that reference
-  it, hosts, tests, wire and fe, docs -- and cut each layer into slices with disjoint file allowlists.
-- must hand each slice to an agent with the manifest path and its slice; a layer's slices run at once, and the next
-  layer starts only after every agent of the layer before it reported.
-- may leave the tree red between slices -- a slice ends when its own projects build; the full suite runs once, after
-  the last slice.
-- must commit only the green whole -- the source edit and every slice in one commit, never a red intermediate; rows
-  close as slices land, and the manifest is deleted after the commit.
-- must check `list_sessions` for other lanes on the product before the source edit and send them the manifest path.
-- must put a data change in the same pass -- one migration that renames or drops at once, since `Prototype` data is
-  disposable.
+- `scope`: what the developer named for this change, plus what this section adds to it.
+- `gap`: a scope file that misses a decision he set for it, fails its own check, or is unverified.
+- `walk`: working this repository's layers that reference a scope, one at a time, until none of its own layer tasks
+  is open; `Consumers` tasks never hold it.
+
+### Scope
+
+- must take the scope from the developer's ask -- a shape he set for named code (`update x, y, z`,
+  `confirmed - …`) has exactly that code as its scope; a capability he asked for (a feature, a fix) has every file
+  it needs added or changed to work, across layers and the repositories he named, listed in one line before the
+  first edit.
+- must add a file under `### Confirmed files` to the scope only when he names that edit →
+  [version track](../planning/version-track/version-track.md#confirmed-files-required).
+- must change the scope to its final shape in one step -- adds, renames, retypes and removals together, with no
+  `[Obsolete]` shim, alias, or expand → switch callers → contract phases.
+- must edit nothing outside the scope except the active version doc, for any reason -- a caller, host, test,
+  migration, frontend field, doc, CI file or consumer repository the scope does not hold stays as it is.
+- may read whatever crosses the scope, only to decide the scope's own shape.
+- must build a generic piece the scope needs and the SDK lacks in the product, generic from the start -- under
+  `to-extract/` where the solution has one; it joins the scope, and its extraction goes to the backlog
+  ([extract, keep, remove](../development/sdk-extraction.md) § *Decision*).
+- must stop a scope whose gap needs a change in something it references -- an earlier layer of this repository, a
+  domain repository or the SDK -- and ask the developer in one line to name that change; never start it unnamed.
+- must open a new scope for an ask that arrives mid-walk, and resume the walk after it.
+- must read any line that edits, builds or tests past the scope, or keeps an old shape alive for callers -- same
+  pass, every consumer, keep it green, the whole suite -- as naming a layer task; in a `Prototype` product this
+  section outranks it wherever it sits: these conventions and rules, a `CLAUDE.md`, the shared conventions, a
+  skill or the product's own docs.
+
+### Order
+
+- must close the scope's gaps first; none of its layer tasks is listed or built while one is open.
+- must then list what the rest of the product needs because of the scope as
+  [layer tasks](../planning/version-track/version-track.md#layer-tasks-required) in the active version doc, and
+  build none of them then.
+- must record a break the scope caused outside itself the same way -- never ask about it or repair it before the
+  walk reaches its layer.
+- must walk the layers that reference the scope one at a time, each before the layers that reference it --
+  reference order by the repository's layer tables
+  ([domain](../development/repo/structure/domain-structure.md#layers),
+  [service](../development/backend/dotnet/shapes/service/architecture/clean/clean.md#layers),
+  [frontend](../development/frontend/shapes/app/architecture/architecture.md#layers-required)), never a table's
+  row order; then test projects, the HTTP contract with its clients and frontend, docs.
+- must place a project no table names right after the last layer it references; a row another repository owns
+  (kernel, core) is not walked.
+- must state the order in one line when the walk starts, wherever the tables leave two orders open.
+- must bring a layer's tasks into that layer's analysis when the walk reaches it, and present the analysis to the
+  developer, mechanical tasks included -- what he confirms there is the next scope; no task is built before, and
+  no reply asks whether to start the layer.
+
+### Checks
+
+- must scope every check, and every agent brief's `Done when`, to the scope -- its projects' build output filtered
+  to the scope's files, and the tests the scope itself holds; never the solution, the full suite or "all tests pass".
+- must treat an error located in a file outside the scope as expected -- a layer task, never a failed check.
+- must report a scope project that did not compile because a referenced project failed as unverified, never a pass.
+- must give each agent a disjoint part of the scope's files as its allowlist -- one of them also the active version
+  doc -- and name the rest of the repository in its `Never:` line.
+- must name the product's stage and this section in the `Rules:` line of every agent brief.
+- must have a fresh `checker` review each scope against its spec before its commit.
+- must not run the solution build or the full suite per scope -- they run when the walk ends, in the version's
+  `Verification`, and as a publishing repository's own gates.
+
+### Commits
+
+- must commit each scope on its own once it has no open gap, with the layer tasks it produced, whether or not the
+  solution builds (developer, 2026-12-14).
+- may push those commits under an ON push flag while the solution is red -- except in a repository whose `main` CI
+  publishes packages other repositories pin, which pushes only a commit that passes its own gates.
+- must say in one line, when a scope first leaves the solution red, that it and its CI stay red until the walk
+  ends -- Rider and other chats on the repository see the breaks.
 
 ---
 
 ## Build gate
 
-`build-gate`: parallel agents edit the shared tree blind, and one build runs once the last of them reports; the tree
-may stay red until then (developer, 2026-12-10: faster, more parallel work). No flag: it applies to the work a prompt
-starts only when the developer writes `use build-gate` in that prompt; without it, each agent verifies its own work.
+`build-gate`: writers that run at once edit the shared tree without building, and one build runs when the last of
+them reports; the tree may stay red until then. It applies whenever 2+ writers share a tree; a lone writer runs its
+own checks.
 
 - must give each writer a disjoint file allowlist and have it edit the tree directly -- no work copy, no build, no
   test run; it reports `edits done, unverified` with its file list.
 - must not stop on a red tree -- a writer builds nothing, so another writer's break never reaches it; § *Stay in your
   lane*'s stop-and-report applies from the gate on.
-- must keep the gate closed while any writer is in flight; a writer dispatched meanwhile joins the same gate.
-- must open the gate once the last writer reports: that writer, resumed by `SendMessage`, or a fresh `builder` runs
-  the solution build and the full suite on the tree.
-- must route each failure to the writer that owns the failing file, resumed by `SendMessage`, and gate again after
-  its fix; the other writers wait.
-- must, on green, let each writer run its own slice's tests and fix its own files, then hand the spec review to a
-  fresh `checker` as usual.
-- must commit only after the gate is green -- one commit per slice or one for the whole, never a red tree.
+- must keep the gate closed while its writers are in flight; a writer dispatched after the gate's first report
+  joins the next gate.
+- must open the gate once the last writer reports: that writer, resumed by `SendMessage`, or a fresh `builder`
+  builds the projects the writers changed and runs the tests their files hold, filtered to their files in
+  `Prototype` -- the solution and the full suite only outside it.
+- must route each failure in a writer's file to that writer, resumed by `SendMessage`, and gate again after its
+  fix; the other writers wait.
+- must leave a failure in no writer's file to § *Confirmed first* in a `Prototype` product.
+- must hand the spec review to a fresh `checker` once no failure located in a writer's file remains.
+- must commit only after the gate is green for the writers' files.
 - must say in one line, when the gate starts, that the tree stays red until the last writer reports -- Rider and
   other chats on the repo see the breaks.
-- combines with `confirmed-first`: its slices skip their per-slice build, and the gate's build replaces it.
 
 ---
 
@@ -185,7 +237,8 @@ Distinguish it from the version-track's **transient iteration plan** (`v{X.Y}/{i
   docs on top of another lane's 5 staged files, and auto mode then refused the agent's `restore --staged`, so both
   lanes' commits waited for the developer (2026-11-30, SCFD audit docs).
 - must flag large uncommitted work in a shared tree for a commit — a later agent or a careless revert can lose it.
-- must push a green commit under an ON push flag without holding it for the developer's code review — he reviews
+- must push a commit that passed its own checks under an ON push flag -- in `Prototype`, § *Confirmed first* names
+  the checks and says when a red commit stays local -- without holding it for the developer's code review — he reviews
   code, architecture and docs together only once the product runs stable in prod (developer, 2026-11-30: "we'll get
   everything working and deployed first, iterate dozens of times in prod as well").
 - must run commits on a `builder` agent, Sonnet `medium`, never on `haiku-mech` — a `haiku-mech` agent's
@@ -207,7 +260,7 @@ Distinguish it from the version-track's **transient iteration plan** (`v{X.Y}/{i
   targeted tests only, reports, and ends
 - must run one gate at a time on the host — `pnpm gate` takes the lock `${TMPDIR:-/tmp}/fe-gate.lock` and a
   second run refuses with the holder's pid
-- must have a `checker` run `pnpm gate` in `engineering/codebase/wow-two-sdk-beta-fe/` once, at medium effort, before
+- must have a `checker` run `pnpm gate` in `engineering/codebase/wod-sdk-beta-fe/` once, at medium effort, before
   a push touching the package; the chat pushes only on `GATE PASS step=all`, with any `tests=affected|full|none`,
   never on a `partial=yes` line
 - must hand a red run's whole log to ONE agent, from the path in the summary line, and never start a new agent per
@@ -215,5 +268,5 @@ Distinguish it from the version-track's **transient iteration plan** (`v{X.Y}/{i
 - why: four consecutive red `release-fe` runs (45574221347, 45581132548, 45592858155, 45603146898) cost $11.77 over
   8 agents and about 4.5 hours; each failed on a Linux-only cause the Mac could not show (forced-colors Chromium,
   touch emulation leaving `hover: none`, WebKit timing, the playground smoke at 430x900), and the gate runs those
-  locally in Docker (2026-11-25); the command and its options are `wow-two-sdk-beta.fe`
+  locally in Docker (2026-11-25); the command and its options are `wod-sdk-beta.fe`
   `engineering/development/rules.md` § *Pre-push gate*

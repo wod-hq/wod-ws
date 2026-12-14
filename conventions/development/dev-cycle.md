@@ -1,6 +1,6 @@
 # Development cycle
 
-*Last updated: 2026-11-29*
+*Last updated: 2026-12-14*
 
 > Two cycles per active app — implement a version in-app, then extract its stable blocks to the SDK + conventions and adopt across the active apps.
 > Purpose — mature the apps and the shared SDK in parallel: ship fast in one product, harden once, propagate everywhere — never in isolation.
@@ -35,7 +35,7 @@
 - write or update the convention(s) the block establishes — cite the SDK symbols, per the [authoring rules](../conventions.md).
 - adopt the published package back in the **source app first** (prove parity), then across the **other active apps**.
 - the active-app set is named **per chat by the human** — never assume the targets; adopt only the apps the active chat specifies.
-- a breaking SDK change = a coordinated consumer update across the named apps; respect lane discipline ([agentic-workflow.md](../agentic-workflow/agentic-workflow.md)). When a break is allowed: [breaking changes](breaking-changes.md).
+- a breaking SDK change = a coordinated consumer update across the named apps, and only those; respect lane discipline ([agentic-workflow.md](../agentic-workflow/agentic-workflow.md)). When a break is allowed: [breaking changes](breaking-changes.md).
 
 ---
 
@@ -82,6 +82,9 @@ re-pins and moves on.
 
 A product chat that needs the SDK changed makes the change, ships it and adopts it in one sitting.
 
+- must not start the loop for a change the developer did not name while a `Prototype` scope is open -- a missing
+  generic piece is built in the product, a wrong API stops the scope for his word ->
+  [confirmed first](../agentic-workflow/agentic-workflow.md#confirmed-first).
 - must add or fix the capability in the SDK repo, with its tests, rather than work around it in the product.
 - must pass the SDK repo's own gates, then commit there — one repo, one commit; the product commit is separate.
 - must push the SDK repo when its push flag is `ON` — main CI bumps (`0.0.y` npm, `10.y.z-beta` NuGet) and publishes.
@@ -121,7 +124,7 @@ runs as one orchestrator chat plus one lane chat per repository, by `~/.claude/c
   and says the prompt is the go-ahead to start them; a prompt with no lanes leaves one chat writing every repository.
 - the developer writes only to the orchestrator; lanes send their decisions there.
 - a one-off SDK fix inside a product chat stays the SDK change loop above.
-- example: Files with Identity, Ocharo and Wheelhouse, `wow-two-sdk-beta.files`
+- example: Files with Identity, Ocharo and Wheelhouse, `wod-sdk-beta.files`
   `engineering/research/files-analysis-2026-10/prompt-identity-needs.md`.
 
 ---

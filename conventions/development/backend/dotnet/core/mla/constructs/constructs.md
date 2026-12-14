@@ -1,6 +1,6 @@
 # Constructs
 
-*Last updated: 2026-12-09*
+*Last updated: 2026-12-14*
 
 > The canonical suffix→role vocabulary for backend types — one name per role,
 > the suffix declaring the responsibility.
@@ -20,12 +20,14 @@
 
 ## Rename cost [REQUIRED]
 
-- must not weigh rename cost when deciding a name — decide what is correct, rename everything carrying the old one.
+- must not weigh rename cost when deciding a name — decide what is correct; the rename then reaches everything
+  carrying the old one, at once or layer by layer by the product's stage
+  ([confirmed first](../../../../../../agentic-workflow/agentic-workflow.md#confirmed-first)).
 - must not keep a wrong name because it is established, shipped, or used in another repo.
 - must treat the vocabulary as iterable — a name settled last month gets re-settled the moment a better one is argued.
 - must refuse a name for duplicating a role, never for the work of renaming; **saturation** is the real cost.
 
-A rename that builds and passes is done — the compiler and the tests are the whole safety argument.
+A rename whose scope builds and passes is done — the compiler and the tests are the whole safety argument.
 
 ---
 

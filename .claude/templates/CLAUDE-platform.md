@@ -28,5 +28,5 @@ dotnet test
 
 - Follow Clean Architecture conventions
 - All public APIs must have XML doc comments
-- Breaking changes need a coordinated update across consumers
+- Breaking changes: update the consumers the developer names; the rest follows the product's stage (`conventions/development/product-stages.md`)
 - Commit style: conventional commits (`feat:`, `fix:`, `refactor:`)

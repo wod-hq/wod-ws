@@ -2,7 +2,7 @@
 
 *Last updated: 2026-11-20*
 
-> Commit-message format **and** the agent⇄human commit protocol, for every repo under `wow-two-ws/`.
+> Commit-message format **and** the agent⇄human commit protocol, for every repo under `wod-ws/`.
 > Purpose — a uniform, scannable history whose subject reads as *what changed* (past tense); and one unambiguous rule for who publishes (the repository push flag decides).
 
 ## Shared defaults
@@ -88,4 +88,6 @@ Per commit, in this order:
 - must re-check `git status` right before printing — a concurrent lane can stage between add and report.
 - must preserve another lane's prepared commit unless the user authorizes changing that staged set.
 - found foreign paths staged → report them; don't quietly unstage.
-- must keep each commit buildable where practical; flag a split that can't be (e.g. rename-only) before staging.
+- must keep each commit buildable where practical; flag a split that can't be (e.g. rename-only) before staging --
+  a `Prototype` scope commits red, unflagged →
+  [confirmed first](../../../agentic-workflow/agentic-workflow.md#confirmed-first) § *Commits*.

@@ -1,6 +1,6 @@
 # Version Track
 
-*Last updated: 2026-12-09*
+*Last updated: 2026-12-14*
 
 The only planning convention: a repository plans with one backlog and one folder per version, the iterations and
 capabilities a product ships in that version.
@@ -23,7 +23,7 @@ A repository plans with exactly two things, both under `engineering/planning/`:
 - working rules for agents in the repository live in `engineering/development/rules.md`; analyses and deep-dives live
   in `engineering/research/`
 - ecosystem-wide work — an SDK upgrade, an extraction that spans products — lives in the SDK repository's backlog or
-  in wow-two-ws, never in a product backlog; a product's own adoption of an SDK capability stays in its backlog
+  in wod-ws, never in a product backlog; a product's own adoption of an SDK capability stays in its backlog
 
 ---
 
@@ -93,10 +93,10 @@ A repository plans with exactly two things, both under `engineering/planning/`:
 - must group `### Iteration {N} — {noun}` → `[ ]` tasks; the iteration name is its focus noun, no `: {goal}` clause
 - must write each task as a capability the version delivers — abstract, user-POV: `Ability to log in as a guest`, not `Mint a guest cookie`
 - may break a task into indented `- [ ]` **sub-steps** when the how needs itemizing — a sub-step is one concrete action (the *what* + *where*), never a paragraph
-- must open each task with the Type verb — `Ability to` / `Fix`; `Extract … → SDK` / `Adopt …`; a Polish task opens with a Polish verb
+- must open each task with the Type verb — `Ability to` / `Fix`; `Extract … → SDK` / `Adopt …`; a Polish task opens with a Polish verb, a layer task with its own
 - must keep one capability per task on one line — no `— detail` clause; join closely-related with `and`, split unrelated
 - must follow the **Task form** below
-- must stay capability-grained — never per-endpoint, per-field, or naming a table / class / file; Polish tasks excepted
+- must stay capability-grained — never per-endpoint, per-field, or naming a table / class / file; Polish and layer tasks excepted
 - must close with a `### Verification` iteration — always last, bare noun, ordered `[ ] {action} → {expected}`
   checks the agent runs itself (below)
 - must carry meta `**Status:** … · **Type:** … · **Started:** … · **Completed:** …` (those four only); declare a `Type`; title is a plain noun phrase
@@ -109,9 +109,29 @@ confirmed files unless explicitly confirmed").
 - must list each file the developer confirms in the active version doc's `### Confirmed files`, right under the meta
   line -- `File · Vector · Confirmed`, the path from the repository root; the one place a version doc names files
 - must keep the list until the version closes; where it moves then is decided at the close
-- must not edit a listed file unless the developer explicitly confirms that edit -- a caller that breaks against it is
-  fixed in the caller or recorded as a task
+- must not edit a listed file unless the developer explicitly confirms that edit -- a caller that breaks against it
+  changes only when it is in scope, else it becomes a [layer task](#layer-tasks-required)
+- must repoint or drop a row in the edit that renames, moves or deletes its file -- a path that no longer exists
+  never stays in the list
 - must name the listed files in the `Never:` line of every agent brief whose allowlist could reach them
+
+---
+
+## Layer tasks [REQUIRED]
+
+What a scope leaves for the rest of a `Prototype` product is recorded per layer and built when the walk
+reaches that layer → [confirmed first](../../agentic-workflow/agentic-workflow.md#confirmed-first).
+
+- must record each task in the active version doc under the iteration of the layer that owns the code it touches --
+  `### Iteration {N} — {Layer} layer`, opened on its first task, in walk order before `Verification`
+- must write it verb first -- `Refactor`, `Rename`, `Remove`, `Split`, or `Fix` where behavior breaks -- naming the
+  type or file to change and the shape it takes; the Polish green-suite rule does not bind it
+- must record it in the edit that closes the scope's last gap, and commit it with the scope
+- must not build a layer's tasks before the walk reaches that layer -- they enter that layer's analysis first
+- must list a task for another repository last, under `### Iteration {N} — Consumers`, naming the repository; it
+  never holds the walk, the solution build or `Verification`, and is raised with the developer when the walk ends
+- must carry an open layer task into the next version, whatever its type, under the same layer iteration -- never
+  to the backlog
 
 ---
 
@@ -182,7 +202,7 @@ The task-form rules govern task lines. This governs everything else on the page,
 
 - must record explicit developer confirmation against the reviewed item in the active version doc. Name its
   scope and date. An implementation checkmark records completion.
-- must flag a change to confirmed scope for review again in the same version. Keep the prior confirmation and
+- must flag a change to a confirmed item for review again in the same version. Keep the prior confirmation and
   state what changed until the revised item is confirmed.
 - when the developer reviews in batches, present three to five related items and keep each commit within the
   approved batch.
@@ -253,7 +273,8 @@ Skipped: keeps `Feature` versions odd and `Adoption` versions even after v0.2 ra
 - must not put a status emoji on an iteration heading — the `[ ]` / `[x]` checkboxes carry done-state
 - must keep the iteration heading a **bare name** — just the focus noun; no trailing `(done)` / `(final)` / parenthetical / status / version tag
 - must not frame or report the work as *closing* / *finalizing* the version — report per iteration (*did X, Y; Z remaining*); a track is open-ended, extend it freely, never push it toward closure
-- must cover only this repo — another app's rollout lives in that app's version doc
+- must cover only this repo — another app's rollout lives in that app's version doc; a `Consumers` iteration of
+  [layer tasks](#layer-tasks-required) only names what another repository must change
 - must not keep a `## Log` — git is the history
 - must **move** an item that changes iteration, never leave a forwarding stub (`→ moved to Iteration N`). The destination line is the record; a stub duplicates state and goes stale the moment the item moves again
 - must not name the current iteration in the doc — it is the first one with open boxes. A `(current)` tag is a second source of truth that rots on every advance

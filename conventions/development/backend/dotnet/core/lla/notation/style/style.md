@@ -18,7 +18,8 @@ What a file declares before any type appears.
   `Program` class. Put `// ReSharper disable once CheckNamespace` above it so a namespace adjustment skips it
   (developer, 2026-12-08).
 - must update `RootNamespace` when a project's namespace root changes. Update affected namespace declarations, imports, and fully qualified references in the same change as a project rename or source file move.
-- must check namespace alignment and build the solution after a rename or move.
+- must check namespace alignment and build the projects holding the renamed or moved files -- the solution only
+  outside a `Prototype` [scope](../../../../../../../agentic-workflow/agentic-workflow.md#confirmed-first).
 - namespace form → [constructs](../../constructs/constructs.md) § *The constructs*.
 
 ```csharp

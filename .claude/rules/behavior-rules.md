@@ -7,7 +7,7 @@
 
 ## Cross-repo workflow
 
-Updating a library other repos depend on: identify its consumers (the registry, or a search for the package reference) → check their use of the API being changed → update the lib first, then the consumers → note breaking changes in the commit message.
+Updating a library other repos depend on: identify its consumers (the registry, or a search for the package reference) → check their use of the API being changed → update the lib first, then the consumers the developer named → note breaking changes in the commit message. When the library is `Prototype`, every other consumer becomes a layer task, never an edit in that pass -> `conventions/agentic-workflow/agentic-workflow.md` § *Confirmed first*.
 
 ## Dependency awareness
 

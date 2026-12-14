@@ -1,6 +1,6 @@
 # Extract, keep, remove
 
-*Last updated: 2026-12-13*
+*Last updated: 2026-12-14*
 
 > Where a component, helper or module lives — a shared SDK, the app, or nowhere.
 > Use case — judging a piece already built or about to be built, in app code or in either SDK.
@@ -27,7 +27,9 @@
 - must extract a generic piece to the SDK — `@wow-two-beta/fe` or `WoW2.Sdk.Beta.Be`.
 - must extract it even when it carries little logic, and even when one app uses it today.
 - must treat a generic atom — the lowest-level input or control — as SDK, never app-local.
-- must build a missing generic primitive in the SDK first, mirroring its nearest sibling, then consume it.
+- must build a missing generic primitive in the SDK first, mirroring its nearest sibling, then consume it -- in a
+  `Prototype` scope it is built in the product instead and its extraction recorded ->
+  [confirmed first](../agentic-workflow/agentic-workflow.md#confirmed-first).
 - must schedule a larger extraction through the [dev cycle](dev-cycle.md); an engine-wrapping module follows
   [swappable modules](swappable-modules.md).
 

@@ -1,6 +1,6 @@
 # Breaking changes
 
-*Last updated: 2026-12-08*
+*Last updated: 2026-12-14*
 
 > When an infrastructure change may break the SDKs, domain repos, products, their data or their deployments.
 > Use case — a redesign that improves structure, governance or safety and breaks its consumers on the way.
@@ -35,7 +35,10 @@
 
 ## Process
 
-- must update every named consumer in the same pass ([dev-cycle](dev-cycle.md) § Cycle 2).
+- must update the consumers the developer named for the change in the same pass ([dev-cycle](dev-cycle.md)
+  § Cycle 2).
+- must move every other consumer in the same pass when the breaking repository is `Internal`, and record it as a
+  layer task when it is `Prototype` -> [confirmed first](../agentic-workflow/agentic-workflow.md#confirmed-first).
 - must state the break in the commit subject of the repository that breaks.
 - must keep the lane rules of [agentic workflow](../agentic-workflow/agentic-workflow.md) while consumers move.
 

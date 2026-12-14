@@ -1,6 +1,6 @@
 # Conventions — wow-two
 
-*Last updated: 2026-12-10*
+*Last updated: 2026-12-13*
 
 > **The single index to every convention.** When a task touches *how we build* — code, repo structure,
 > naming, versioning — search HERE first, then open only the file(s) you need. Lookup table,
@@ -11,6 +11,19 @@
 1. Find what the task touches below.
 2. Open that ONE file (leaf files live in the area sub-folders).
 3. A repo-level rule (`workbench/{repo}/CLAUDE.md` or `.claude/rules/`) **overrides** a convention for that repo.
+
+---
+
+## Always
+
+Every code change follows these, whatever the task names; the `builder` and `checker` agents read them before their
+first step, so no brief has to list them (developer, 2026-12-13: builders broke the comment budget no brief had named).
+
+- [comments to docs](development/comments-to-docs.md) -- one-line doc tags of 120 characters or fewer, one `<remarks>` line
+- [lego grain](development/lego-grain.md) -- where a unit splits
+- [extract, keep, remove](development/sdk-extraction.md) -- where a piece lives: by belonging, never by reuse
+- [.NET naming](development/backend/dotnet/core/lla/notation/naming/naming.md) -- backend names
+- [frontend naming](development/frontend/core/lla/notation/naming/naming.md) -- frontend names
 
 ---
 
@@ -144,7 +157,7 @@ Rules every product obeys, whatever the stack. A convention that touches one lin
 |---|---|---|
 | **development** (below) | how we build — repo shape, backend & frontend code style | Active |
 | **planning** (below) | how we plan — version docs (grows over time) | Active |
-| **agentic-workflow** (below) | how parallel chats / agents share a repo — lanes · no-revert · scope containment | Active |
+| **agentic-workflow** (below) | how parallel chats / agents share a repo — lanes · no-revert · scope containment · confirmed first | Active |
 | **marketing** (below) | how we name, brand & go to market — naming/domains · GTM · channels · SEO · content formats | Active |
 | **design** (below) | how we design — variant-driven exploration · per-app specs · UI copy · logo system | Active |
 | **deployment** (below) | how we ship & host — single-host serving · dev-port ledger · domains · server lifecycle · deployment descriptor, per-service builds and versions | Active |
@@ -158,7 +171,7 @@ Rules every product obeys, whatever the stack. A convention that touches one lin
 Cross-area: **[dev-cycle.md](development/dev-cycle.md)** — 2-cycle app↔SDK maturation (implement in-app → extract to SDK + conventions → adopt across the named active apps).
 Cross-area: **[breaking-changes.md](development/breaking-changes.md)** — any infrastructure change may break the SDKs, products and their data when it improves something, while a product has no external users.
 Cross-area: **[comments-to-docs.md](development/comments-to-docs.md)** — a comment is one essential line per tag; mechanisms, rationale, catalogues and flows live in the repo's docs; key `comments-to-docs`.
-Cross-area: **[product-stages.md](development/product-stages.md)** — `Prototype` until every module is reviewed once, then `Internal` · `Pilot` · `Stable` by who relies on it; a later stage only on the developer's word.
+Cross-area: **[product-stages.md](development/product-stages.md)** — `Prototype` until every module is reviewed once, then `Internal` · `Pilot` · `Stable` by who relies on it; a later stage only on the developer's word; `Prototype` works confirmed-first.
 Cross-area: **[swappable-modules.md](development/swappable-modules.md)** — engine-wrapping SDK modules: house contract + adapter subpaths (optional peers) + one shared conformance suite + app-side one-line engine pin.
 Cross-area: **[world-packages.md](development/world-packages.md)** — real-world entity packages (countries, parties, platforms, posts): contract, spec and entity forms; served in memory, from the consumer's own store or from our API.
 Cross-area: **[contract-first.md](development/contract-first.md)** — every service, repository, registry, validator and model a library exposes goes through a contract, so a consumer replaces it without a library change.
@@ -185,8 +198,8 @@ Cross-area: **[capability-forms.md](development/capability-forms.md)** — a pla
 
 Backend rules live under `backend/dotnet/`: `core/` by scope, `shapes/` by deliverable.
 
-The [backend SDK package registry](../workbench/wow-two-sdk-beta/wow-two-sdk-beta.be/engineering/architecture/package-registry.md#published-package-family)
-lists the published NuGet IDs and their capabilities, including [Foundation validation](../workbench/wow-two-sdk-beta/wow-two-sdk-beta.be/engineering/architecture/package-registry.md#foundation-validation).
+The [backend SDK package registry](../workbench/wod-sdk-beta/wod-sdk-beta.be/engineering/architecture/package-registry.md#published-package-family)
+lists the published NuGet IDs and their capabilities, including [Foundation validation](../workbench/wod-sdk-beta/wod-sdk-beta.be/engineering/architecture/package-registry.md#foundation-validation).
 
 | Folder | Owns |
 |---|---|
@@ -252,7 +265,7 @@ Product UI standards, by need:
 
 | Area | File |
 |---|---|
-| The only planning convention — `engineering/planning/backlog.md` + `version-track/v{X.Y}/v{X.Y}.md` · backlog groups + `Features` group · version types · Polish iterations · task form · lifecycle + templates | [planning/version-track/version-track.md](planning/version-track/version-track.md) |
+| The only planning convention — `engineering/planning/backlog.md` + `version-track/v{X.Y}/v{X.Y}.md` · backlog groups + `Features` group · version types · confirmed files · layer tasks · Polish iterations · task form · lifecycle + templates | [planning/version-track/version-track.md](planning/version-track/version-track.md) |
 | Handoff docs — write-once, read-once, delete | [agentic-workflow/agentic-workflow.md](agentic-workflow/agentic-workflow.md#handoff-docs--write-once-read-once-delete-required) |
 
 ---
@@ -261,7 +274,7 @@ Product UI standards, by need:
 
 | Need | File |
 |---|---|
-| Parallel chats on one tree · assume-intentional / no-revert · lane discipline · scope containment · silent verification · commit discipline | [agentic-workflow/agentic-workflow.md](agentic-workflow/agentic-workflow.md) |
+| Parallel chats on one tree · assume-intentional / no-revert · lane discipline · scope containment · confirmed first (`Prototype` scope, layer walk) · build gate · silent verification · commit discipline | [agentic-workflow/agentic-workflow.md](agentic-workflow/agentic-workflow.md) |
 
 ---
 
@@ -319,7 +332,7 @@ Product UI standards, by need:
 
 ## Scaffolding
 
-- New conformant repo → skill **`create-repo`**. Template repo: `workbench/wow-two-sdk-beta/wow-two-sdk-beta.product-template/`.
+- New conformant repo → skill **`create-repo`**. Template repo: `workbench/wod-sdk-beta/wod-sdk-beta.product-template/`.
 - React starter adaptation and Vue completion requirements →
   [frontend scaffolding](development/repo/repo-conventions.md#scaffolding).
 
@@ -327,4 +340,4 @@ Product UI standards, by need:
 
 ## Precedence
 
-A convention applies to **every** repo under `wow-two-ws/`; a repo-level rule overrides for that repo. **Naming + documentation conventions are centralized here** — they apply to the be sdk too. The SDK keeps only package **layout / registry** as internal architecture under its own `engineering/architecture/` (`package-layout.md`, `package-registry.md`).
+A convention applies to **every** repo under `wod-ws/`; a repo-level rule overrides for that repo. **Naming + documentation conventions are centralized here** — they apply to the be sdk too. The SDK keeps only package **layout / registry** as internal architecture under its own `engineering/architecture/` (`package-layout.md`, `package-registry.md`).
