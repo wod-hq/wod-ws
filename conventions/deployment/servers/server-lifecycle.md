@@ -1,6 +1,6 @@
 # Server lifecycle
 
-*Last updated: 2026-10-28*
+*Last updated: 2026-12-15*
 
 > The steps a VPS follows from purchase to retirement, and the rule each step keeps.
 > Purpose — one list to audit a host against; commands and values stay in the runbook.
@@ -70,7 +70,8 @@ Point ids (`M6`) cite the [migrations analysis](../../../ideas/migrations-analys
 
 ## Platform
 
-- must run PostgreSQL 18 ([version rule](../../development/backend/dotnet/core/mla/domains/persistence/database/postgres/postgres.md#version)), Traefik and the `platform` network from the kit, on fixed addresses.
+- must run [the standard PostgreSQL major](../../development/backend/dotnet/core/mla/domains/persistence/database/postgres/postgres.md#version),
+  Traefik and the `platform` network from the kit on fixed addresses.
 - must keep the consoles on `control`, apart from workloads, so a workload never reaches a console.
 - must rerun `prepare.py` after every kit update; it keeps credentials and renders Compose again.
 - must never delete a populated PostgreSQL volume to repeat initialization.

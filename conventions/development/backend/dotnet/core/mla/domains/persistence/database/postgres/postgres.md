@@ -1,19 +1,28 @@
 # Postgres
 
-*Last updated: 2026-12-05*
+*Last updated: 2026-12-15*
 
 > PostgreSQL names, column types and stored values; access APIs belong to their provider.
 > Point ids cite the [migrations analysis](../../../../../../../../../../ideas/migrations-analysis-2026-10/migrations-analysis-2026-10.md).
 
 ## Version
 
-- must run the newest stable PostgreSQL major everywhere — 18 today: hosts, compose files, CI services, test
-  containers (owner 2026-10-28).
-- must take a new major once it is generally available, never a beta or release candidate.
-- must name the image by its major (`postgres:18-alpine`), never `latest`: a major jump cannot open the old data
-  directory, so a major upgrade is a planned dump and restore.
-- must mount a PostgreSQL 18 volume at `/var/lib/postgresql`: from 18 the image keeps its data in
-  `/var/lib/postgresql/18/docker` and refuses to start with a volume at `/var/lib/postgresql/data` (tested 18.6).
+- must use PostgreSQL **19** for hosts, Compose, CI services and test containers.
+- must track the newest generally available major and pin images by major (`postgres:19-alpine`).
+- must mount the volume at `/var/lib/postgresql`. The image stores data under `19/docker`.
+- must plan a dump and restore for a populated volume before switching majors.
+- must verify the restored data before retiring the original volume.
+
+---
+
+## Constraint timing
+
+- must keep constraints immediate by default.
+- may defer a constraint when coordinated writes need a temporary conflict, such as a swap of unique routes.
+- must use a non-deferrable unique key as the `ON CONFLICT` arbiter.
+- must keep interdependent writes in one transaction and handle failures at commit.
+- must test a valid transfer and rollback on an invalid final state.
+- must report a deferred failure against the transaction unless the offending item is independently proven.
 
 ---
 
