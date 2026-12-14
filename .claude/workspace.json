@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "name": "wow-two-ws",
+  "name": "wod-ws",
   "doc": "~/.claude/hooks/sys-hooks-context.md -- read by the user-level hook dispatcher",
   "instructions": {"inheritParent": false},
   "hooks": {
     "SessionStart": [{"run": "commit-switch.py"}, {"run": "product-stage.py"}],
-    "UserPromptSubmit": [{"run": "style-pulse.sh"}, {"run": "check-style.py"}],
+    "UserPromptSubmit": [{"run": "style-pulse.sh"}, {"run": "check-style.py"}, {"run": "product-stage.py"}],
     "PreToolUse": [{"matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit", "run": "guard-git.py"}],
     "PostToolUse": [{"matcher": "Write|Edit|MultiEdit|NotebookEdit", "run": "track-touch.py"}],
     "Stop": [{"run": "check-style.py"}]
