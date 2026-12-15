@@ -255,8 +255,12 @@ Platform behavior: [Serilog message templates](https://github.com/serilog/serilo
 ## Event ids
 
 - must give every event an explicit `EventId`, unique within its owner -- Core, a domain repo or a product.
-- must keep a shipped event's id and name; retire an id, never give it to another event.
+- must keep an allocation table in the owner's lead doc: one row per range, with its area and its retired ids --
+  an area may hold several disjoint ranges, a single id included.
+- must take a new event's id from its area's ranges, and add a range to the table before its first id.
+- must keep a shipped event's id and name; retire an id, never give it to another event -- the table keeps it reserved.
 - must not give 2 declarations one id -- implementations of one contract share one declaration → [form](#form).
+- must fail CI in the owner's repository on a duplicate id, an id outside the table's ranges, or a retired id in use.
 
 ---
 
