@@ -1,6 +1,6 @@
 # Naming
 
-*Last updated: 2026-12-15*
+*Last updated: 2026-12-16*
 
 > Cross-cutting naming for backend types, members, and extension methods — the symbol name,
 > never its file, namespace, or project.
@@ -85,10 +85,27 @@
 
 ## Repository collection writes
 
-- must suffix a repository write with `Range` when the caller supplies its targets as a collection of entities or IDs.
-- must place `Range` before `Async`, as in `CreateRangeAsync` and `UpdateRangeAsync`.
+- must add `Range` to the operation when the caller supplies its targets as a collection of entities or IDs.
+- must place `Range` before the optional result qualifier and `Async`, as in `CreateRangeAsync`,
+  `UpdateRangeAsync` and `UpsertRangeReturningIdsAsync`.
 - must keep execution details such as `Batch` and `Bulk` out of the method name.
 - must omit the collection suffix when the collection only filters a query or supplies a field on one row.
+
+---
+
+## Methods differing only in result
+
+- must keep the same operation name when the inputs, effects and guarantees are the same. Keep the usual
+  result unqualified. For another projection append `Returning` and the value the caller receives before
+  `Async`. A range of entities uses `UpsertRangeAsync` for stored entities and `UpsertRangeReturningIdsAsync`
+  for their stored IDs. Both results can carry the same action and failure information.
+- must qualify each projection when no usual result exists. Use a singular noun for one value and a plural
+  for many, as in `ReturningId` and `ReturningIds`.
+- must name the domain value in the qualifier. Omit wrappers like `Task`, `Result`, `List` and `Model`.
+  Keep the same [per-call options](../../../mla/constructs/data/options.md#per-call-options) across projections.
+- must keep selectors, additional input and different guarantees in the operation name. `ById` selects an
+  input row and `ForUpdate` describes a lock. Ordinary reads such as `ListPublisherIdsAsync` already name
+  the requested value and need no extra qualifier.
 
 ---
 

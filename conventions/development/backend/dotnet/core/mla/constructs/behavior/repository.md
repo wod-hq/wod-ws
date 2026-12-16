@@ -1,6 +1,6 @@
 # Repositories
 
-*Last updated: 2026-12-15*
+*Last updated: 2026-12-16*
 
 > A data-access seam over rows, documents, blobs, caches or files, independent of its storage engine.
 
@@ -70,8 +70,10 @@ public sealed class UnenrichedListingsQuery
 - must validate every entity of a batch write before writing any of them.
 - must return a `Result` or `Result<T>` from a write method; a guard failure returns its `ValidationError`
   and writes nothing (developer, 2026-12-11).
-- must give each return shape of a write its own method -- an options argument steers how the write runs,
-  never what it returns (developer, 2026-12-15).
+- must give each return shape of a write its own method. Apply the
+  [result naming rule](../../../lla/notation/naming/naming.md#methods-differing-only-in-result).
+  `UpsertRangeAsync` and `UpsertRangeReturningIdsAsync` share the same validation, ordering and write policy.
+  Options control execution. The method determines the result type.
 - placement and the plain-CRUD exception → [validation](../../domains/validation/validation.md#placement).
 
 - failure modes and carrier selection → [results](../../components/result.md).

@@ -1,6 +1,6 @@
 # Options
 
-*Last updated: 2026-12-15*
+*Last updated: 2026-12-16*
 
 > Options supplied in code when configuring a component or invoking an operation.
 
@@ -69,7 +69,9 @@ An `Add*` extension can consume the options during setup without registering the
 - must expose its defaults as `public static {Type} Default => default;` — one click from a signature shows them.
 - must be taken as `{Type} options = default`, after the inputs and before the `CancellationToken` →
   [parameters](../../../lla/components/parameters.md#defaults).
-- must name the method it steers, without `Async` — `UpsertRangeAsync` takes `UpsertRangeOptions`.
+- must name the shared operation, omitting `Async` and any
+  [result qualifier](../../../lla/notation/naming/naming.md#methods-differing-only-in-result).
+  `UpsertRangeAsync` and `UpsertRangeReturningIdsAsync` both take `UpsertRangeOptions`.
 - must declare a shape several methods share as a contract their options implement —
   `UpsertRangeOptions : IRepositoryRangeWriteOptions`.
 - must pass the value directly to the method and keep it out of DI.
