@@ -1,6 +1,6 @@
 # Repositories
 
-*Last updated: 2026-12-16*
+*Last updated: 2026-12-17*
 
 > A data-access seam over rows, documents, blobs, caches or files, independent of its storage engine.
 
@@ -67,13 +67,22 @@ public sealed class UnenrichedListingsQuery
   `CreateAsync` and `UpdateAsync` (developer, 2026-12-11).
 - must give an application write whose input is not one entity its own input validator -- a transaction
   that inserts many entities in one go validates its own input shape (developer, 2026-12-11).
-- must validate every entity of a batch write before writing any of them.
+- must validate every entity of a batch write before writing any of them. One invalid entity stops the whole
+  write by default.
+- may let a range write's options choose per-item validation. Invalid inputs then keep their errors at their
+  input positions, only valid inputs reach SQL, and no valid input means no SQL (developer, 2026-12-17).
 - must return a `Result` or `Result<T>` from a write method; a guard failure returns its `ValidationError`
   and writes nothing (developer, 2026-12-11).
+- must return a range write as one result per input in input order, or as one failed result with a nonempty
+  list of typed failures. Give a failure an input index only when the evidence identifies that input
+  (developer, 2026-12-17).
 - must give each return shape of a write its own method. Apply the
   [result naming rule](../../../lla/notation/naming/naming.md#methods-differing-only-in-result).
-  `UpsertRangeAsync` and `UpsertRangeReturningIdsAsync` share the same validation, ordering and write policy.
-  Options control execution. The method determines the result type.
+  `UpsertRangeAsync` returns the repository's one projection, entities or IDs. An additional projection shares
+  its validation, ordering and write policy. Options control execution. The method determines the result type.
+- must stamp audit times itself when it writes with direct SQL, because `SaveChanges` interceptors run only for
+  tracked changes EF saves. Sample the clock once per logical range and bind that value in every command. Set
+  both times on insert, keep the creation time on update, and keep both when nothing changed (developer, 2026-12-17).
 - placement and the plain-CRUD exception → [validation](../../domains/validation/validation.md#placement).
 
 - failure modes and carrier selection → [results](../../components/result.md).
