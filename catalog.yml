@@ -684,6 +684,15 @@ entries:
     purpose: "Private home reference mapping and layered Vue/.NET 3D renovation workbench"
     repositories: []
     local: workbench/wow-two-apps/wow-two-apps.home-atlas
+  - slug: newyear
+    name: New Year 2027
+    workspace: wow2-apps
+    kind: app
+    deploy: wheelhouse
+    stage: Prototype
+    status: "In progress: v0.1 on its way to its first deploy"
+    purpose: "New Year evening site for a TV: countdown, films, songs, games and outing ideas, with any phone as the remote"
+    repositories: [wod-apps/wod-apps.new-year]
 
   # wow-two-games (games platform)
   - slug: wow-two-games-engine
